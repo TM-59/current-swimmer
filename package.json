@@ -8,8 +8,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@types/node": "26.6.6",
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "26.6.11",
     "playwright": "1.65.1",
     "typescript": "7.0.2"
   }
