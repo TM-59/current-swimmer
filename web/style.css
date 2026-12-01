@@ -173,6 +173,30 @@ h1 {
   letter-spacing: -1.4px;
   margin: 12px 0;
 }
+.specimen p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+.notes p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 10px 0;
+}
+.wk-controls p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+}
+.wk-band p,
+.wk-compare {
+  font-size: 14px;
+  color: #d8e6df;
+  margin: 8px 0;
+}
+#scene p {
+  margin: 0 0 9px;
+}
 #welcome p:not(.eyebrow) {
   font-size: 15px;
   color: #d8e6df;
@@ -348,11 +372,6 @@ aside {
     serif;
   margin: 0 0 3px;
 }
-.specimen p {
-  color: var(--muted);
-  font-size: 14px;
-  margin: 0;
-}
 .readings {
   margin-top: 20px;
 }
@@ -416,11 +435,6 @@ dd {
     19px Georgia,
     serif;
   margin: 0 0 10px;
-}
-.notes p {
-  color: var(--muted);
-  font-size: 14px;
-  margin: 10px 0;
 }
 .notes summary {
   font-size: 14px;
@@ -850,11 +864,6 @@ a.nav:focus-visible {
   color: var(--copper);
   font-weight: 650;
 }
-.wk-controls p {
-  font-size: 14px;
-  color: var(--muted);
-  margin: 0;
-}
 #wk-re {
   width: 100%;
   min-height: 44px;
@@ -920,15 +929,6 @@ a.nav:focus-visible {
   font-size: 14px;
   color: var(--muted);
   margin-top: 2px;
-}
-.wk-band p,
-.wk-compare {
-  font-size: 14px;
-  color: #d8e6df;
-  margin: 8px 0;
-}
-#scene p {
-  margin: 0 0 9px;
 }
 @media (max-width: 760px) {
   .wk-main {
