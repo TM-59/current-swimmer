@@ -173,6 +173,16 @@ export const DICT = {
     'story.surge.3stayed':
       'You stayed until his gills moved slow and even. The board came out while you waited, and the whole flood is in front of you.',
     'story.surge.opt0': 'Keep swimming',
+    // B1 #72: the first-swim lesson
+    'coach.left': 'Turn left: hold A or ↶ Left. Copperfin turns; it does not swim yet.',
+    'coach.right': 'Turn right: hold D or Right ↷.',
+    'coach.stroke': 'Stroke: hold W, SPACE or Stroke. Release to coast through your own wake.',
+    'coach.tap': 'Now tap the water: Copperfin turns and strokes towards the point by itself.',
+    'coach.short.left': 'Left',
+    'coach.short.right': 'Right',
+    'coach.short.stroke': 'Stroke',
+    'coach.short.tap': 'Tap the water',
+    'coach.skip': 'Skip the lesson',
     // C4 #79: the ending
     'story.spring.cold': 'The water turns cold all at once. Colder than your fins.',
     'story.spring.stay1':
@@ -402,6 +412,16 @@ export const DICT = {
     'story.surge.3stayed':
       'えらがゆっくりと揃って動くまで、そばにいた。待つあいだに板が抜け、流れのすべてが前にある。',
     'story.surge.opt0': '泳ぎ続ける',
+    // B1 #72: the first-swim lesson
+    'coach.left': '左に回る: A か ↶ 左 を押す。コッパーフィンは向きを変えるだけで、まだ進まない。',
+    'coach.right': '右に回る: D か 右 ↷ を押す。',
+    'coach.stroke': 'ひとかき: W か SPACE か ひとかき を押す。離すと自分の航跡の上をすべる。',
+    'coach.tap': '水をタップする: コッパーフィンがその点へ向きを変え、自分でかいて進む。',
+    'coach.short.left': '左',
+    'coach.short.right': '右',
+    'coach.short.stroke': 'ひとかき',
+    'coach.short.tap': '水をタップ',
+    'coach.skip': '練習を飛ばす',
     // C4 #79: the ending
     'story.spring.cold': '水が一度に冷たくなる。ひれよりも冷たい。',
     'story.spring.stay1': 'コッパーフィンは一度かいて力を抜き、最後のひと区切りは泉が運ぶ。',
