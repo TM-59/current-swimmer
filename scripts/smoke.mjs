@@ -178,6 +178,29 @@ try {
   await page.waitForFunction(() => window.swimmerView);
   assert.equal((await langOf()).html, 'en');
   checks.push('?lang=ja and the header button switch <html lang> both ways; nothing is stored');
+  // Scene words (#78): every English key has Japanese words, and an Upstream scene opens in Japanese
+  // with its choice, then repaints in English when the header button switches the language.
+  const { DICT } = await import(new URL('../web/i18n.js', import.meta.url).href);
+  assert.deepEqual(
+    Object.keys(DICT.en).filter((k) => !DICT.ja[k]),
+    [],
+    'every English key has Japanese words',
+  );
+  await page.goto(`${url}?lang=ja`);
+  await page.waitForFunction(() => window.swimmerView);
+  await page.locator('#upstream').click();
+  await page.waitForFunction(() => window.swimmerView?.journey.scene === 'outlet');
+  assert.match((await inspect(page)).journey.sceneText ?? '', /出口の板/);
+  assert.equal(
+    await page.locator('#scene-options button').first().textContent(),
+    'シルトについていく',
+  );
+  await page.locator('#lang').click();
+  assert.match((await inspect(page)).journey.sceneText ?? '', /The board at the outlet/);
+  assert.equal(await page.locator('#scene-options button').first().textContent(), 'Follow Silt');
+  checks.push(
+    'every scene key has Japanese words; a scene opens in Japanese and repaints in English',
+  );
   assert.deepEqual(responseErrors, []);
 
   // Upstream: play the whole journey through the real UI with an in-page swimmer that only presses keys.
