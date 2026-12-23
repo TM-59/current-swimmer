@@ -389,6 +389,7 @@ const REACHES = [
         return p;
       }),
     );
+    if (s.endings) text.append(summary(j));
     const choices = $('scene-options');
     choices.replaceChildren(
       ...s.options.map((label, option) => {
@@ -402,6 +403,34 @@ const REACHES = [
     sceneBox.scrollTop = 0;
     const first = choices.firstElementChild;
     if (first instanceof HTMLElement) first.focus({ preventScroll: true });
+  }
+  /**
+   * #71 (A3): the ending's quiet summary of the way up, read from the C journey: reaches, time on the journey
+   * clock, sweeps, the route below the road and whether Copperfin stayed with Silt. No banner, no motion.
+   * @param {Float32Array} j jw_state()
+   */
+  function summary(j) {
+    const box = document.createElement('dl');
+    box.className = 'summary';
+    box.setAttribute('aria-label', t('summary.title'));
+    /** @type {[string, string][]} */
+    const rows = [
+      ['summary.reaches', `${Math.min(5, j[10])} / 5`],
+      ['summary.time', `${j[13].toFixed(1)} s`],
+      ['summary.sweeps', `${j[15]}×`],
+      ['summary.route', t(j[18] === 1 ? 'summary.ditch' : 'summary.pipe')],
+      ['summary.silt', t(j[19] === 1 ? 'summary.left' : 'summary.stayed')],
+    ];
+    for (const [key, value] of rows) {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      dt.textContent = t(key);
+      const dd = document.createElement('dd');
+      dd.textContent = value;
+      row.append(dt, dd);
+      box.append(row);
+    }
+    return box;
   }
   /** @param {number} option */
   function answer(option) {
