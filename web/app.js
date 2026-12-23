@@ -1,4 +1,5 @@
 import { BgmPlayer, cue } from './bgm.js';
+import { lang, onLang, pickLang, setLang } from './i18n.js';
 
 // Words for "Upstream". The scenes open where the C journey (src/journey.c) says; the text lives here.
 /**
@@ -828,6 +829,14 @@ const REACHES = [
     muteButton.title = muted ? 'Music off · M plays' : 'Music on · M mutes';
   }
   muteButton.onclick = () => setMuted(!muted);
+  // ---------------------------------------------------------------- language (docs/i18n.md)
+  // Chosen once per load (?lang=, then the browser); the header button switches it for this tab only.
+  const langButton = $as('lang', HTMLButtonElement);
+  onLang((next) => {
+    langButton.lang = next === 'ja' ? 'en' : 'ja';
+  });
+  langButton.onclick = () => setLang(lang() === 'ja' ? 'en' : 'ja');
+  setLang(pickLang(location.search, navigator.languages ?? [navigator.language]));
   window.addEventListener('pointerdown', () => music.unlock(), true);
   window.addEventListener(
     'keydown',
@@ -889,6 +898,7 @@ const REACHES = [
   };
   window.__tmGate = {
     version: 1,
+    lang: () => lang(),
     get logical() {
       return { w: W, h: H };
     },
