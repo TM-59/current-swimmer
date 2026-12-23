@@ -1069,6 +1069,37 @@ a.nav:focus-visible {
   color: var(--ink);
   font-size: 15px;
 }
+.readings.coach-target {
+  outline: 3px solid var(--copper);
+  outline-offset: 2px;
+}
+.wk-guide {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.wk-guide h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.wk-guide ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.wk-guide li {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0;
+}
+.wk-guide-icon {
+  flex: 0 0 1.4em;
+  color: var(--copper);
+  text-align: center;
+}
 #coach.journey {
   max-width: calc(62% - 24px);
 }
