@@ -138,13 +138,6 @@ const STORY = {
   },
 };
 const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 'spring'];
-const REACHES = [
-  'Outlet pool',
-  'The culvert',
-  'Eddy stone to the drain',
-  'Warm water',
-  'Last reach',
-];
 
 (async () => {
   /** @param {string} id */
@@ -329,7 +322,7 @@ const REACHES = [
     $('journey-hud').hidden = next !== 'journey';
     $('story').hidden = next === 'journey';
     $('hint').hidden = false;
-    $('reset').textContent = next === 'journey' ? 'Start the journey again' : t('tool.reset');
+    $('reset').textContent = t(next === 'journey' ? 'tool.restartJourney' : 'tool.reset');
     showScene();
   }
   $as('start', HTMLButtonElement).disabled =
@@ -669,25 +662,29 @@ const REACHES = [
       }
     }
     const reach = Math.min(4, j[10]);
-    $('reach').textContent = `${Math.min(5, reach + 1)} / 5 · ${REACHES[reach]}`;
+    $('reach').textContent = tf('hud.reach', {
+      n: String(Math.min(5, reach + 1)),
+      name: t(`reach.${reach}`),
+    });
     const level = Math.max(0, Math.min(1, j[8] / 1.5));
     $('stamina-fill').style.width = `${level * 100}%`;
     $('stamina-fill').classList.toggle('low', j[8] < 0.2 * j[9]);
-    $('stamina-label').textContent = j[21] ? 'WINDED' : `${Math.round((j[8] / j[9]) * 100)} %`;
-    $('silt').textContent = j[20]
-      ? 'Silt swims with you'
-      : need > 0
-        ? 'Beside Silt in the reeds'
-        : 'Silt stayed in the reeds';
-    $('sweeps').textContent = `Swept back ${j[15]}×`;
+    $('stamina-label').textContent = j[21]
+      ? t('gauge.winded')
+      : `${Math.round((j[8] / j[9]) * 100)} %`;
+    $('silt').textContent = t(
+      j[20] ? 'hud.siltWith' : need > 0 ? 'hud.siltBeside' : 'hud.siltStayed',
+    );
+    $('sweeps').textContent = tf('hud.sweeps', { n: String(j[15]) });
     const hold = $('hold'),
       showHold = need > 0 && j[11] < 0;
     hold.hidden = !showHold;
-    $('hint').textContent = showHold
-      ? 'Stay inside the orange ring until it fills. Tap inside the ring to drift there.'
-      : 'Next: swim to the dashed ring. Tap the water to swim there; hold to keep swimming.';
+    $('hint').textContent = t(showHold ? 'hud.hintHold' : 'hud.hintNext');
     if (showHold)
-      hold.textContent = `${j[10] === 1 ? 'Weir: hold in the ring till the lip fills' : 'Hold in the ring beside Silt'} · ${Math.ceil(need - held)} s`;
+      hold.textContent = tf('hud.holdLeft', {
+        what: t(j[10] === 1 ? 'hud.holdWeir' : 'hud.holdSilt'),
+        s: String(Math.ceil(need - held)),
+      });
     const banner = $('banner');
     banner.hidden = !j[12] || j[27] === 1;
     const clearing = j[12] === 1 && j[27] !== 1;
@@ -708,7 +705,7 @@ const REACHES = [
     // A scene that opens on the same mark goes first; the celebration plays when it closes (journey time is frozen meanwhile).
     if (cleared && j[11] < 0) drawCleared(cleared, j[13]);
     if (j[11] < 0 && j[10] < 5) drawGauge(j);
-    banner.textContent = j[12] === 2 ? 'Swept back' : 'Reach cleared';
+    banner.textContent = t(j[12] === 2 ? 'banner.swept' : 'banner.cleared');
     banner.className = j[12] === 2 ? 'swept' : '';
   }
   /**
@@ -1016,11 +1013,9 @@ const REACHES = [
       reset = $('reset');
     reset.classList.toggle('confirm', armed);
     if (mode !== 'title')
-      reset.textContent = armed
-        ? 'Tap again to restart'
-        : mode === 'journey'
-          ? 'Start the journey again'
-          : t('tool.reset');
+      reset.textContent = t(
+        armed ? 'tool.confirmRestart' : mode === 'journey' ? 'tool.restartJourney' : 'tool.reset',
+      );
     chart.clearRect(0, 0, 280, 68);
     chart.strokeStyle = '#31505a';
     chart.beginPath();
