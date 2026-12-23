@@ -305,6 +305,15 @@ try {
   );
   await shot(page, 'spring');
   assert.equal(s.journey.cleared, 0);
+  // #71: the ending's summary reads the journey: reaches, clock, sweeps, the pipe and leaving the reeds early.
+  assert.deepEqual(await page.locator('#scene .summary dd').allTextContents(), [
+    `${Math.min(5, s.journey.reach)} / 5`,
+    `${s.journey.time.toFixed(1)} s`,
+    `${s.journey.sweeps}×`,
+    'through the pipe',
+    'you left the reeds early',
+  ]);
+  checks.push('the ending summarises the way up from the journey values, with no banner');
   const clearedMax = await page.evaluate(
     () => /** @type {Window & { __clearedMax?: number }} */ (window).__clearedMax ?? 0,
   );
