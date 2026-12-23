@@ -13,7 +13,8 @@ beats, seeds and the bench are unchanged.
 | Heavy scenes (Silt stops in the reeds, the last board comes out) and the ending | `journey.c` raises no cleared banner for them | − | none, by the CLAUDE.md rule (they get the screen to themselves) | − |
 | Swept back by the flood | `JB_SWEPT` | − | not an achievement; keeps the existing "Swept back" banner | − |
 | Goal and stamina while swimming | `[10]` reach, `[25]/[26]` marks of the reach, `[8]/[9]` stamina, `[21]` winded, `[16]/[17]` next mark, `[0]/[1]` Copperfin | A2 #70 | One corner (bottom right, where no mark sits): five reach dots, the marks of this reach, the stamina ring with its percent (`‖` and WINDED / 息切れ when winded), an arrow to the next mark with the distance in domain units | while swimming a reach |
-| End of a reach and the spring | reach and ending values | A3 #71 | (A3) | − |
+| End of a reach | the same `JB_CLEAR` edge; journey clock `[13]` and sweeps `[15]` since the reach began | A3 #71 | a third line under the A1 count: the reach's time and sweeps (`12.3 s in this reach · swept back 0×` / `この区間 12.3 秒・押し戻し 0 回`) | with A1 (1.5 s) |
+| The spring (the ending) | `[10]` reaches, `[13]` clock, `[15]` sweeps, `[18]` route, `[19]` stay | A3 #71 | a quiet table under the ending text: reaches, time swimming, swept back, below the road (pipe / ditch), Silt (stayed / left early). No banner, no motion | while the ending is open |
 
 ## Rules for A1 (#69)
 
@@ -40,3 +41,11 @@ beats, seeds and the bench are unchanged.
 - Winded is told by shape and word (two bars in the ring and WINDED / 息切れ above it), not by colour or
   motion alone; nothing in it moves, so reduced motion needs no other form.
 - `scripts/smoke.mjs` reads the drawn texts while swimming the first reach (a percent and a distance).
+
+## Rules for A3 (#71)
+
+- A reach's cost is the difference of the C values since the reach began (journey clock and sweep count);
+  nothing is counted in JavaScript on its own.
+- The ending keeps the screen to itself: the summary is part of the scene text (same colours, no motion,
+  no cleared banner) and only reads the journey; answering "Swim upstream again" starts a new journey as before.
+- `scripts/smoke.mjs` compares the ending table with the journey values of the played-through journey.
