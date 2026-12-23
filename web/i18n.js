@@ -183,6 +183,18 @@ export const DICT = {
     'coach.short.stroke': 'Stroke',
     'coach.short.tap': 'Tap the water',
     'coach.skip': 'Skip the lesson',
+    // B2 #73: first-time notes in Upstream
+    'note.ok': 'Got it',
+    'note.ring':
+      'Swim into the dashed ring yourself. Each ring you reach takes you further upstream; the arrow in the gauge at the bottom right points to it.',
+    'note.hold':
+      'A wide ring with an orange arc: stay inside while the arc goes round. The current keeps pushing, so stroke a little to stay in.',
+    'note.winded':
+      'Winded: the bar turned orange and strokes do nothing. Stop pressing and coast; the bar refills.',
+    'note.rested':
+      'Breath back: past 35 % you can stroke again. Short strokes with coasting in between keep the bar up.',
+    'note.choice':
+      'A choice. Nothing is picked for you and no answer is wrong; press the one you want.',
     // C4 #79: the ending
     'story.spring.cold': 'The water turns cold all at once. Colder than your fins.',
     'story.spring.stay1':
@@ -422,6 +434,17 @@ export const DICT = {
     'coach.short.stroke': 'ひとかき',
     'coach.short.tap': '水をタップ',
     'coach.skip': '練習を飛ばす',
+    // B2 #73: first-time notes in Upstream
+    'note.ok': 'わかった',
+    'note.ring':
+      '点線の輪まで自分で泳ぐ。輪に着くたびに上流へ進む。右下の計器の矢印が輪の向きを指す。',
+    'note.hold':
+      'だいだいの弧のある大きな輪: 弧がひと回りするまで中にとどまる。流れは押し続けるので、少しずつかいて中に残る。',
+    'note.winded':
+      '息切れ: 計器がだいだい色になり、かいても進まない。押すのをやめてすべると、計器が戻る。',
+    'note.rested':
+      '息が戻った: 35 % を超えると、またかける。短くかいて間にすべると、計器が減りにくい。',
+    'note.choice': '選ぶ場面。どちらも自動では決まらず、まちがいもない。進みたい方を押す。',
     // C4 #79: the ending
     'story.spring.cold': '水が一度に冷たくなる。ひれよりも冷たい。',
     'story.spring.stay1': 'コッパーフィンは一度かいて力を抜き、最後のひと区切りは泉が運ぶ。',
