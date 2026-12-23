@@ -108,7 +108,7 @@ dt small {
 #lang {
   min-width: 44px;
   height: 44px;
-  padding: 0 10px;
+  padding: 0 8px;
   font-size: 14px;
   line-height: 1;
   border-radius: 22px;
@@ -714,6 +714,10 @@ footer {
   header {
     min-height: 0;
     padding: 4px 16px;
+  }
+  /* Keep the header on one row with the language button (#68): 812 px leaves 780 px for brand and buttons. */
+  .header-end {
+    gap: 8px;
   }
   .brand {
     gap: 10px;
