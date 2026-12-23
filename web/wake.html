@@ -12,43 +12,43 @@
 </head>
 <body class="wake-page">
 <header>
-  <div class="brand"><span class="mark" aria-hidden="true">≈</span><span>CURRENT SWIMMER<small>BEHIND A POST · THE KARMAN STREET</small></span></div>
-  <a class="nav" href="index.html">← Back to the pool</a>
+  <div class="brand"><span class="mark" aria-hidden="true">≈</span><span><span data-i18n="brand.name">CURRENT SWIMMER</span><small data-i18n="wake.tag">BEHIND A POST · THE KARMAN STREET</small></span></div>
+  <span class="header-end"><a class="nav" id="wk-back" href="index.html" data-i18n="wake.back">← Back to the pool</a><button type="button" id="lang" data-i18n="lang.switch" data-i18n-label="lang.switchLabel" aria-label="Show the words in Japanese" title="Show the words in Japanese" lang="ja">日本語</button></span>
 </header>
 <main class="wk-main">
-  <section class="wk-panel" aria-label="Flow past a cylinder">
-    <div class="pool-label"><span>02 / BEHIND A POST</span><span id="wk-clock">t = 0.0 D/U</span></div>
-    <div class="wk-field"><canvas id="wk-water" width="960" height="480" aria-label="Vorticity of the water flowing past a cylinder, left to right"></canvas></div>
-    <p class="wk-caption">Water enters at the left at speed U and leaves at the right. The black disc is the post, diameter D = 1, at x = 4 D in a channel 16 D long and 8 D high. Colour is vorticity ω: <span class="positive">orange ↺ counter-clockwise</span>, <span class="negative">blue ↻ clockwise</span>, scale tanh(ω / 1.5 U/D).</p>
+  <section class="wk-panel" aria-label="Flow past a cylinder" data-i18n-label="wake.panel">
+    <div class="pool-label"><span data-i18n="wake.title">02 / BEHIND A POST</span><span id="wk-clock">t = 0.0 D/U</span></div>
+    <div class="wk-field"><canvas id="wk-water" width="960" height="480" aria-label="Vorticity of the water flowing past a cylinder, left to right" data-i18n-label="wake.canvas"></canvas></div>
+    <p class="wk-caption"><span data-i18n="wake.caption1">Water enters at the left at speed U and leaves at the right. The black disc is the post, diameter D = 1, at x = 4 D in a channel 16 D long and 8 D high. Colour is vorticity ω:</span> <span class="positive" data-i18n="wake.ccw">orange ↺ counter-clockwise</span>, <span class="negative" data-i18n="wake.cw">blue ↻ clockwise</span><span data-i18n="wake.caption2">, scale tanh(ω / 1.5 U/D).</span></p>
     <div class="wk-controls">
-      <label for="wk-re">Reynolds number <output id="wk-re-out">150</output></label>
+      <label for="wk-re"><span data-i18n="read.re">Reynolds number</span> <output id="wk-re-out">150</output></label>
       <input id="wk-re" type="range" min="20" max="200" step="10" value="150" aria-describedby="wk-re-help">
-      <p id="wk-re-help">Re = U D / ν. Moving the slider starts the water again from rest.</p>
-      <div class="wk-buttons"><button type="button" id="wk-pause">Pause</button><button type="button" id="wk-restart">Start again</button><button type="button" id="wk-preset-30">Re 30</button><button type="button" id="wk-preset-100">Re 100</button><button type="button" id="wk-preset-200">Re 200</button></div>
+      <p id="wk-re-help" data-i18n="wake.reHelp">Re = U D / ν. Moving the slider starts the water again from rest.</p>
+      <div class="wk-buttons"><button type="button" id="wk-pause">Pause</button><button type="button" id="wk-restart" data-i18n="wake.restart">Start again</button><button type="button" id="wk-preset-30">Re 30</button><button type="button" id="wk-preset-100">Re 100</button><button type="button" id="wk-preset-200">Re 200</button></div>
     </div>
-    <div class="section-label wk-chart-label">FORCES ON THE POST <span>last 80 D/U</span></div>
-    <canvas id="wk-forces" width="720" height="220" aria-label="Drag and lift coefficients against time"></canvas>
-    <div class="legend"><span class="wk-cd">— C<sub>D</sub> drag (along the flow)</span><span class="wk-cl">— C<sub>L</sub> lift (across the flow)</span></div>
+    <div class="section-label wk-chart-label"><span data-i18n="wake.forces">FORCES ON THE POST</span> <span data-i18n="wake.last80">last 80 D/U</span></div>
+    <canvas id="wk-forces" width="720" height="220" aria-label="Drag and lift coefficients against time" data-i18n-label="wake.forcesLabel"></canvas>
+    <div class="legend"><span class="wk-cd">— C<sub>D</sub> <span data-i18n="wake.drag">drag (along the flow)</span></span><span class="wk-cl">— C<sub>L</sub> <span data-i18n="wake.lift">lift (across the flow)</span></span></div>
   </section>
   <aside class="wk-aside">
-    <section class="readings" aria-label="Measured against the literature">
-      <div class="section-label">MEASURED <span id="wk-regime">STARTING</span></div>
+    <section class="readings" aria-label="Measured against the literature" data-i18n-label="wake.readLabel">
+      <div class="section-label"><span data-i18n="wake.measured">MEASURED</span> <span id="wk-regime" data-i18n="wake.regime.start">STARTING</span></div>
       <dl>
-        <div><dt>Strouhal number <small>St = f D / U</small></dt><dd id="wk-st">—</dd></div>
-        <div><dt>Mean drag <small>C<sub>D</sub> = 2 F<sub>x</sub> / (ρ U² D)</small></dt><dd id="wk-cd">—</dd></div>
-        <div><dt>Lift swing <small>C<sub>L</sub> amplitude</small></dt><dd id="wk-cl">—</dd></div>
-        <div><dt>Closed wake <small>eddy length L / D</small></dt><dd id="wk-lr">—</dd></div>
+        <div><dt><span data-i18n="wake.st">Strouhal number</span> <small>St = f D / U</small></dt><dd id="wk-st">—</dd></div>
+        <div><dt><span data-i18n="wake.cd">Mean drag</span> <small>C<sub>D</sub> = 2 F<sub>x</sub> / (ρ U² D)</small></dt><dd id="wk-cd">—</dd></div>
+        <div><dt><span data-i18n="wake.cl">Lift swing</span> <small>C<sub>L</sub> <span data-i18n="wake.amplitude">amplitude</span></small></dt><dd id="wk-cl">—</dd></div>
+        <div><dt><span data-i18n="wake.lr">Closed wake</span> <small><span data-i18n="wake.eddyLength">eddy length</span> L / D</small></dt><dd id="wk-lr">—</dd></div>
       </dl>
-      <figure class="wk-band" aria-label="Strouhal number against the literature band">
+      <figure class="wk-band" aria-label="Strouhal number against the literature band" data-i18n-label="wake.bandLabel">
         <div class="wk-band-bar"><span class="wk-band-ok" style="left:37.5%;width:37.5%"></span><span id="wk-mark-fit" class="wk-mark-fit"></span><span id="wk-mark-st" class="wk-mark-st" hidden></span></div>
         <div class="wk-band-scale"><span>0.10</span><span>0.16</span><span>0.22</span><span>0.26</span></div>
-        <p>Green: the band 0.16–0.22 for Re 100–200. Grey line: Roshko's 1954 fit 0.212 (1 − 21.2 / Re) <span id="wk-fit">0.182</span>; outside 50 &lt; Re &lt; 150 it is extrapolated. Orange: this run.</p>
+        <p><span data-i18n="wake.band1">Green: the band 0.16–0.22 for Re 100–200. Grey line: Roshko's 1954 fit 0.212 (1 − 21.2 / Re)</span> <span id="wk-fit">0.182</span><span data-i18n="wake.band2">; outside 50 &lt; Re &lt; 150 it is extrapolated. Orange: this run.</span></p>
       </figure>
-      <p id="wk-compare" class="wk-compare">Measuring starts after 20 D/U, over the newest half of the record.</p>
+      <p id="wk-compare" class="wk-compare" data-i18n="wake.compare.wait">Measuring starts after 20 D/U, over the newest half of the record.</p>
     </section>
-    <section class="notes"><h2>How it is computed</h2><p>The same C code as <kbd>./current-swimmer --karman</kbd>, compiled to WebAssembly: a staggered grid, MacCormack advection, a pressure solve to 1 × 10⁻⁴ U/D and a volume-penalised post. The force includes the removed momentum and the pressure impulse on the post.</p><details><summary>Limits</summary><p>The browser uses 6 cells per diameter (the checks of <kbd>make test</kbd>); the handbook measures 6 to 16. The channel walls block 1/8 of the width. At Re 100 the solid-aware projection and a larger domain reduce the measured drag; its value still depends on the wall shape and resolution. The often-quoted open-water drag has not been checked against its original source. Above Re about 190 a real wake turns three-dimensional; this one cannot.</p></details><p><a class="nav" href="https://github.com/TM-59/current-swimmer/blob/main/docs/theory/05-wake.md">Theory: page 5 of the handbook</a></p></section>
+    <section class="notes"><h2 data-i18n="wake.howTitle">How it is computed</h2><p data-i18n-kbd="wake.how">The same C code as <kbd>./current-swimmer --karman</kbd>, compiled to WebAssembly: a staggered grid, MacCormack advection, a pressure solve to 1 × 10⁻⁴ U/D and a volume-penalised post. The force includes the removed momentum and the pressure impulse on the post.</p><details><summary data-i18n="wake.limits">Limits</summary><p data-i18n-kbd="wake.limitsText">The browser uses 6 cells per diameter (the checks of <kbd>make test</kbd>); the handbook measures 6 to 16. The channel walls block 1/8 of the width. At Re 100 the solid-aware projection and a larger domain reduce the measured drag; its value still depends on the wall shape and resolution. The often-quoted open-water drag has not been checked against its original source. Above Re about 190 a real wake turns three-dimensional; this one cannot.</p></details><p><a class="nav" href="https://github.com/TM-59/current-swimmer/blob/main/docs/theory/05-wake.md" data-i18n="wake.theory">Theory: page 5 of the handbook</a></p></section>
   </aside>
 </main>
-<footer><span>FLOW PAST A CYLINDER / INFLOW · OUTFLOW · FREE-SLIP SIDES</span><span>The post never moves. The water decides when to swing.</span></footer>
+<footer><span data-i18n="wake.footModel">FLOW PAST A CYLINDER / INFLOW · OUTFLOW · FREE-SLIP SIDES</span><span data-i18n="wake.footMotto">The post never moves. The water decides when to swing.</span></footer>
 </body>
 </html>
