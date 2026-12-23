@@ -241,6 +241,15 @@ try {
   await choose(0);
   await waitTime(page, 1);
   await shot(page, 'journey');
+  // #70: the corner gauge draws the stamina percent and the distance to the next mark from the C values.
+  const gaugeTexts = await page.evaluate(() => (window.__tmGate?.texts() ?? []).map((x) => x.text));
+  assert(
+    gaugeTexts.some((x) => /^\d+%$/.test(x)) && gaugeTexts.some((x) => /^\d\.\d\d$/.test(x)),
+    `corner gauge texts: ${gaugeTexts.join(' ')}`,
+  );
+  checks.push(
+    'Upstream corner gauge: stamina percent and the distance to the next mark (domain units)',
+  );
   checks.push('Upstream: HUD shows reach, stamina, Silt and the next mark while swimming');
   s = await scene();
   assert.equal(s.journey.scene, 'culvert');
