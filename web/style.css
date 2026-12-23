@@ -483,6 +483,8 @@ footer {
   background: linear-gradient(0deg, #061820f2 70%, #06182000);
   font-size: 15px;
   line-height: 1.45;
+  /* #79: a long word or value wraps inside the box (inherited by the lines and the summary). */
+  overflow-wrap: anywhere;
 }
 #scene b {
   color: var(--mint);
@@ -1002,4 +1004,12 @@ a.nav:focus-visible {
   text-align: right;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+}
+/* #79 (C4): the reading surface in Japanese. Longer lines need more leading and strict line breaks. */
+:lang(ja) #scene {
+  line-height: 1.75;
+  line-break: strict;
+}
+:lang(ja) #scene .summary dt {
+  white-space: nowrap;
 }
