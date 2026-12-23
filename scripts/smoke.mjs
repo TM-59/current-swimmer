@@ -184,6 +184,14 @@ try {
   await page.goto(url);
   await page.waitForFunction(() => window.swimmerView);
   await page.locator('#upstream').click();
+  // #69: sample the reach-cleared celebration while the pilot swims (the highest reach it showed).
+  await page.evaluate(() => {
+    const w = /** @type {Window & { __clearedMax?: number }} */ (window);
+    w.__clearedMax = 0;
+    setInterval(() => {
+      w.__clearedMax = Math.max(w.__clearedMax ?? 0, window.swimmerView?.journey.cleared ?? 0);
+    }, 40);
+  });
   await page.evaluate(() => {
     let resting = false;
     /**
@@ -263,6 +271,7 @@ try {
     (await page.locator('#scene.heavy').isVisible()) && (await page.locator('#banner').isHidden()),
   );
   assert.equal(s.journey.bannerShown, false);
+  assert.equal(s.journey.cleared, 0);
   await shot(page, 'reeds');
   const loud = s.journey.loud;
   await choose(1);
@@ -286,6 +295,14 @@ try {
     (await page.locator('#scene.ending').isVisible()) && (await page.locator('#banner').isHidden()),
   );
   await shot(page, 'spring');
+  assert.equal(s.journey.cleared, 0);
+  const clearedMax = await page.evaluate(
+    () => /** @type {Window & { __clearedMax?: number }} */ (window).__clearedMax ?? 0,
+  );
+  assert(clearedMax >= 2, `reach-cleared celebration seen up to reach ${clearedMax}`);
+  checks.push(
+    `reach-cleared celebration shown through reach ${clearedMax}; none over the heavy scenes or the ending`,
+  );
   assert(s.journey.heavy.length === 2 && s.journey.heavy.every((h) => h.banner === 0));
   await page.evaluate(() => clearInterval(window.__pilot ?? 0));
   checks.push(

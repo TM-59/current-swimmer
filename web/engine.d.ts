@@ -48,6 +48,8 @@ interface SwimmerView {
     reach: number;
     banner: number;
     bannerShown: boolean;
+    /** The reach count shown by the reach-cleared celebration, 0 when none is showing (#69). */
+    cleared: number;
     stamina: number;
     staminaMax: number;
     mark: number[];
