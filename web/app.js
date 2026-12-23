@@ -1,5 +1,5 @@
 import { BgmPlayer, cue } from './bgm.js';
-import { lang, onLang, pickLang, setLang } from './i18n.js';
+import { lang, onLang, pickLang, setLang, t } from './i18n.js';
 
 // Words for "Upstream". The scenes open where the C journey (src/journey.c) says; the text lives here.
 /**
@@ -261,6 +261,12 @@ const REACHES = [
   const heavyLog = [];
   /** @type {{ text: string, px: number }[]} */
   const drawnTexts = [];
+  // #69 (A1): the reach-cleared celebration over the whole pool (docs/celebration.md).
+  // It follows the C banner JB_CLEAR (1.5 s of journey time); heavy scenes and the ending raise none.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /** @type {{ start: number, reach: number, x: number, y: number } | null} */
+  let cleared = null;
+  let lastBanner = 0;
   // Touch on the water. A tap sets a destination: Copperfin turns and swims there, push then let go (0.6 s strokes,
   // 0.26 s glides), until it arrives or 8 s pass. Holding or dragging steers towards the finger while it is down;
   // on release Copperfin goes back to the tapped destination, if there is one.
@@ -311,6 +317,8 @@ const REACHES = [
     shownScene = -2;
     heavyLog.length = 0;
     resetArmed = 0;
+    cleared = null;
+    lastBanner = 0;
     trail.length = speeds.length = 0;
     previousSample = -1;
     $('welcome').hidden = true;
@@ -650,8 +658,74 @@ const REACHES = [
       hold.textContent = `${j[10] === 1 ? 'Weir: hold in the ring till the lip fills' : 'Hold in the ring beside Silt'} · ${Math.ceil(need - held)} s`;
     const banner = $('banner');
     banner.hidden = !j[12] || j[27] === 1;
+    const clearing = j[12] === 1 && j[27] !== 1;
+    if (clearing && lastBanner !== 1) cleared = { start: j[13], reach: j[10], x: j[0], y: j[1] };
+    if (!clearing) cleared = null;
+    lastBanner = clearing ? 1 : j[12];
+    // A scene that opens on the same mark goes first; the celebration plays when it closes (journey time is frozen meanwhile).
+    if (cleared && j[11] < 0) drawCleared(cleared, j[13]);
     banner.textContent = j[12] === 2 ? 'Swept back' : 'Reach cleared';
     banner.className = j[12] === 2 ? 'swept' : '';
+  }
+  /**
+   * The whole pool answers a cleared reach: a wash of light, rings running out from Copperfin to the walls,
+   * bubbles rising over the full width and the reach count, large, in the middle. With reduced motion the
+   * wash and the count stay still for the same 1.5 s.
+   * @param {{ start: number, reach: number, x: number, y: number }} c
+   * @param {number} now journey time (s)
+   */
+  function drawCleared(c, now) {
+    const age = Math.max(0, now - c.start),
+      k = Math.min(1, age / 1.5),
+      still = calm.matches;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(OX, OY, S, S);
+    ctx.clip();
+    ctx.fillStyle = `rgba(180, 226, 195, ${(still ? 0.18 : 0.32 * (1 - k)).toFixed(3)})`;
+    ctx.fillRect(OX, OY, S, S);
+    if (!still) {
+      const x = PX(c.x),
+        y = PY(c.y);
+      for (let ring = 0; ring < 4; ring++) {
+        const r = (age * 1.1 - ring * 0.12) * S;
+        if (r <= 0) continue;
+        ctx.strokeStyle = `rgba(237, 177, 110, ${Math.max(0, 0.85 - k).toFixed(3)})`;
+        ctx.lineWidth = (6 - ring) * dpr;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // 48 bubbles spread over the full width; each column has its own speed and size (no random numbers).
+      for (let b = 0; b < 48; b++) {
+        const u = ((b * 37) % 48) / 48,
+          speed = 0.55 + ((b * 13) % 7) / 10,
+          bx = OX + (u + 0.01 * Math.sin(age * 6 + b)) * S,
+          by = OY + S * (1.05 - age * speed),
+          br = (3 + ((b * 5) % 6)) * dpr;
+        ctx.strokeStyle = `rgba(229, 238, 232, ${Math.max(0, 0.9 - k * 0.8).toFixed(3)})`;
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    const pop = still ? 1 : Math.min(1, 0.6 + age * 3),
+      big = Math.round(S * 0.16 * pop),
+      alpha = still ? 1 : Math.min(1, (1.5 - age) / 0.4);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, alpha);
+    label(`${Math.min(5, c.reach)} / 5`, OX + S / 2, OY + S * 0.42, big, '#e5eee8', '#071c29');
+    label(
+      `✓ ${t('cleared.reach')}`,
+      OX + S / 2,
+      OY + S * 0.56,
+      Math.max(Math.round(18 * dpr), Math.round(S * 0.045)),
+      '#edb16e',
+      '#071c29',
+    );
+    ctx.restore();
   }
   /** @param {HTMLImageElement} img */
   function drawCover(img) {
@@ -868,6 +942,7 @@ const REACHES = [
           reach: j[10],
           banner: j[12],
           bannerShown: !$('banner').hidden && mode === 'journey',
+          cleared: cleared ? cleared.reach : 0,
           stamina: j[8],
           staminaMax: j[9],
           mark: [j[16], j[17]],
