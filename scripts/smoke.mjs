@@ -201,6 +201,40 @@ try {
   checks.push(
     'every scene key has Japanese words; a scene opens in Japanese and repaints in English',
   );
+  // #72 (B1): the first swim of a page load teaches turn left, turn right, stroke and a tap, one at a time,
+  // each with the player's own input; a reset does not repeat it, and nothing is stored.
+  await page.goto(`${url}?lang=en`);
+  await page.waitForFunction(() => window.swimmerView);
+  await page.locator('#start').click();
+  const coachStep = async () => (await page.locator('#coach-step').textContent()) ?? '';
+  /** @param {string} key */
+  const hold = async (key) => {
+    await page.keyboard.down(key);
+    await waitTime(page, (await inspect(page)).state[9] + 0.1);
+    await page.keyboard.up(key);
+  };
+  assert.equal(await page.locator('#coach').isVisible(), true);
+  assert.match(await coachStep(), /Turn left/);
+  assert.equal(await page.locator('[data-control="left"]').getAttribute('class'), 'coach-target');
+  await hold('d');
+  assert.match(await coachStep(), /Turn left/, 'a different input does not advance the lesson');
+  await hold('a');
+  assert.match(await coachStep(), /Turn right/);
+  await hold('d');
+  assert.match(await coachStep(), /Stroke/);
+  await hold('w');
+  assert.match(await coachStep(), /tap the water/);
+  const water = await page.locator('#water').boundingBox();
+  if (!water) throw new Error('no water canvas');
+  await page.mouse.click(water.x + water.width * 0.7, water.y + water.height * 0.3);
+  await waitTime(page, (await inspect(page)).state[9] + 0.1);
+  assert.equal(await page.locator('#coach').isHidden(), true);
+  await page.locator('#reset').click();
+  assert.equal(await page.locator('#coach').isHidden(), true, 'read for this page load');
+  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  checks.push(
+    'the first swim teaches left, right, stroke and a tap with real input, once per page load',
+  );
   assert.deepEqual(responseErrors, []);
 
   // Upstream: play the whole journey through the real UI with an in-page swimmer that only presses keys.
