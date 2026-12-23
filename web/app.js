@@ -1,5 +1,5 @@
 import { BgmPlayer, cue } from './bgm.js';
-import { lang, onLang, pickLang, setLang, t } from './i18n.js';
+import { lang, onLang, pickLang, setLang, t, tf } from './i18n.js';
 
 // Words for "Upstream". The scenes open where the C journey (src/journey.c) says; the text lives here.
 /**
@@ -194,10 +194,9 @@ const REACHES = [
     mod = await createSwimmer();
     if (mod._view_init() || mod._jw_init()) throw Error('Water allocation failed');
   } catch (e) {
-    $('status').textContent = 'WATER COULD NOT LOAD';
+    $('status').textContent = t('status.failed');
     const note = $('welcome').querySelector('p:not(.eyebrow)');
-    if (note)
-      note.textContent = 'Reload to try again. This view needs its local physics.wasm file.';
+    if (note) note.textContent = t('status.failedNote');
     console.error(e);
     return;
   }
@@ -309,7 +308,7 @@ const REACHES = [
     paused = value;
     accumulator = 0;
     clearInput();
-    $('pause').textContent = paused ? 'Resume' : 'Pause';
+    $('pause').textContent = paused ? `▶ ${t('tool.resume')}` : `‖ ${t('tool.pause')}`;
   }
   /** @param {string} next */
   function begin(next) {
@@ -330,7 +329,7 @@ const REACHES = [
     $('journey-hud').hidden = next !== 'journey';
     $('story').hidden = next === 'journey';
     $('hint').hidden = false;
-    $('reset').textContent = next === 'journey' ? 'Start the journey again' : 'Reset water';
+    $('reset').textContent = next === 'journey' ? 'Start the journey again' : t('tool.reset');
     showScene();
   }
   $as('start', HTMLButtonElement).disabled =
@@ -985,24 +984,34 @@ const REACHES = [
     if (mode === 'title') drawFish(W - S * 0.25, H - S * 0.13, s[2], S * 0.305, s[9], s[5] > 0);
     else drawFish(PX(s[0]), PY(s[1]), s[2], s[10] * S * 5, s[9], s[5] > 0);
     $('clock').textContent = `${s[9].toFixed(2)} s`;
-    $('status').textContent =
+    $('status').textContent = t(
       mode === 'title'
-        ? 'READY TO EXPLORE'
+        ? 'status.title'
         : paused
-          ? 'PAUSED · TAP THE WATER'
+          ? 'status.paused'
           : mode === 'demo'
-            ? 'SCRIPTED SWIM'
+            ? 'status.demo'
             : mode === 'journey'
-              ? 'UPSTREAM'
-              : 'IN THE WATER';
+              ? 'status.journey'
+              : 'status.swim',
+    );
     $('speed').textContent = s[3].toFixed(3);
     $('re').textContent = s[4].toFixed(1);
     $('vort').textContent = s[11].toFixed(2);
-    $('scale').textContent = `ω ±${range.toFixed(2)} s⁻¹ · auto`;
+    $('scale').textContent = `ω ±${range.toFixed(2)} s⁻¹ · ${t('legend.auto')}`;
+    // The stroke state leads with a mark (■ ready, ‖ paused, ≋ stroking, → coasting) so it reads without the word.
     $('stroke-state').textContent =
-      mode === 'title' ? 'READY' : paused ? 'PAUSED' : s[5] > 0 ? 'STROKING' : 'COASTING';
-    $('energy').textContent =
-      `Water energy: ${s[7].toExponential(2)} · Max divergence: ${s[8].toExponential(2)} (domain units)`;
+      mode === 'title'
+        ? `■ ${t('stroke.ready')}`
+        : paused
+          ? `‖ ${t('stroke.paused')}`
+          : s[5] > 0
+            ? `≋ ${t('stroke.on')}`
+            : `→ ${t('stroke.off')}`;
+    $('energy').textContent = tf('notes.energy', {
+      e: s[7].toExponential(2),
+      d: s[8].toExponential(2),
+    });
     const armed = mode === 'journey' && performance.now() < resetArmed,
       reset = $('reset');
     reset.classList.toggle('confirm', armed);
@@ -1011,7 +1020,7 @@ const REACHES = [
         ? 'Tap again to restart'
         : mode === 'journey'
           ? 'Start the journey again'
-          : 'Reset water';
+          : t('tool.reset');
     chart.clearRect(0, 0, 280, 68);
     chart.strokeStyle = '#31505a';
     chart.beginPath();
@@ -1041,8 +1050,8 @@ const REACHES = [
   function setMuted(value) {
     muted = value;
     muteButton.setAttribute('aria-pressed', String(muted));
-    muteButton.setAttribute('aria-label', muted ? 'Play music' : 'Mute music');
-    muteButton.title = muted ? 'Music off · M plays' : 'Music on · M mutes';
+    muteButton.setAttribute('aria-label', t(muted ? 'music.play' : 'music.mute'));
+    muteButton.title = t(muted ? 'music.offTitle' : 'music.onTitle');
   }
   muteButton.onclick = () => setMuted(!muted);
   // ---------------------------------------------------------------- language (docs/i18n.md)
@@ -1050,6 +1059,9 @@ const REACHES = [
   const langButton = $as('lang', HTMLButtonElement);
   onLang((next) => {
     langButton.lang = next === 'ja' ? 'en' : 'ja';
+    // Words set only when their state changes are set again in the new language.
+    setMuted(muted);
+    $('pause').textContent = paused ? `▶ ${t('tool.resume')}` : `‖ ${t('tool.pause')}`;
   });
   langButton.onclick = () => setLang(lang() === 'ja' ? 'en' : 'ja');
   setLang(pickLang(location.search, navigator.languages ?? [navigator.language]));
