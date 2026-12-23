@@ -228,6 +228,10 @@ try {
   if (!water) throw new Error('no water canvas');
   await page.mouse.click(water.x + water.width * 0.7, water.y + water.height * 0.3);
   await waitTime(page, (await inspect(page)).state[9] + 0.1);
+  // The lesson is over; the free-swimming reading note (#74) follows in the same box until Got it.
+  assert.equal(await page.locator('#coach-steps li').count(), 0);
+  assert.match(await coachStep(), /measured values, not a score/);
+  await page.locator('#coach-skip').click();
   assert.equal(await page.locator('#coach').isHidden(), true);
   await page.locator('#reset').click();
   assert.equal(await page.locator('#coach').isHidden(), true, 'read for this page load');
@@ -296,6 +300,22 @@ try {
   checks.push(
     'Upstream notes the ring, winded and breath back once each, ended by the state or a stroke; nothing stored',
   );
+  // #74 (B3): free swimming notes once that the panel shows measurements with units, not a score.
+  await page.goto(`${url}?lang=ja`);
+  await page.waitForFunction(() => window.swimmerView);
+  await page.locator('#start').click();
+  await page.locator('#coach-skip').click();
+  await page.waitForFunction(() =>
+    /レイノルズ数/.test(
+      document.querySelector('#coach:not([hidden]) #coach-step')?.textContent ?? '',
+    ),
+  );
+  assert.equal(await page.locator('.readings.coach-target').count(), 1);
+  await shot(page, 'note-measure-ja');
+  await page.locator('#coach-skip').click();
+  assert.equal(await page.locator('#coach').isHidden(), true);
+  assert.equal(await page.locator('.readings.coach-target').count(), 0);
+  checks.push('free swimming notes the measured values and their units once (ja), with no score');
   assert.deepEqual(responseErrors, []);
 
   // Upstream: play the whole journey through the real UI with an in-page swimmer that only presses keys.
@@ -775,12 +795,16 @@ try {
     assert.equal(await p.evaluate(() => document.documentElement.lang), 'ja');
     assert.match((await p.locator('#wk-re-help').textContent()) ?? '', /つまみを動かすと/);
     assert.match((await p.locator('#wk-regime').textContent()) ?? '', /開始/);
+    // #74 (B3): the page says how to read it: a separate solver, the slider, the buttons and the numbers.
+    assert.equal(await p.locator('.wk-guide li').count(), 4);
+    assert.match((await p.locator('.wk-guide').textContent()) ?? '', /泳ぎとは別の計算/);
     await p.locator('#lang').click();
     assert.match((await p.locator('#wk-re-help').textContent()) ?? '', /Moving the slider/);
+    assert.match((await p.locator('.wk-guide').textContent()) ?? '', /A separate solver/);
     assert.equal(await p.locator('#wk-back').getAttribute('href'), 'index.html?lang=en');
     assert.equal(await p.evaluate(() => localStorage.length + sessionStorage.length), 0);
     checks.push(
-      'wake.html: opens in the pool page language, switches with its own button; nothing is stored',
+      'wake.html: opens in the pool page language, switches with its own button, reads as a separate solver; nothing is stored',
     );
     await p.close();
     for (const viewport of [
