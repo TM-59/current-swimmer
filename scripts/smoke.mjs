@@ -158,6 +158,26 @@ try {
   await page.keyboard.up('d');
   assert.equal((await inspect(page)).mode, 'swim');
   checks.push('scripted demo yields to manual controls');
+  // Language (#68): ?lang= picks it, the header button switches it for this tab, nothing is saved.
+  await page.goto(`${url}?lang=ja`);
+  await page.waitForFunction(() => window.swimmerView);
+  const langOf = () =>
+    page.evaluate(() => ({
+      html: document.documentElement.lang,
+      gate: window.__tmGate?.lang(),
+      button: document.getElementById('lang')?.textContent,
+      stored: localStorage.length + sessionStorage.length,
+    }));
+  assert.deepEqual(await langOf(), { html: 'ja', gate: 'ja', button: 'EN', stored: 0 });
+  await page.locator('#lang').click();
+  assert.deepEqual(await langOf(), { html: 'en', gate: 'en', button: '日本語', stored: 0 });
+  await page.locator('#lang').click();
+  assert.equal((await langOf()).html, 'ja');
+  assert.equal(await page.locator('#upstream').isEnabled(), true);
+  await page.goto(url);
+  await page.waitForFunction(() => window.swimmerView);
+  assert.equal((await langOf()).html, 'en');
+  checks.push('?lang=ja and the header button switch <html lang> both ways; nothing is stored');
   assert.deepEqual(responseErrors, []);
 
   // Upstream: play the whole journey through the real UI with an in-page swimmer that only presses keys.
