@@ -613,7 +613,7 @@ try {
       if (r.status() >= 400) responses.push(`${r.status()} ${r.url()}`);
     });
     await p.goto(url);
-    await p.locator('a[href="wake.html"]').click();
+    await p.locator('a[href^="wake.html"]').click();
     await p.waitForFunction(() => window.wakeView);
     assert.deepEqual(responses, []);
     const t0 = (await wakeState(p)).t;
@@ -656,6 +656,21 @@ try {
     await p.waitForTimeout(400);
     assert.equal((await wakeState(p)).t, frozen);
     checks.push('wake.html: pause stops the C steps');
+    // #80: the wake page in Japanese, carried from the pool by ?lang=, and back to English by its button.
+    await p.goto(`${url}?lang=ja`);
+    assert.equal(await p.locator('.pool-link a').getAttribute('href'), 'wake.html?lang=ja');
+    await p.locator('.pool-link a').click();
+    await p.waitForFunction(() => window.wakeView);
+    assert.equal(await p.evaluate(() => document.documentElement.lang), 'ja');
+    assert.match((await p.locator('#wk-re-help').textContent()) ?? '', /つまみを動かすと/);
+    assert.match((await p.locator('#wk-regime').textContent()) ?? '', /開始/);
+    await p.locator('#lang').click();
+    assert.match((await p.locator('#wk-re-help').textContent()) ?? '', /Moving the slider/);
+    assert.equal(await p.locator('#wk-back').getAttribute('href'), 'index.html?lang=en');
+    assert.equal(await p.evaluate(() => localStorage.length + sessionStorage.length), 0);
+    checks.push(
+      'wake.html: opens in the pool page language, switches with its own button; nothing is stored',
+    );
     await p.close();
     for (const viewport of [
       { width: 1024, height: 768 },
