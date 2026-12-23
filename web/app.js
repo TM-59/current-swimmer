@@ -664,6 +664,7 @@ const REACHES = [
     lastBanner = clearing ? 1 : j[12];
     // A scene that opens on the same mark goes first; the celebration plays when it closes (journey time is frozen meanwhile).
     if (cleared && j[11] < 0) drawCleared(cleared, j[13]);
+    if (j[11] < 0 && j[10] < 5) drawGauge(j);
     banner.textContent = j[12] === 2 ? 'Swept back' : 'Reach cleared';
     banner.className = j[12] === 2 ? 'swept' : '';
   }
@@ -725,6 +726,94 @@ const REACHES = [
       '#edb16e',
       '#071c29',
     );
+    ctx.restore();
+  }
+  /**
+   * #70 (A2): one corner of the pool (bottom right, where no mark sits) shows the swim in progress from the
+   * C values only: the five reaches and the marks of this one, the stamina ring (|| when winded), and an arrow
+   * from Copperfin to the next mark with its distance in domain units. It fades when Copperfin swims under it.
+   * @param {Float32Array} j jw_state()
+   */
+  function drawGauge(j) {
+    const w = S * 0.36,
+      h = S * 0.17,
+      x0 = OX + S - w - S * 0.02,
+      y0 = OY + S - h - S * 0.02,
+      under = j[0] > 0.66 && j[1] < 0.22;
+    ctx.save();
+    ctx.globalAlpha = under ? 0.35 : 1;
+    ctx.fillStyle = '#071c29cc';
+    ctx.strokeStyle = '#b4e2c366';
+    ctx.lineWidth = dpr;
+    ctx.beginPath();
+    ctx.roundRect(x0, y0, w, h, 10 * dpr);
+    ctx.fill();
+    ctx.stroke();
+    // Stamina: a ring that empties; copper below a fifth, two bars inside when winded.
+    const level = Math.max(0, Math.min(1, j[8] / j[9])),
+      r = h * 0.34,
+      cx = x0 + h * 0.5,
+      cy = y0 + h * 0.5;
+    ctx.lineWidth = r * 0.32;
+    ctx.strokeStyle = '#31505a';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = j[21] || j[8] < 0.2 * j[9] ? '#edb16e' : '#b4e2c3';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + level * Math.PI * 2);
+    ctx.stroke();
+    const px = Math.max(Math.round(15 * dpr), Math.round(h * 0.17));
+    if (j[21]) {
+      ctx.fillStyle = '#edb16e';
+      ctx.fillRect(cx - r * 0.32, cy - r * 0.4, r * 0.2, r * 0.8);
+      ctx.fillRect(cx + r * 0.12, cy - r * 0.4, r * 0.2, r * 0.8);
+    } else label(`${Math.round(level * 100)}%`, cx, cy, px, '#e5eee8');
+    // Reaches: five dots, cleared ones filled; under them the marks of this reach.
+    const left = x0 + h,
+      span = w - h - h * 0.18;
+    for (let k = 0; k < 5; k++) {
+      ctx.beginPath();
+      ctx.arc(left + (k + 0.5) * (span / 5), y0 + h * 0.24, h * 0.07, 0, Math.PI * 2);
+      if (k < j[10]) {
+        ctx.fillStyle = '#b4e2c3';
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = k === j[10] ? '#edb16e' : '#a4bbb9';
+        ctx.lineWidth = 2 * dpr;
+        ctx.stroke();
+      }
+    }
+    for (let k = 0; k < j[25]; k++) {
+      ctx.fillStyle = k < j[26] ? '#edb16e' : '#31505a';
+      ctx.fillRect(
+        left + k * (span / j[25]) + 2 * dpr,
+        y0 + h * 0.42,
+        span / j[25] - 4 * dpr,
+        4 * dpr,
+      );
+    }
+    // The next mark: an arrow from Copperfin's bearing to it, and the distance in domain units.
+    const dx = j[16] - j[0],
+      dy = j[17] - j[1],
+      dist = Math.hypot(dx, dy),
+      ax = left + h * 0.22,
+      ay = y0 + h * 0.72,
+      a = Math.atan2(-dy, dx);
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(a);
+    ctx.fillStyle = '#edb16e';
+    ctx.beginPath();
+    ctx.moveTo(h * 0.16, 0);
+    ctx.lineTo(-h * 0.1, -h * 0.1);
+    ctx.lineTo(-h * 0.04, 0);
+    ctx.lineTo(-h * 0.1, h * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    label(dist.toFixed(2), left + span * 0.6, ay, px, '#e5eee8');
+    if (j[21]) label(t('gauge.winded'), cx, y0 - px * 0.8, px, '#edb16e', '#071c29');
     ctx.restore();
   }
   /** @param {HTMLImageElement} img */
