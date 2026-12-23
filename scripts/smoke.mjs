@@ -323,7 +323,8 @@ try {
   assert.equal(await page.locator('#howto section').count(), 3);
   assert.equal((await inspect(page)).paused, true);
   await page.locator('#howto-close').click();
-  assert.equal((await inspect(page)).paused, false);
+  // The dialog's close event (a queued task) resumes the water.
+  await page.waitForFunction(() => window.swimmerView?.paused === false);
   await page.locator('#howto-open').click();
   await page.locator('#howto-practise').click();
   assert.equal((await inspect(page)).mode, 'swim');
