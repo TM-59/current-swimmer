@@ -61,6 +61,8 @@ interface SwimmerView {
     ending: number;
     loud: number;
     hold: number[];
+    /** 1 while winded (jw_state[21]): strokes do nothing until the stamina is back past 35 %. */
+    winded: number;
     heavy: HeavyEntry[];
     sceneText: string | null;
   };
@@ -131,4 +133,5 @@ interface Window {
   __tmGate?: TmGate;
   /** The interval of the in-page pilot of scripts/smoke.mjs. */
   __pilot?: ReturnType<typeof setInterval>;
+  __away?: ReturnType<typeof setInterval>;
 }

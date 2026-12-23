@@ -1057,3 +1057,18 @@ a.nav:focus-visible {
   outline: 3px solid var(--copper);
   outline-offset: 2px;
 }
+#journey-hud .coach-target {
+  outline: 3px solid var(--copper);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.scene-tip {
+  margin: 10px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--copper);
+  color: var(--ink);
+  font-size: 15px;
+}
+#coach.journey {
+  max-width: calc(62% - 24px);
+}
