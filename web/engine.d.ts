@@ -119,6 +119,8 @@ interface TmGate {
   targets(): unknown[];
   player(): { x: number; y: number } | null;
   hint(): { x: number; y: number } | null;
+  /** The language the screen words are shown in ('en' or 'ja', #68). */
+  lang(): string;
 }
 
 interface Window {
