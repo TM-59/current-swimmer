@@ -1,4 +1,7 @@
 // Behind a post (M2). Every number on this page is read from the C wake (src/wake.c via src/wake_web.c).
+// Words come from web/i18n.js (#80, C5 of #36): ?lang= or the browser, and the header button for this tab.
+import { lang, onLang, pickLang, setLang, t, tf } from './i18n.js';
+
 (async () => {
   /** @param {string} id */
   const $ = (id) => {
@@ -31,7 +34,7 @@
   try {
     mod = await createSwimmer();
   } catch (e) {
-    $('wk-regime').textContent = 'COULD NOT LOAD';
+    $('wk-regime').textContent = t('wake.regime.load');
     console.error(e);
     return;
   }
@@ -62,12 +65,24 @@
   const roshko = (re) => 0.212 * (1 - 21.2 / re);
 
   let paused = false;
+  const paintPause = () => {
+    $('wk-pause').textContent = paused ? `▶ ${t('tool.resume')}` : `‖ ${t('tool.pause')}`;
+  };
+  // Language (docs/i18n.md): the back link carries it to the pool page; nothing is saved.
+  const langButton = $as('lang', HTMLButtonElement);
+  onLang((next) => {
+    langButton.lang = next === 'ja' ? 'en' : 'ja';
+    $as('wk-back', HTMLAnchorElement).href = `index.html?lang=${next}`;
+    paintPause();
+  });
+  langButton.onclick = () => setLang(lang() === 'ja' ? 'en' : 'ja');
+  setLang(pickLang(location.search, navigator.languages ?? [navigator.language]));
   /** @param {number} re */
   function start(re) {
     $as('wk-re', HTMLInputElement).value = String(re);
     $('wk-re-out').textContent = String(re);
     if (mod._wv_init(re, CELLS)) {
-      $('wk-regime').textContent = 'OUT OF MEMORY';
+      $('wk-regime').textContent = t('wake.regime.memory');
       return;
     }
     $('wk-fit').textContent = roshko(re).toFixed(3);
@@ -79,7 +94,7 @@
   $('wk-re').addEventListener('change', () => start(+$as('wk-re', HTMLInputElement).value));
   $('wk-pause').onclick = () => {
     paused = !paused;
-    $('wk-pause').textContent = paused ? 'Resume' : 'Pause';
+    paintPause();
   };
   $('wk-restart').onclick = () => start(+$as('wk-re', HTMLInputElement).value);
   for (const re of [30, 100, 200]) $(`wk-preset-${re}`).onclick = () => start(re);
@@ -179,7 +194,7 @@
     }
     cctx.textAlign = 'left';
     cctx.textBaseline = 'alphabetic';
-    cctx.fillText(`${(n * step).toFixed(0)} D/U shown`, left, H - 6 * dpr);
+    cctx.fillText(tf('wake.shown', { n: (n * step).toFixed(0) }), left, H - 6 * dpr);
     /** @type {[number, string][]} */
     const lines = [
       [400, '#ff8a65'],
@@ -202,13 +217,15 @@
     $('wk-clock').textContent = `t = ${s.t.toFixed(1)} D/U · Re ${s.re.toFixed(0)}`;
     const measuring = s.t >= 20,
       shedding = s.periods > 0;
-    $('wk-regime').textContent = !measuring
-      ? 'STARTING (UNTIL 20 D/U)'
-      : shedding
-        ? 'SHEDDING'
-        : s.clAmp < 0.02
-          ? 'STEADY: TWIN EDDIES'
-          : 'SETTLING';
+    $('wk-regime').textContent = t(
+      !measuring
+        ? 'wake.regime.until'
+        : shedding
+          ? 'wake.regime.shedding'
+          : s.clAmp < 0.02
+            ? 'wake.regime.steady'
+            : 'wake.regime.settling',
+    );
     $('wk-st').textContent = measuring && shedding ? s.st.toFixed(3) : '—';
     $('wk-cd').textContent = measuring ? s.cdMean.toFixed(2) : '—';
     $('wk-cl').textContent = measuring ? s.clAmp.toFixed(3) : '—';
@@ -221,12 +238,18 @@
     if (!mark.hidden) mark.style.left = pos(s.st);
     const band = shedding && s.st >= 0.16 && s.st <= 0.22;
     $('wk-compare').textContent = !measuring
-      ? 'Measuring starts after 20 D/U, over the newest half of the record.'
+      ? t('wake.compare.wait')
       : shedding
-        ? `St ${s.st.toFixed(3)} over ${s.periods.toFixed(0)} lift periods: ${band ? 'inside' : 'outside'} the band 0.16–0.22; ${((s.st / roshko(s.re) - 1) * 100).toFixed(0)} % from Roshko's fit. Mean drag ${s.cdMean.toFixed(2)}; the domain and projection affect this value (see Limits).`
+        ? tf('wake.compare.shed', {
+            st: s.st.toFixed(3),
+            p: s.periods.toFixed(0),
+            where: t(band ? 'wake.inside' : 'wake.outside'),
+            pct: ((s.st / roshko(s.re) - 1) * 100).toFixed(0),
+            cd: s.cdMean.toFixed(2),
+          })
         : s.re < 47
-          ? `No swing: below Re about 47 the two eddies stay attached. Closed wake ${s.lr.toFixed(2)} D long.`
-          : 'The swing is still growing; shedding starts slowly near Re 50.';
+          ? tf('wake.compare.attached', { lr: s.lr.toFixed(2) })
+          : t('wake.compare.growing');
   }
 
   // ------------------------------------------------------------- loop and test hook
