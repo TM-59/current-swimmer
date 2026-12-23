@@ -4,7 +4,7 @@ import { lang, onLang, pickLang, setLang, t, tf } from './i18n.js';
 // Words for "Upstream". The scenes open where the C journey (src/journey.c) says; the text lives here.
 /**
  * A line of a scene: who speaks (a name key of web/i18n.js, '' for narration) and the words' table key, or a
- * function of the two choices that returns the key. The ending (spring) still holds its English words (C4 #79).
+ * function of the two choices that returns the key.
  * @typedef {[string, string | ((route: number, stay: number) => string)]} Line
  */
 /**
@@ -96,28 +96,19 @@ const STORY = {
   spring: {
     endings: [
       [
-        ['', 'The water turns cold all at once. Colder than your fins.'],
-        ['', 'Copperfin pushes once, then lets go, and the spring carries it the last length.'],
-        ['', "When it left the reeds, Silt's gills were moving slow and even."],
-        [
-          '',
-          'Now it waits at the mouth of the spring, pushing when the water pushes, resting when it rests, for whatever small thing comes up the pipe next.',
-        ],
+        ['', 'story.spring.cold'],
+        ['', 'story.spring.stay1'],
+        ['', 'story.spring.stay2'],
+        ['', 'story.spring.stay3'],
       ],
       [
-        ['', 'The water turns cold all at once. Colder than your fins.'],
-        ['', 'Copperfin pushes, then lets go, and the spring takes the last length.'],
-        [
-          '',
-          "It never looked back to see whether Silt's gills were still moving. The light held. That was the trade.",
-        ],
-        [
-          '',
-          'It keeps to the mouth of the spring alone, listening for a second tail in the dark water. None comes.',
-        ],
+        ['', 'story.spring.cold'],
+        ['', 'story.spring.left1'],
+        ['', 'story.spring.left2'],
+        ['', 'story.spring.left3'],
       ],
     ],
-    options: ['Swim upstream again'],
+    options: ['story.spring.opt0'],
   },
 };
 const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 'spring'];
