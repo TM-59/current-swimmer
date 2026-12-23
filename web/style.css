@@ -1013,3 +1013,47 @@ a.nav:focus-visible {
 :lang(ja) #scene .summary dt {
   white-space: nowrap;
 }
+/* #72 (B1): the first-swim lesson. A corner of the pool, never over the swimmer's centre; only Skip takes a press,
+   so taps on the water go through. The control being taught is outlined. */
+#coach {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: min(360px, calc(100% - 20px));
+  padding: 10px 12px;
+  border: 1px solid var(--copper);
+  border-radius: 8px;
+  background: #061820e6;
+  font-size: 15px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+#coach-step {
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+#coach-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+#coach-steps .now {
+  color: var(--copper);
+}
+#coach-steps .done {
+  color: var(--mint);
+}
+#coach-skip {
+  min-height: 44px;
+  font-size: 14px;
+  pointer-events: auto;
+}
+.touch button.coach-target {
+  outline: 3px solid var(--copper);
+  outline-offset: 2px;
+}

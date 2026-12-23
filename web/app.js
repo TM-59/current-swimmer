@@ -255,6 +255,41 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     dy: 0,
     left: 0,
   };
+  // #72 (B1): the first swim of this page load teaches the controls one at a time, waiting for the player's own
+  // input each time: turn left, turn right, stroke, then tap the water. The inputs drive the C physics as always;
+  // the lesson only watches them. Read for this page load only (no storage). Skip ends it.
+  const COACH = /** @type {const} */ (['left', 'right', 'stroke', 'tap']);
+  const coach = { step: -1, done: false };
+  const coachBox = $('coach');
+  function paintCoach() {
+    const on =
+      coach.step >= 0 && !coach.done && mode !== 'title' && mode !== 'demo' && sceneBox.hidden;
+    coachBox.hidden = !on;
+    for (const b of document.querySelectorAll('[data-control]'))
+      if (b instanceof HTMLElement)
+        b.classList.toggle('coach-target', on && b.dataset.control === COACH[coach.step]);
+    if (!on) return;
+    $('coach-step').textContent = t(`coach.${COACH[coach.step]}`);
+    $('coach-steps').replaceChildren(
+      ...COACH.map((name, i) => {
+        const li = document.createElement('li');
+        li.textContent = `${i < coach.step ? '✓' : i === coach.step ? '▶' : '·'} ${t(`coach.short.${name}`)}`;
+        li.className = i < coach.step ? 'done' : i === coach.step ? 'now' : '';
+        return li;
+      }),
+    );
+  }
+  /** @param {string} name the input just seen */
+  function coachSaw(name) {
+    if (coach.done || coach.step < 0 || COACH[coach.step] !== name) return;
+    coach.step++;
+    if (coach.step >= COACH.length) coach.done = true;
+    paintCoach();
+  }
+  $('coach-skip').onclick = () => {
+    coach.done = true;
+    paintCoach();
+  };
   /** @param {string | undefined} name */
   const control = (name) =>
     name !== undefined && (keyboard.has(name) || [...pointers.values()].includes(name));
@@ -298,6 +333,8 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     $('hint').hidden = false;
     $('reset').textContent = t(next === 'journey' ? 'tool.restartJourney' : 'tool.reset');
     showScene();
+    if (!coach.done && next !== 'demo') coach.step = Math.max(0, coach.step);
+    paintCoach();
   }
   $as('start', HTMLButtonElement).disabled =
     $as('demo', HTMLButtonElement).disabled =
@@ -327,6 +364,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     shownScene = index;
     if (index < 0) {
       sceneBox.hidden = true;
+      paintCoach();
       return;
     }
     const id = SCENES[index],
@@ -336,6 +374,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     const lines = s.endings ? s.endings[j[22] === 1 ? 1 : 0] : s.lines;
     clearInput();
     sceneBox.hidden = false;
+    paintCoach();
     sceneBox.className = s.heavy ? 'heavy' : s.endings ? 'ending' : '';
     sceneBox.dataset.scene = id;
     if (s.heavy) heavyLog.push({ id, banner: j[12], loud: j[24] });
@@ -1034,6 +1073,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     if (wakeLink instanceof HTMLAnchorElement) wakeLink.href = `wake.html?lang=${next}`;
     // Words set only when their state changes are set again in the new language.
     setMuted(muted);
+    paintCoach();
     if (!sceneBox.hidden) {
       // Repaint the open scene in the new language without logging it again as a newly opened scene.
       const logged = heavyLog.length;
@@ -1157,6 +1197,12 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
           stroke = t % 2.4 < 0.5;
         } else if (aim.active && !control('left') && !control('right') && !stroke)
           [turn, stroke] = aimControls();
+        if (mode !== 'demo') {
+          if (control('left')) coachSaw('left');
+          if (control('right')) coachSaw('right');
+          if (control('stroke')) coachSaw('stroke');
+          if (aim.dest || aim.held) coachSaw('tap');
+        }
         if (mode === 'journey') mod._jw_step(turn, Number(stroke));
         else mod._view_step(turn, Number(stroke));
         accumulator -= 0.02;
