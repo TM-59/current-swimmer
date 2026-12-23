@@ -195,6 +195,16 @@ export const DICT = {
       'Breath back: past 35 % you can stroke again. Short strokes with coasting in between keep the bar up.',
     'note.choice':
       'A choice. Nothing is picked for you and no answer is wrong; press the one you want.',
+    // B3 #74: reading free swimming and the wake page
+    'note.measure':
+      'The measurements panel shows measured values, not a score: speed in domain units per second, the Reynolds number Re (no unit) and the peak |ω| in 1/s. Stroke and watch them rise; coast and watch them fall.',
+    'wake.guide.title': 'How to read this page',
+    'wake.guide.solver':
+      'A separate solver: water flows past a fixed post in a channel. Copperfin and the pool are not in it.',
+    'wake.guide.slider': 'The slider sets Re = U D / ν and starts the water again from rest.',
+    'wake.guide.buttons': '‖ Pause stops the steps; Start again restarts at the same Re.',
+    'wake.guide.numbers':
+      'The numbers on the right are measured from this run and set against the band from the literature.',
     // C4 #79: the ending
     'story.spring.cold': 'The water turns cold all at once. Colder than your fins.',
     'story.spring.stay1':
@@ -445,6 +455,15 @@ export const DICT = {
     'note.rested':
       '息が戻った: 35 % を超えると、またかける。短くかいて間にすべると、計器が減りにくい。',
     'note.choice': '選ぶ場面。どちらも自動では決まらず、まちがいもない。進みたい方を押す。',
+    // B3 #74: reading free swimming and the wake page
+    'note.measure':
+      '測定値の欄は点数ではなく測った値: 速さ(領域の単位/秒)・レイノルズ数 Re(単位なし)・|ω| の最大(1/秒)。かくと上がり、すべると下がるのを見る。',
+    'wake.guide.title': 'この頁の読み方',
+    'wake.guide.solver':
+      '泳ぎとは別の計算: 水路の中で、動かない柱の横を水が流れる。コッパーフィンとプールは入っていない。',
+    'wake.guide.slider': 'つまみで Re = U D / ν を決めると、水は静止から流れ直す。',
+    'wake.guide.buttons': '‖ 一時停止で計算が止まり、「最初から」で同じ Re のまま流れ直す。',
+    'wake.guide.numbers': '右の数は、この計算から測った値で、文献の幅と並べて示す。',
     // C4 #79: the ending
     'story.spring.cold': '水が一度に冷たくなる。ひれよりも冷たい。',
     'story.spring.stay1': 'コッパーフィンは一度かいて力を抜き、最後のひと区切りは泉が運ぶ。',

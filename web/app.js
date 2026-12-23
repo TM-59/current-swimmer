@@ -266,7 +266,8 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
   // the player's own stroke; it only reads jw_state, so the sluice, the stamina and the scenes stay as they are.
   // Read for this page load only. The first two-way choice gets its own line in the scene box (see showScene).
   const note = { id: /** @type {string | null} */ (null), from: 0, at: 0, read: new Set() };
-  const NOTE_ORDER = /** @type {const} */ (['winded', 'rested', 'hold', 'ring']);
+  // #74 (B3): free swimming notes once that the side panel shows measurements with units, not a score.
+  const NOTE_ORDER = /** @type {const} */ (['winded', 'rested', 'hold', 'ring', 'measure']);
   /** @type {Record<string, { mode: string, when: (j: Float32Array) => boolean, done: (j: Float32Array) => boolean }>} */
   const NOTES = {
     winded: { mode: 'journey', when: (j) => j[21] === 1, done: (j) => j[21] === 0 },
@@ -277,11 +278,12 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     },
     hold: { mode: 'journey', when: (j) => j[31] > 0, done: (j) => j[31] === 0 },
     ring: { mode: 'journey', when: (j) => j[10] < 5, done: (j) => j[10] > note.from },
+    measure: { mode: 'swim', when: () => true, done: () => false },
   };
   const lessonOn = () =>
     coach.step >= 0 && !coach.done && mode !== 'title' && mode !== 'demo' && sceneBox.hidden;
   function noteTick() {
-    if (mode !== 'journey' || lessonOn() || coach.step < 0) return;
+    if ((mode !== 'journey' && mode !== 'swim') || lessonOn() || coach.step < 0) return;
     const j = journeyState();
     if (mode === 'journey' && j[11] >= 0) return;
     if (note.id && NOTES[note.id].done(j)) {
