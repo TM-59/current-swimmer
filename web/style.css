@@ -1057,3 +1057,91 @@ a.nav:focus-visible {
   outline: 3px solid var(--copper);
   outline-offset: 2px;
 }
+#journey-hud .coach-target {
+  outline: 3px solid var(--copper);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.scene-tip {
+  margin: 10px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--copper);
+  color: var(--ink);
+  font-size: 15px;
+}
+.readings.coach-target {
+  outline: 3px solid var(--copper);
+  outline-offset: 2px;
+}
+.wk-guide {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.wk-guide h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.wk-guide ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.wk-guide li {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0;
+}
+.wk-guide-icon {
+  flex: 0 0 1.4em;
+  color: var(--copper);
+  text-align: center;
+}
+#howto-open {
+  margin-left: auto;
+}
+#howto {
+  max-width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 16px;
+  border: 1px solid var(--copper);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+#howto::backdrop {
+  background: #000a;
+}
+#howto h2 {
+  margin: 0 0 8px;
+}
+#howto h3 {
+  margin: 12px 0 4px;
+  color: var(--copper);
+  font-size: 15px;
+}
+#howto ol {
+  margin: 0;
+  padding-left: 1.4em;
+}
+#howto-note {
+  color: var(--muted);
+}
+.howto-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#howto-practise,
+#howto-close {
+  min-height: 44px;
+}
+#coach.journey {
+  max-width: calc(62% - 24px);
+}

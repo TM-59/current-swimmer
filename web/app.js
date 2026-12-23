@@ -261,13 +261,68 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
   const COACH = /** @type {const} */ (['left', 'right', 'stroke', 'tap']);
   const coach = { step: -1, done: false };
   const coachBox = $('coach');
+  // #73 (B2): a short note the first time something new appears in Upstream (the ring, a hold ring, being winded
+  // and getting the breath back), shown after the first-swim lesson. Each note ends on the state it explains or on
+  // the player's own stroke; it only reads jw_state, so the sluice, the stamina and the scenes stay as they are.
+  // Read for this page load only. The first two-way choice gets its own line in the scene box (see showScene).
+  const note = { id: /** @type {string | null} */ (null), from: 0, at: 0, read: new Set() };
+  // #74 (B3): free swimming notes once that the side panel shows measurements with units, not a score.
+  const NOTE_ORDER = /** @type {const} */ (['winded', 'rested', 'hold', 'ring', 'measure']);
+  /** @type {Record<string, { mode: string, when: (j: Float32Array) => boolean, done: (j: Float32Array) => boolean }>} */
+  const NOTES = {
+    winded: { mode: 'journey', when: (j) => j[21] === 1, done: (j) => j[21] === 0 },
+    rested: {
+      mode: 'journey',
+      when: (j) => note.read.has('winded') && j[21] === 0,
+      done: () => control('stroke') && state()[9] - note.at > 0.5,
+    },
+    hold: { mode: 'journey', when: (j) => j[31] > 0, done: (j) => j[31] === 0 },
+    ring: { mode: 'journey', when: (j) => j[10] < 5, done: (j) => j[10] > note.from },
+    measure: { mode: 'swim', when: () => true, done: () => false },
+  };
+  const lessonOn = () =>
+    coach.step >= 0 && !coach.done && mode !== 'title' && mode !== 'demo' && sceneBox.hidden;
+  function noteTick() {
+    if ((mode !== 'journey' && mode !== 'swim') || lessonOn() || coach.step < 0) return;
+    const j = journeyState();
+    if (mode === 'journey' && j[11] >= 0) return;
+    if (note.id && NOTES[note.id].done(j)) {
+      note.read.add(note.id);
+      note.id = null;
+    }
+    const pick =
+      NOTE_ORDER.find(
+        (n) => NOTES[n].mode === mode && !note.read.has(n) && (n === note.id || NOTES[n].when(j)),
+      ) ?? null;
+    if (pick === note.id) return;
+    note.id = pick;
+    note.from = j[10];
+    note.at = state()[9];
+    paintCoach();
+  }
   function paintCoach() {
-    const on =
-      coach.step >= 0 && !coach.done && mode !== 'title' && mode !== 'demo' && sceneBox.hidden;
-    coachBox.hidden = !on;
+    const on = lessonOn();
+    const noteOn =
+      !on && note.id !== null && NOTES[note.id].mode === mode && sceneBox.hidden === true;
+    coachBox.hidden = !on && !noteOn;
+    coachBox.classList.toggle('note', noteOn);
+    // Upstream's corner gauge sits at the lower right of the pool; the box keeps to the left of it.
+    coachBox.classList.toggle('journey', mode === 'journey');
     for (const b of document.querySelectorAll('[data-control]'))
       if (b instanceof HTMLElement)
         b.classList.toggle('coach-target', on && b.dataset.control === COACH[coach.step]);
+    for (const b of document.querySelectorAll('[data-note]'))
+      if (b instanceof HTMLElement)
+        b.classList.toggle(
+          'coach-target',
+          noteOn && (b.dataset.note ?? '').split(' ').includes(note.id ?? ''),
+        );
+    $('coach-skip').textContent = t(noteOn ? 'note.ok' : 'coach.skip');
+    if (noteOn) {
+      $('coach-step').textContent = t(`note.${note.id}`);
+      $('coach-steps').replaceChildren();
+      return;
+    }
     if (!on) return;
     $('coach-step').textContent = t(`coach.${COACH[coach.step]}`);
     $('coach-steps').replaceChildren(
@@ -287,8 +342,63 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     paintCoach();
   }
   $('coach-skip').onclick = () => {
-    coach.done = true;
+    if (lessonOn()) coach.done = true;
+    else if (note.id) {
+      note.read.add(note.id);
+      note.id = null;
+    }
     paintCoach();
+  };
+  // #75 (B4): the how-to page re-reads every lesson (the B1 steps, the B2 notes, the B3 readings) at any time.
+  // Practising again restarts the B1 lesson in free swimming only, so practice never feeds the Upstream journey.
+  // The page pauses the water while it is open. Nothing is stored.
+  const howto = $as('howto', HTMLDialogElement);
+  let pausedForHowto = false;
+  /** @type {[string, string[]][]} */
+  const HOWTO = [
+    ['howto.first', COACH.map((n) => `coach.${n}`)],
+    ['howto.upstream', ['note.ring', 'note.hold', 'note.winded', 'note.rested', 'note.choice']],
+    ['howto.readings', ['note.measure', 'wake.guide.solver']],
+  ];
+  function paintHowto() {
+    $('howto-body').replaceChildren(
+      ...HOWTO.map(([head, keys]) => {
+        const section = document.createElement('section');
+        const h = document.createElement('h3');
+        h.textContent = t(head);
+        const list = document.createElement('ol');
+        list.append(
+          ...keys.map((key) => {
+            const li = document.createElement('li');
+            li.textContent = t(key);
+            return li;
+          }),
+        );
+        section.append(h, list);
+        return section;
+      }),
+    );
+    const inJourney = mode === 'journey';
+    $('howto-note').hidden = !inJourney;
+    $('howto-note').textContent = t('howto.journey');
+  }
+  $('howto-open').onclick = () => {
+    pausedForHowto = mode !== 'title' && !paused;
+    if (pausedForHowto) setPaused(true);
+    paintHowto();
+    howto.showModal();
+  };
+  howto.addEventListener('close', () => {
+    if (pausedForHowto) setPaused(false);
+    pausedForHowto = false;
+  });
+  $('howto-close').onclick = () => howto.close();
+  $('howto-practise').onclick = () => {
+    coach.step = 0;
+    coach.done = false;
+    pausedForHowto = false;
+    howto.close();
+    begin('swim');
   };
   /** @param {string | undefined} name */
   const control = (name) =>
@@ -333,6 +443,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     $('hint').hidden = false;
     $('reset').textContent = t(next === 'journey' ? 'tool.restartJourney' : 'tool.reset');
     showScene();
+    note.id = null;
     if (!coach.done && next !== 'demo') coach.step = Math.max(0, coach.step);
     paintCoach();
   }
@@ -396,6 +507,13 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
       }),
     );
     if (s.endings) text.append(summary(j));
+    // #73 (B2): the first two-way choice of this page load says that nothing is picked for the player.
+    if (s.options.length > 1 && !note.read.has('choice')) {
+      const tip = document.createElement('p');
+      tip.className = 'scene-tip';
+      tip.textContent = t('note.choice');
+      text.append(tip);
+    }
     const choices = $('scene-options');
     choices.replaceChildren(
       ...s.options.map((label, option) => {
@@ -445,6 +563,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
       begin('journey');
       return;
     }
+    if (STORY[SCENES[j[11]]].options.length > 1) note.read.add('choice');
     mod._jw_answer(option);
     showScene();
   }
@@ -460,6 +579,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     ArrowUp: 'stroke',
   };
   window.addEventListener('keydown', (e) => {
+    if (howto.open) return;
     if (
       e.target instanceof Element &&
       e.target.matches('button,input,summary,a') &&
@@ -1074,6 +1194,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     // Words set only when their state changes are set again in the new language.
     setMuted(muted);
     paintCoach();
+    if (howto.open) paintHowto();
     if (!sceneBox.hidden) {
       // Repaint the open scene in the new language without logging it again as a newly opened scene.
       const logged = heavyLog.length;
@@ -1128,6 +1249,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
           ending: j[22],
           loud: j[24],
           hold: [j[30], j[31]],
+          winded: j[21],
           heavy: heavyLog.map((h) => ({ ...h })),
           sceneText: sceneBox.hidden ? '' : $('scene-text').textContent,
         },
@@ -1206,6 +1328,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
         if (mode === 'journey') mod._jw_step(turn, Number(stroke));
         else mod._view_step(turn, Number(stroke));
         accumulator -= 0.02;
+        noteTick();
         const s = state(),
           sample = Math.floor((s[9] + 0.001) * 5);
         if (sample !== previousSample) {

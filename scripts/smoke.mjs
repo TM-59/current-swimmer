@@ -228,12 +228,122 @@ try {
   if (!water) throw new Error('no water canvas');
   await page.mouse.click(water.x + water.width * 0.7, water.y + water.height * 0.3);
   await waitTime(page, (await inspect(page)).state[9] + 0.1);
+  // The lesson is over; the free-swimming reading note (#74) follows in the same box until Got it.
+  assert.equal(await page.locator('#coach-steps li').count(), 0);
+  assert.match(await coachStep(), /measured values, not a score/);
+  await page.locator('#coach-skip').click();
   assert.equal(await page.locator('#coach').isHidden(), true);
   await page.locator('#reset').click();
   assert.equal(await page.locator('#coach').isHidden(), true, 'read for this page load');
   assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
   checks.push(
     'the first swim teaches left, right, stroke and a tap with real input, once per page load',
+  );
+  // #73 (B2): after the first-swim lesson, Upstream notes the ring, being winded and the breath coming back the
+  // first time each appears; each ends on the state it explains or the player's own stroke.
+  await page.goto(`${url}?lang=en`);
+  await page.waitForFunction(() => window.swimmerView);
+  await page.locator('#upstream').click();
+  await page.locator('#scene-options button').click();
+  await page.locator('#coach-skip').click();
+  const noteText = async () =>
+    (await page.locator('#coach:not([hidden]) #coach-step').textContent()) ?? '';
+  await page.waitForFunction(() => document.querySelector('#coach:not([hidden])') !== null);
+  assert.match(await noteText(), /dashed ring/);
+  assert.equal(await page.locator('#coach-skip').textContent(), 'Got it');
+  // Swim away from the ring (so the reach does not end) with the stroke held until the breath runs out.
+  await page.evaluate(() => {
+    /**
+     * @param {string} key
+     * @param {boolean} down
+     */
+    const press = (key, down) =>
+      window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { key }));
+    window.__away = setInterval(() => {
+      const v = window.swimmerView;
+      if (!v) return;
+      const [x, y, h] = v.state,
+        want = Math.atan2(y - v.journey.mark[1], x - v.journey.mark[0]);
+      const err = ((((want - h) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+      press('a', err > 0.2);
+      press('d', err < -0.2);
+      press('w', v.journey.winded === 0);
+    }, 20);
+  });
+  await page.waitForFunction(() => window.swimmerView?.journey.winded === 1, null, {
+    timeout: 60000,
+  });
+  await page.evaluate(() => {
+    clearInterval(window.__away);
+    for (const key of ['a', 'd', 'w']) window.dispatchEvent(new KeyboardEvent('keyup', { key }));
+  });
+  assert.equal((await inspect(page)).journey.scene, null);
+  await page.waitForFunction(() =>
+    /Winded/.test(document.querySelector('#coach-step')?.textContent ?? ''),
+  );
+  assert.equal(await page.locator('#journey-hud .stamina.coach-target').count(), 1);
+  await page.waitForFunction(() => window.swimmerView?.journey.winded === 0, null, {
+    timeout: 60000,
+  });
+  await page.waitForFunction(() =>
+    /Breath back/.test(document.querySelector('#coach-step')?.textContent ?? ''),
+  );
+  await shot(page, 'note-rested');
+  await page.keyboard.down('w');
+  await page.waitForFunction(() =>
+    /dashed ring/.test(document.querySelector('#coach-step')?.textContent ?? ''),
+  );
+  await page.keyboard.up('w');
+  await page.locator('#coach-skip').click();
+  assert.equal(await page.locator('#coach').isHidden(), true);
+  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  checks.push(
+    'Upstream notes the ring, winded and breath back once each, ended by the state or a stroke; nothing stored',
+  );
+  // #74 (B3): free swimming notes once that the panel shows measurements with units, not a score.
+  await page.goto(`${url}?lang=ja`);
+  await page.waitForFunction(() => window.swimmerView);
+  await page.locator('#start').click();
+  await page.locator('#coach-skip').click();
+  await page.waitForFunction(() =>
+    /レイノルズ数/.test(
+      document.querySelector('#coach:not([hidden]) #coach-step')?.textContent ?? '',
+    ),
+  );
+  assert.equal(await page.locator('.readings.coach-target').count(), 1);
+  await shot(page, 'note-measure-ja');
+  await page.locator('#coach-skip').click();
+  assert.equal(await page.locator('#coach').isHidden(), true);
+  assert.equal(await page.locator('.readings.coach-target').count(), 0);
+  checks.push('free swimming notes the measured values and their units once (ja), with no score');
+  // #75 (B4): the how-to page re-reads every lesson, pauses the water, and practising again restarts the
+  // first-swim lesson in free swimming only (it leaves a journey instead of feeding it).
+  await page.locator('#howto-open').click();
+  assert.equal(await page.locator('#howto').isVisible(), true);
+  assert.equal(await page.locator('#howto section').count(), 3);
+  assert.equal((await inspect(page)).paused, true);
+  await page.locator('#howto-close').click();
+  // The dialog's close event (a queued task) resumes the water.
+  await page.waitForFunction(() => window.swimmerView?.paused === false);
+  await page.locator('#howto-open').click();
+  await page.locator('#howto-practise').click();
+  assert.equal((await inspect(page)).mode, 'swim');
+  assert.equal(await page.locator('#coach').isVisible(), true);
+  assert.match((await page.locator('#coach-step').textContent()) ?? '', /左に回る/);
+  await page.locator('#story').click();
+  await page.locator('#scene-options button').click();
+  await page.locator('#howto-open').click();
+  assert.equal(await page.locator('#howto-note').isVisible(), true);
+  await shot(page, 'howto');
+  await page.locator('#howto-practise').click();
+  assert.equal((await inspect(page)).mode, 'swim');
+  await page.locator('#story').click();
+  s = await inspect(page);
+  assert.equal(s.journey.scene, 'outlet');
+  assert.equal(s.journey.time, 0);
+  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  checks.push(
+    'how-to page: re-read in a modal that pauses; practise restarts the lesson in free swimming, leaving a journey',
   );
   assert.deepEqual(responseErrors, []);
 
@@ -315,6 +425,9 @@ try {
     'Squeeze through the pipe (hard water, quick)',
     'Go round by the ditch (easy water, hold at the weir)',
   ]);
+  // #73 (B2): the first two-way choice says nothing is picked for the player; no option is pressed for them.
+  assert.match((await page.locator('#scene .scene-tip').textContent()) ?? '', /Nothing is picked/);
+  assert.equal((await inspect(page)).journey.scene, 'culvert');
   await choose(0);
   s = await scene();
   assert.equal(s.journey.scene, 'eddy');
@@ -339,6 +452,7 @@ try {
   assert.equal(s.journey.bannerShown, false);
   assert.equal(s.journey.cleared, 0);
   await shot(page, 'reeds');
+  assert.equal(await page.locator('#scene .scene-tip').count(), 0, 'the choice note shows once');
   const loud = s.journey.loud;
   await choose(1);
   s = await inspect(page);
@@ -710,12 +824,16 @@ try {
     assert.equal(await p.evaluate(() => document.documentElement.lang), 'ja');
     assert.match((await p.locator('#wk-re-help').textContent()) ?? '', /つまみを動かすと/);
     assert.match((await p.locator('#wk-regime').textContent()) ?? '', /開始/);
+    // #74 (B3): the page says how to read it: a separate solver, the slider, the buttons and the numbers.
+    assert.equal(await p.locator('.wk-guide li').count(), 4);
+    assert.match((await p.locator('.wk-guide').textContent()) ?? '', /泳ぎとは別の計算/);
     await p.locator('#lang').click();
     assert.match((await p.locator('#wk-re-help').textContent()) ?? '', /Moving the slider/);
+    assert.match((await p.locator('.wk-guide').textContent()) ?? '', /A separate solver/);
     assert.equal(await p.locator('#wk-back').getAttribute('href'), 'index.html?lang=en');
     assert.equal(await p.evaluate(() => localStorage.length + sessionStorage.length), 0);
     checks.push(
-      'wake.html: opens in the pool page language, switches with its own button; nothing is stored',
+      'wake.html: opens in the pool page language, switches with its own button, reads as a separate solver; nothing is stored',
     );
     await p.close();
     for (const viewport of [
