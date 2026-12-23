@@ -316,6 +316,34 @@ try {
   assert.equal(await page.locator('#coach').isHidden(), true);
   assert.equal(await page.locator('.readings.coach-target').count(), 0);
   checks.push('free swimming notes the measured values and their units once (ja), with no score');
+  // #75 (B4): the how-to page re-reads every lesson, pauses the water, and practising again restarts the
+  // first-swim lesson in free swimming only (it leaves a journey instead of feeding it).
+  await page.locator('#howto-open').click();
+  assert.equal(await page.locator('#howto').isVisible(), true);
+  assert.equal(await page.locator('#howto section').count(), 3);
+  assert.equal((await inspect(page)).paused, true);
+  await page.locator('#howto-close').click();
+  assert.equal((await inspect(page)).paused, false);
+  await page.locator('#howto-open').click();
+  await page.locator('#howto-practise').click();
+  assert.equal((await inspect(page)).mode, 'swim');
+  assert.equal(await page.locator('#coach').isVisible(), true);
+  assert.match((await page.locator('#coach-step').textContent()) ?? '', /左に回る/);
+  await page.locator('#story').click();
+  await page.locator('#scene-options button').click();
+  await page.locator('#howto-open').click();
+  assert.equal(await page.locator('#howto-note').isVisible(), true);
+  await shot(page, 'howto');
+  await page.locator('#howto-practise').click();
+  assert.equal((await inspect(page)).mode, 'swim');
+  await page.locator('#story').click();
+  s = await inspect(page);
+  assert.equal(s.journey.scene, 'outlet');
+  assert.equal(s.journey.time, 0);
+  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  checks.push(
+    'how-to page: re-read in a modal that pauses; practise restarts the lesson in free swimming, leaving a journey',
+  );
   assert.deepEqual(responseErrors, []);
 
   // Upstream: play the whole journey through the real UI with an in-page swimmer that only presses keys.
