@@ -56,6 +56,10 @@
 
 - `web/i18n.js` holds the en/ja tables; `t(key)` falls back to English, then to the key. The language comes from `?lang=`, then the browser, and the 44 px header button switches it for the tab only (no storage). `docs/i18n.md` lists where every screen's words are and which child of #36 moves them. New words go through `t()` with both languages filled.
 
+## Achievement on screen (#36 A)
+
+- `docs/celebration.md` lists the moments and the child that shows each. Only Upstream reach marks reported by C are celebrated (canvas layer, journey clock, no random numbers); heavy scenes, the ending, free swimming and the wake page show none.
+
 ## Original artwork exception (M4)
 
 `assets/hero-fish.png` and `assets/pond.jpg` are original artwork made with Codex's

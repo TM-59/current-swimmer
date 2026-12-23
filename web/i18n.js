@@ -12,11 +12,13 @@ export const DICT = {
     'lang.switch': '日本語',
     'lang.switchLabel': 'Show the words in Japanese',
     'lang.name': 'English',
+    'cleared.reach': 'REACH CLEARED',
   },
   ja: {
     'lang.switch': 'EN',
     'lang.switchLabel': '英語で表示する',
     'lang.name': '日本語',
+    'cleared.reach': '区間を抜けた',
   },
 };
 
