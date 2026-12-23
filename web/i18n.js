@@ -214,7 +214,7 @@ export const DICT = {
     'wake.guide.slider': 'The slider sets Re = U D / ν and starts the water again from rest.',
     'wake.guide.buttons': '‖ Pause stops the steps; Start again restarts at the same Re.',
     'wake.guide.numbers':
-      'The numbers on the right are measured from this run and set against the band from the literature.',
+      'The MEASURED numbers come from this run and are set against the band from the literature.',
     // C4 #79: the ending
     'story.spring.cold': 'The water turns cold all at once. Colder than your fins.',
     'story.spring.stay1':
@@ -483,7 +483,7 @@ export const DICT = {
       '泳ぎとは別の計算: 水路の中で、動かない柱の横を水が流れる。コッパーフィンとプールは入っていない。',
     'wake.guide.slider': 'つまみで Re = U D / ν を決めると、水は静止から流れ直す。',
     'wake.guide.buttons': '‖ 一時停止で計算が止まり、「最初から」で同じ Re のまま流れ直す。',
-    'wake.guide.numbers': '右の数は、この計算から測った値で、文献の幅と並べて示す。',
+    'wake.guide.numbers': '「測定」の数は、この計算から測った値で、文献の幅と並べて示す。',
     // C4 #79: the ending
     'story.spring.cold': '水が一度に冷たくなる。ひれよりも冷たい。',
     'story.spring.stay1': 'コッパーフィンは一度かいて力を抜き、最後のひと区切りは泉が運ぶ。',
