@@ -1038,6 +1038,9 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
   const langButton = $as('lang', HTMLButtonElement);
   onLang((next) => {
     langButton.lang = next === 'ja' ? 'en' : 'ja';
+    // The wake page opens in the same language (#80); nothing is saved.
+    const wakeLink = document.querySelector('.pool-link a');
+    if (wakeLink instanceof HTMLAnchorElement) wakeLink.href = `wake.html?lang=${next}`;
     // Words set only when their state changes are set again in the new language.
     setMuted(muted);
     if (!sceneBox.hidden) {
