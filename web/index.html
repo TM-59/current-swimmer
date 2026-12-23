@@ -12,42 +12,42 @@
 </head>
 <body>
 <header>
-  <div class="brand"><span class="mark" aria-hidden="true">≈</span><span>CURRENT SWIMMER<small>A SMALL STUDY OF MOTION</small></span></div>
-  <span class="header-end"><span id="status" role="status">LOADING WATER…</span><button type="button" id="lang" data-i18n="lang.switch" data-i18n-label="lang.switchLabel" aria-label="Show the words in Japanese" title="Show the words in Japanese" lang="ja">日本語</button><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
+  <div class="brand"><span class="mark" aria-hidden="true">≈</span><span><span data-i18n="brand.name">CURRENT SWIMMER</span><small data-i18n="brand.tag">A SMALL STUDY OF MOTION</small></span></div>
+  <span class="header-end"><span id="status" role="status" data-i18n="status.loading">LOADING WATER…</span><button type="button" id="lang" data-i18n="lang.switch" data-i18n-label="lang.switchLabel" aria-label="Show the words in Japanese" title="Show the words in Japanese" lang="ja">日本語</button><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
 </header>
 <main>
-  <section class="water-panel" aria-label="Swimming pool">
-    <div class="pool-label"><span>01 / THE POOL</span><span id="clock">0.00 s</span></div>
+  <section class="water-panel" aria-label="Swimming pool" data-i18n-label="pool.label">
+    <div class="pool-label"><span data-i18n="pool.title">01 / THE POOL</span><span id="clock">0.00 s</span></div>
     <div class="pool">
-      <canvas id="water" width="720" height="720" aria-label="Top view of the swimmer and the measured water flow"></canvas>
+      <canvas id="water" width="720" height="720" aria-label="Top view of the swimmer and the measured water flow" data-i18n-label="pool.canvas"></canvas>
       <div id="welcome">
-        <p class="eyebrow">LEAVE SOMETHING IN YOUR WAKE</p>
-        <h1>A stroke<br>leaves a trace.</h1>
-        <p>Push the water. Let go.<br>Watch the water push back.</p>
-        <div><button type="button" id="start" disabled>Enter the water <span>↗</span></button><button type="button" id="demo" class="quiet" disabled>Watch a swim</button></div>
-        <div class="story-start"><button type="button" id="upstream" disabled>Swim upstream <span>· a story in five reaches</span></button></div>
-        <small>Tap the water to swim there · no score, no timer to beat</small>
+        <p class="eyebrow" data-i18n="title.eyebrow">LEAVE SOMETHING IN YOUR WAKE</p>
+        <h1><span data-i18n="title.head1">A stroke</span><br><span data-i18n="title.head2">leaves a trace.</span></h1>
+        <p><span data-i18n="title.lead1">Push the water. Let go.</span><br><span data-i18n="title.lead2">Watch the water push back.</span></p>
+        <div><button type="button" id="start" disabled><span data-i18n="title.enter">Enter the water</span> <span>↗</span></button><button type="button" id="demo" class="quiet" disabled data-i18n="title.demo">Watch a swim</button></div>
+        <div class="story-start"><button type="button" id="upstream" disabled><span data-i18n="title.upstream">Swim upstream</span> <span data-i18n="title.upstreamNote">· a story in five reaches</span></button></div>
+        <small data-i18n="title.foot">Tap the water to swim there · no score, no timer to beat</small>
       </div>
       <div id="banner" role="status" hidden></div>
       <div id="scene" hidden aria-live="polite"><div id="scene-text"></div><div id="scene-options"></div></div>
     </div>
     <div id="journey-hud" hidden><span id="reach"></span><span class="stamina"><span class="visually-hidden">Stamina </span><span id="stamina-fill"></span><span id="stamina-label"></span></span><span id="silt"></span><span id="sweeps"></span><span id="hold" hidden></span></div>
-    <p id="hint" hidden>Tap the water to swim there. Hold to keep swimming. The dashed ring is the next mark.</p>
-    <fieldset class="touch" aria-label="Hold to steer and stroke"><button type="button" data-control="left" aria-label="Turn left">↶ Left <kbd>A</kbd></button><button type="button" data-control="stroke" aria-label="Beat the tail">Stroke <kbd>W / SPACE</kbd></button><button type="button" data-control="right" aria-label="Turn right">Right ↷ <kbd>D</kbd></button></fieldset>
-    <div class="legend"><span class="positive">↺ + Counter-clockwise</span><span class="negative">↻ − Clockwise</span><span id="scale">ω / s⁻¹</span></div>
-    <div class="toolbar"><button type="button" id="pause" disabled>Pause</button><button type="button" id="reset" disabled>Reset water</button><button type="button" id="story" hidden>Swim upstream</button><label><input id="vorticity" type="checkbox" checked> Vorticity</label><label><input id="arrows" type="checkbox" checked> Flow arrows</label><label><input id="disc" type="checkbox"> Model disc</label></div>
+    <p id="hint" hidden data-i18n="swim.hint">Tap the water to swim there. Hold to keep swimming. The dashed ring is the next mark.</p>
+    <fieldset class="touch" aria-label="Hold to steer and stroke" data-i18n-label="touch.label"><button type="button" data-control="left" aria-label="Turn left" data-i18n-label="touch.leftLabel">↶ <span data-i18n="touch.left">Left</span> <kbd>A</kbd></button><button type="button" data-control="stroke" aria-label="Beat the tail" data-i18n-label="touch.strokeLabel"><span data-i18n="touch.stroke">Stroke</span> <kbd>W / SPACE</kbd></button><button type="button" data-control="right" aria-label="Turn right" data-i18n-label="touch.rightLabel"><span data-i18n="touch.right">Right</span> ↷ <kbd>D</kbd></button></fieldset>
+    <div class="legend"><span class="positive">↺ + <span data-i18n="legend.ccw">Counter-clockwise</span></span><span class="negative">↻ − <span data-i18n="legend.cw">Clockwise</span></span><span id="scale">ω / s⁻¹</span></div>
+    <div class="toolbar"><button type="button" id="pause" disabled>Pause</button><button type="button" id="reset" disabled data-i18n="tool.reset">Reset water</button><button type="button" id="story" hidden data-i18n="title.upstream">Swim upstream</button><label><input id="vorticity" type="checkbox" checked> <span data-i18n="tool.vorticity">Vorticity</span></label><label><input id="arrows" type="checkbox" checked> <span data-i18n="tool.arrows">Flow arrows</span></label><label><input id="disc" type="checkbox"> <span data-i18n="tool.disc">Model disc</span></label></div>
   </section>
   <aside>
-    <section class="specimen"><span class="eyebrow">MEET YOUR SWIMMER</span><img src="assets/hero-fish.png" alt="Original teal fish with ivory spine stripe and copper fins"><h2>Copperfin</h2><p>A little effort. A lasting ripple.</p></section>
-    <section class="readings" aria-label="Live measurements">
-      <div class="section-label">LIVE MEASUREMENTS <span id="stroke-state">COASTING</span></div>
-      <dl><div><dt>Speed <small>domain/s</small></dt><dd id="speed">0.000</dd></div><div><dt>Reynolds number <small>dimensionless</small></dt><dd id="re">0.0</dd></div><div><dt>Peak |ω| <small>s⁻¹</small></dt><dd id="vort">0.00</dd></div></dl>
-      <canvas id="speed-plot" width="280" height="68" aria-label="Recent measured speed history"></canvas><div class="plot-label"><span>RECENT SPEED</span><span>LAST 20 s</span></div>
+    <section class="specimen"><span class="eyebrow" data-i18n="side.meet">MEET YOUR SWIMMER</span><img src="assets/hero-fish.png" alt="Original teal fish with ivory spine stripe and copper fins" data-i18n-alt="side.fishAlt"><h2 data-i18n="name.copperfin">Copperfin</h2><p data-i18n="side.motto">A little effort. A lasting ripple.</p></section>
+    <section class="readings" aria-label="Live measurements" data-i18n-label="read.label">
+      <div class="section-label"><span data-i18n="read.title">LIVE MEASUREMENTS</span> <span id="stroke-state">COASTING</span></div>
+      <dl><div><dt><span data-i18n="read.speed">Speed</span> <small>domain/s</small></dt><dd id="speed">0.000</dd></div><div><dt><span data-i18n="read.re">Reynolds number</span> <small data-i18n="read.dimensionless">dimensionless</small></dt><dd id="re">0.0</dd></div><div><dt><span data-i18n="read.peak">Peak</span> |ω| <small>s⁻¹</small></dt><dd id="vort">0.00</dd></div></dl>
+      <canvas id="speed-plot" width="280" height="68" aria-label="Recent measured speed history" data-i18n-label="read.plotLabel"></canvas><div class="plot-label"><span data-i18n="read.recent">RECENT SPEED</span><span data-i18n="read.last">LAST 20 s</span></div>
     </section>
-    <section class="notes"><h2>Feel the difference</h2><p>Hold <kbd>W</kbd> or <kbd>SPACE</kbd> to stroke. Steer with <kbd>A</kbd> / <kbd>D</kbd>. Release to coast through your own wake.</p><p><kbd>P</kbd> pauses. On a touch screen, tap or hold the water to swim towards your finger, or hold the buttons.</p><details><summary>About the model</summary><p>The fish is an illustration. Physics still uses a disc of diameter 0.06 in a unit-square pool, with 48 × 48 fluid cells and a fixed 0.02 s step. Turn on Model disc to see its size.</p><p>ω is signed vorticity; arrows show water velocity. The heatmap rescales to the displayed ± range each frame. The background is decorative.</p><p id="energy">Water energy: 0 · Max divergence: 0</p></details><p class="pool-link"><a class="nav" href="wake.html">Behind a post: the Karman street →</a></p></section>
-    <p id="art-warning" role="status" hidden>Artwork unavailable. The model marker and measurements are still active.</p>
+    <section class="notes"><h2 data-i18n="notes.title">Feel the difference</h2><p data-i18n-kbd="notes.keys">Hold <kbd>W</kbd> or <kbd>SPACE</kbd> to stroke. Steer with <kbd>A</kbd> / <kbd>D</kbd>. Release to coast through your own wake.</p><p data-i18n-kbd="notes.touch"><kbd>P</kbd> pauses. On a touch screen, tap or hold the water to swim towards your finger, or hold the buttons.</p><details><summary data-i18n="notes.about">About the model</summary><p data-i18n="notes.model">The fish is an illustration. Physics still uses a disc of diameter 0.06 in a unit-square pool, with 48 × 48 fluid cells and a fixed 0.02 s step. Turn on Model disc to see its size.</p><p data-i18n="notes.field">ω is signed vorticity; arrows show water velocity. The heatmap rescales to the displayed ± range each frame. The background is decorative.</p><p id="energy">Water energy: 0 · Max divergence: 0</p></details><p class="pool-link"><a class="nav" href="wake.html" data-i18n="notes.wake">Behind a post: the Karman street →</a></p></section>
+    <p id="art-warning" role="status" hidden data-i18n="art.warning">Artwork unavailable. The model marker and measurements are still active.</p>
   </aside>
 </main>
-<footer><span>INCOMPRESSIBLE FLOW / FREE-SLIP WALLS</span><span>One pool. Every stroke changes it.</span></footer>
+<footer><span data-i18n="foot.model">INCOMPRESSIBLE FLOW / FREE-SLIP WALLS</span><span data-i18n="foot.motto">One pool. Every stroke changes it.</span></footer>
 </body>
 </html>
