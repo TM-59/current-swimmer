@@ -1138,7 +1138,8 @@ a.nav:focus-visible {
   gap: 8px;
   margin-top: 12px;
 }
-.howto-buttons button {
+#howto-practise,
+#howto-close {
   min-height: 44px;
 }
 #coach.journey {
