@@ -235,6 +235,67 @@ try {
   checks.push(
     'the first swim teaches left, right, stroke and a tap with real input, once per page load',
   );
+  // #73 (B2): after the first-swim lesson, Upstream notes the ring, being winded and the breath coming back the
+  // first time each appears; each ends on the state it explains or the player's own stroke.
+  await page.goto(`${url}?lang=en`);
+  await page.waitForFunction(() => window.swimmerView);
+  await page.locator('#upstream').click();
+  await page.locator('#scene-options button').click();
+  await page.locator('#coach-skip').click();
+  const noteText = async () =>
+    (await page.locator('#coach:not([hidden]) #coach-step').textContent()) ?? '';
+  await page.waitForFunction(() => document.querySelector('#coach:not([hidden])') !== null);
+  assert.match(await noteText(), /dashed ring/);
+  assert.equal(await page.locator('#coach-skip').textContent(), 'Got it');
+  // Swim away from the ring (so the reach does not end) with the stroke held until the breath runs out.
+  await page.evaluate(() => {
+    /**
+     * @param {string} key
+     * @param {boolean} down
+     */
+    const press = (key, down) =>
+      window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { key }));
+    window.__away = setInterval(() => {
+      const v = window.swimmerView;
+      if (!v) return;
+      const [x, y, h] = v.state,
+        want = Math.atan2(y - v.journey.mark[1], x - v.journey.mark[0]);
+      const err = ((((want - h) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+      press('a', err > 0.2);
+      press('d', err < -0.2);
+      press('w', v.journey.winded === 0);
+    }, 20);
+  });
+  await page.waitForFunction(() => window.swimmerView?.journey.winded === 1, null, {
+    timeout: 60000,
+  });
+  await page.evaluate(() => {
+    clearInterval(window.__away);
+    for (const key of ['a', 'd', 'w']) window.dispatchEvent(new KeyboardEvent('keyup', { key }));
+  });
+  assert.equal((await inspect(page)).journey.scene, null);
+  await page.waitForFunction(() =>
+    /Winded/.test(document.querySelector('#coach-step')?.textContent ?? ''),
+  );
+  assert.equal(await page.locator('#journey-hud .stamina.coach-target').count(), 1);
+  await page.waitForFunction(() => window.swimmerView?.journey.winded === 0, null, {
+    timeout: 60000,
+  });
+  await page.waitForFunction(() =>
+    /Breath back/.test(document.querySelector('#coach-step')?.textContent ?? ''),
+  );
+  await shot(page, 'note-rested');
+  await page.keyboard.down('w');
+  await page.waitForFunction(() =>
+    /dashed ring/.test(document.querySelector('#coach-step')?.textContent ?? ''),
+  );
+  await page.keyboard.up('w');
+  await page.locator('#coach-skip').click();
+  assert.equal(await page.locator('#coach').isHidden(), true);
+  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  checks.push(
+    'Upstream notes the ring, winded and breath back once each, ended by the state or a stroke; nothing stored',
+  );
   assert.deepEqual(responseErrors, []);
 
   // Upstream: play the whole journey through the real UI with an in-page swimmer that only presses keys.
@@ -315,6 +376,9 @@ try {
     'Squeeze through the pipe (hard water, quick)',
     'Go round by the ditch (easy water, hold at the weir)',
   ]);
+  // #73 (B2): the first two-way choice says nothing is picked for the player; no option is pressed for them.
+  assert.match((await page.locator('#scene .scene-tip').textContent()) ?? '', /Nothing is picked/);
+  assert.equal((await inspect(page)).journey.scene, 'culvert');
   await choose(0);
   s = await scene();
   assert.equal(s.journey.scene, 'eddy');
@@ -339,6 +403,7 @@ try {
   assert.equal(s.journey.bannerShown, false);
   assert.equal(s.journey.cleared, 0);
   await shot(page, 'reeds');
+  assert.equal(await page.locator('#scene .scene-tip').count(), 0, 'the choice note shows once');
   const loud = s.journey.loud;
   await choose(1);
   s = await inspect(page);
