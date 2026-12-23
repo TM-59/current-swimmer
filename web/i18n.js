@@ -14,6 +14,7 @@ export const DICT = {
     'lang.name': 'English',
     'cleared.reach': 'REACH CLEARED',
     'gauge.winded': 'WINDED',
+    'cleared.spent': '{s} s in this reach · swept back {n}×',
   },
   ja: {
     'lang.switch': 'EN',
@@ -21,6 +22,7 @@ export const DICT = {
     'lang.name': '日本語',
     'cleared.reach': '区間を抜けた',
     'gauge.winded': '息切れ',
+    'cleared.spent': 'この区間 {s} 秒・押し戻し {n} 回',
   },
 };
 
