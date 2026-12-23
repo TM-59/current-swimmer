@@ -173,6 +173,19 @@ export const DICT = {
     'story.surge.3stayed':
       'You stayed until his gills moved slow and even. The board came out while you waited, and the whole flood is in front of you.',
     'story.surge.opt0': 'Keep swimming',
+    // C4 #79: the ending
+    'story.spring.cold': 'The water turns cold all at once. Colder than your fins.',
+    'story.spring.stay1':
+      'Copperfin pushes once, then lets go, and the spring carries it the last length.',
+    'story.spring.stay2': "When it left the reeds, Silt's gills were moving slow and even.",
+    'story.spring.stay3':
+      'Now it waits at the mouth of the spring, pushing when the water pushes, resting when it rests, for whatever small thing comes up the pipe next.',
+    'story.spring.left1': 'Copperfin pushes, then lets go, and the spring takes the last length.',
+    'story.spring.left2':
+      "It never looked back to see whether Silt's gills were still moving. The light held. That was the trade.",
+    'story.spring.left3':
+      'It keeps to the mouth of the spring alone, listening for a second tail in the dark water. None comes.',
+    'story.spring.opt0': 'Swim upstream again',
     // C5 #80: the wake page (wake.html, wake.js)
     'wake.tag': 'BEHIND A POST · THE KARMAN STREET',
     'wake.back': '← Back to the pool',
@@ -389,6 +402,18 @@ export const DICT = {
     'story.surge.3stayed':
       'えらがゆっくりと揃って動くまで、そばにいた。待つあいだに板が抜け、流れのすべてが前にある。',
     'story.surge.opt0': '泳ぎ続ける',
+    // C4 #79: the ending
+    'story.spring.cold': '水が一度に冷たくなる。ひれよりも冷たい。',
+    'story.spring.stay1': 'コッパーフィンは一度かいて力を抜き、最後のひと区切りは泉が運ぶ。',
+    'story.spring.stay2': '葦を出たとき、シルトのえらはゆっくりと揃って動いていた。',
+    'story.spring.stay3':
+      'いまは泉の口で待っている。水がかけばかき、水が休めば休みながら、次に土管をのぼってくる小さなもののために。',
+    'story.spring.left1': 'コッパーフィンはかいて力を抜き、最後のひと区切りを泉にまかせる。',
+    'story.spring.left2':
+      'シルトのえらがまだ動いているか、一度もふり返らなかった。光はもった。それが引きかえだった。',
+    'story.spring.left3':
+      'ひとりで泉の口にとどまり、暗い水にもう一本の尾の音を聞こうとする。来ない。',
+    'story.spring.opt0': 'もう一度のぼる',
     // C5 #80: the wake page (wake.html, wake.js)
     'wake.tag': '柱のうしろ・カルマン渦の列',
     'wake.back': '← プールに戻る',

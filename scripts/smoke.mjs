@@ -337,6 +337,18 @@ try {
     'you left the reeds early',
   ]);
   checks.push('the ending summarises the way up from the journey values, with no banner');
+  // #79: the ending and its summary repaint in Japanese and back (no new heavy-scene log, nothing stored).
+  await page.locator('#lang').click();
+  assert.match((await inspect(page)).journey.sceneText ?? '', /一度もふり返らなかった/);
+  assert.deepEqual((await page.locator('#scene .summary dd').allTextContents()).slice(3), [
+    '土管を抜けた',
+    '先に葦を出た',
+  ]);
+  assert.equal(await page.locator('#scene-options button').textContent(), 'もう一度のぼる');
+  await shot(page, 'spring-ja');
+  await page.locator('#lang').click();
+  assert.equal(await page.locator('#scene-options button').textContent(), 'Swim upstream again');
+  checks.push('the ending and its summary repaint in Japanese and back');
   const clearedMax = await page.evaluate(
     () => /** @type {Window & { __clearedMax?: number }} */ (window).__clearedMax ?? 0,
   );
@@ -747,6 +759,7 @@ try {
     'journey',
     'reeds',
     'spring',
+    'spring-ja',
     'phone-portrait',
     'phone-landscape',
   ])
