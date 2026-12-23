@@ -195,6 +195,16 @@ export const DICT = {
       'Breath back: past 35 % you can stroke again. Short strokes with coasting in between keep the bar up.',
     'note.choice':
       'A choice. Nothing is picked for you and no answer is wrong; press the one you want.',
+    // B4 #75: the how-to page
+    'howto.open': 'How to play',
+    'howto.title': 'How to play',
+    'howto.first': 'The first swim',
+    'howto.upstream': 'Swim upstream',
+    'howto.readings': 'Reading the water',
+    'howto.practise': 'Practise the first swim again',
+    'howto.close': 'Close',
+    'howto.journey':
+      'Practice runs in free swimming, never in the journey: practising leaves this journey, and Swim upstream starts it again from the outlet.',
     // B3 #74: reading free swimming and the wake page
     'note.measure':
       'The measurements panel shows measured values, not a score: speed in domain units per second, the Reynolds number Re (no unit) and the peak |ω| in 1/s. Stroke and watch them rise; coast and watch them fall.',
@@ -455,6 +465,16 @@ export const DICT = {
     'note.rested':
       '息が戻った: 35 % を超えると、またかける。短くかいて間にすべると、計器が減りにくい。',
     'note.choice': '選ぶ場面。どちらも自動では決まらず、まちがいもない。進みたい方を押す。',
+    // B4 #75: the how-to page
+    'howto.open': '遊び方',
+    'howto.title': '遊び方',
+    'howto.first': '最初の水',
+    'howto.upstream': '川をのぼる',
+    'howto.readings': '水の読み方',
+    'howto.practise': '最初の水をもう一度練習する',
+    'howto.close': '閉じる',
+    'howto.journey':
+      '練習は旅の中ではなく自由泳ぎで行う。練習するとこの旅を出て、「川をのぼる」で出口から始め直す。',
     // B3 #74: reading free swimming and the wake page
     'note.measure':
       '測定値の欄は点数ではなく測った値: 速さ(領域の単位/秒)・レイノルズ数 Re(単位なし)・|ω| の最大(1/秒)。かくと上がり、すべると下がるのを見る。',

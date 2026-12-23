@@ -1100,6 +1100,47 @@ a.nav:focus-visible {
   color: var(--copper);
   text-align: center;
 }
+#howto-open {
+  margin-left: auto;
+}
+#howto {
+  max-width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 16px;
+  border: 1px solid var(--copper);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+#howto::backdrop {
+  background: #000a;
+}
+#howto h2 {
+  margin: 0 0 8px;
+}
+#howto h3 {
+  margin: 12px 0 4px;
+  color: var(--copper);
+  font-size: 15px;
+}
+#howto ol {
+  margin: 0;
+  padding-left: 1.4em;
+}
+#howto-note {
+  color: var(--muted);
+}
+.howto-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.howto-buttons button {
+  min-height: 44px;
+}
 #coach.journey {
   max-width: calc(62% - 24px);
 }
