@@ -3,7 +3,8 @@ import { lang, onLang, pickLang, setLang, t, tf } from './i18n.js';
 
 // Words for "Upstream". The scenes open where the C journey (src/journey.c) says; the text lives here.
 /**
- * A line of a scene: who speaks ('' for narration) and the words, or a function of the two choices.
+ * A line of a scene: who speaks (a name key of web/i18n.js, '' for narration) and the words' table key, or a
+ * function of the two choices that returns the key. The ending (spring) still holds its English words (C4 #79).
  * @typedef {[string, string | ((route: number, stay: number) => string)]} Line
  */
 /**
@@ -17,98 +18,80 @@ import { lang, onLang, pickLang, setLang, t, tf } from './i18n.js';
 const STORY = {
   outlet: {
     lines: [
-      ['', 'The board at the outlet lifts with a groan. The pond begins to leave.'],
-      ['Silt', "The spring's up past the culvert. Cold water. Colder than your fins."],
-      ['Silt', "Push when I push. Rest when I rest. Don't race me."],
-      ['Copperfin', 'I can keep up. Watch.'],
-      [
-        '',
-        'How to swim: tap the water and Copperfin swims there; hold to keep swimming. Reach the dashed ring to clear each of the five reaches.',
-      ],
+      ['', 'story.outlet.0'],
+      ['name.silt', 'story.outlet.1'],
+      ['name.silt', 'story.outlet.2'],
+      ['name.copperfin', 'story.outlet.3'],
+      ['', 'story.outlet.4'],
     ],
-    options: ['Follow Silt'],
+    options: ['story.outlet.opt0'],
   },
   culvert: {
     lines: [
-      ['', 'Below the road the stream splits in two.'],
-      ['Silt', "Pipe's short. It squeezes the water, and the water squeezes you."],
-      [
-        'Silt',
-        "The ditch goes round by the field. It's slack and easy on the fins, but halfway round there's a weir. You hold still at the lip till it fills, and the pond keeps draining while you hold.",
-      ],
-      ['Copperfin', 'Sit still while the pond drains?'],
+      ['', 'story.culvert.0'],
+      ['name.silt', 'story.culvert.1'],
+      ['name.silt', 'story.culvert.2'],
+      ['name.copperfin', 'story.culvert.3'],
     ],
-    options: [
-      'Squeeze through the pipe (hard water, quick)',
-      'Go round by the ditch (easy water, hold at the weir)',
-    ],
+    options: ['story.culvert.opt0', 'story.culvert.opt1'],
   },
   eddy: {
     lines: [
       [
         '',
         /** @param {number} route */
-        (route) =>
-          route === 1
-            ? 'The weir took its time. The pond took more of itself while they waited.'
-            : "Copperfin's fins are still shaking from the pipe.",
+        (route) => (route === 1 ? 'story.eddy.0ditch' : 'story.eddy.0pipe'),
       ],
-      ['', 'Behind a stone the water folds back on itself. In the fold, nothing pulls.'],
-      ['Silt', 'Here. Breathe.'],
-      ['Copperfin', "It's like the water forgot about us."],
+      ['', 'story.eddy.1'],
+      ['name.silt', 'story.eddy.2'],
+      ['name.copperfin', 'story.eddy.3'],
     ],
-    options: ['Rest, then go on'],
+    options: ['story.eddy.opt0'],
   },
   warm: {
     lines: [
-      ['Copperfin', "It's warm! The current's gone! We made it, Silt!"],
-      ['', 'Copperfin turns a full circle just because it can.'],
+      ['name.copperfin', 'story.warm.0'],
+      ['', 'story.warm.1'],
     ],
-    options: ['Call Silt over'],
+    options: ['story.warm.opt0'],
   },
   taste: {
     lines: [
-      ['Silt', 'Warm.'],
-      ['Silt', 'The spring is never warm. This is the glasshouse drain.'],
-      ['Silt', "Thin water. Your breath won't come back in it."],
-      ['Copperfin', 'Then why did you let me cheer?'],
-      ['Silt', "You were happy. I'm old, not cruel."],
+      ['name.silt', 'story.taste.0'],
+      ['name.silt', 'story.taste.1'],
+      ['name.silt', 'story.taste.2'],
+      ['name.copperfin', 'story.taste.3'],
+      ['name.silt', 'story.taste.4'],
     ],
-    options: ['Swim on through the warm water'],
+    options: ['story.taste.opt0'],
   },
   reeds: {
     heavy: true,
     lines: [
-      ['', 'Past the drain, Silt slows, then stops among the reed stems.'],
-      ['Silt', "That's my fins done."],
-      ['Silt', 'You know it now. Push, then let go. Let the water carry you between strokes.'],
-      ['Copperfin', "I'm not leaving you in a ditch that's drying up."],
-      ['Silt', "Reeds hold water longest. I'll be wet till the rain."],
+      ['', 'story.reeds.0'],
+      ['name.silt', 'story.reeds.1'],
+      ['name.silt', 'story.reeds.2'],
+      ['name.copperfin', 'story.reeds.3'],
+      ['name.silt', 'story.reeds.4'],
     ],
-    options: [
-      'Stay beside Silt until he breathes easier (the last board comes out while you wait)',
-      'Leave now, before the second board comes out',
-    ],
+    options: ['story.reeds.opt0', 'story.reeds.opt1'],
   },
   surge: {
     heavy: true,
     lines: [
-      ['', 'A second groan behind you. The last board is out.'],
-      ['', 'Where the pond was, there is mud and sky.'],
-      ['Copperfin', 'That was home. You could have waited one more day.'],
+      ['', 'story.surge.0'],
+      ['', 'story.surge.1'],
+      ['name.copperfin', 'story.surge.2'],
       [
         '',
         /**
          * @param {number} _route
          * @param {number} stay
          */
-        (_route, stay) =>
-          stay === 1
-            ? 'You left the reeds early. The worst of the flood is still behind the stone.'
-            : 'You stayed until his gills moved slow and even. The board came out while you waited, and the whole flood is in front of you.',
+        (_route, stay) => (stay === 1 ? 'story.surge.3left' : 'story.surge.3stayed'),
       ],
     ],
-    options: ['Keep swimming'],
+    options: ['story.surge.opt0'],
   },
   spring: {
     endings: [
@@ -369,10 +352,11 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     text.replaceChildren(
       ...(lines ?? []).map(([who, words]) => {
         const p = document.createElement('p');
-        const said = typeof words === 'function' ? words(route, stay) : words;
+        // Lines and names are table keys (story.*, name.*); t() gives a line without a key back as it is.
+        const said = t(typeof words === 'function' ? words(route, stay) : words);
         if (who) {
           const b = document.createElement('b');
-          b.textContent = who;
+          b.textContent = t(who);
           p.append(b, ' ', said);
         } else {
           p.className = 'narration';
@@ -386,7 +370,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     choices.replaceChildren(
       ...s.options.map((label, option) => {
         const b = document.createElement('button');
-        b.textContent = label;
+        b.textContent = t(label);
         b.dataset.option = String(option);
         b.onclick = () => answer(option);
         return b;
@@ -1056,6 +1040,13 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     langButton.lang = next === 'ja' ? 'en' : 'ja';
     // Words set only when their state changes are set again in the new language.
     setMuted(muted);
+    if (!sceneBox.hidden) {
+      // Repaint the open scene in the new language without logging it again as a newly opened scene.
+      const logged = heavyLog.length;
+      shownScene = -2;
+      showScene();
+      heavyLog.length = logged;
+    }
     $('pause').textContent = paused ? `▶ ${t('tool.resume')}` : `‖ ${t('tool.pause')}`;
   });
   langButton.onclick = () => setLang(lang() === 'ja' ? 'en' : 'ja');
