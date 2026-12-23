@@ -264,9 +264,12 @@ const REACHES = [
   // #69 (A1): the reach-cleared celebration over the whole pool (docs/celebration.md).
   // It follows the C banner JB_CLEAR (1.5 s of journey time); heavy scenes and the ending raise none.
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  /** @type {{ start: number, reach: number, x: number, y: number } | null} */
+  /** @type {{ start: number, reach: number, x: number, y: number, spent: number, swept: number } | null} */
   let cleared = null;
   let lastBanner = 0;
+  // #71 (A3): where the reach being swum began on the journey clock, and the sweeps by then.
+  let reachStart = 0,
+    reachSweeps = 0;
   // Touch on the water. A tap sets a destination: Copperfin turns and swims there, push then let go (0.6 s strokes,
   // 0.26 s glides), until it arrives or 8 s pass. Holding or dragging steers towards the finger while it is down;
   // on release Copperfin goes back to the tapped destination, if there is one.
@@ -319,6 +322,7 @@ const REACHES = [
     resetArmed = 0;
     cleared = null;
     lastBanner = 0;
+    reachStart = reachSweeps = 0;
     trail.length = speeds.length = 0;
     previousSample = -1;
     $('welcome').hidden = true;
@@ -385,6 +389,7 @@ const REACHES = [
         return p;
       }),
     );
+    if (s.endings) text.append(summary(j));
     const choices = $('scene-options');
     choices.replaceChildren(
       ...s.options.map((label, option) => {
@@ -398,6 +403,34 @@ const REACHES = [
     sceneBox.scrollTop = 0;
     const first = choices.firstElementChild;
     if (first instanceof HTMLElement) first.focus({ preventScroll: true });
+  }
+  /**
+   * #71 (A3): the ending's quiet summary of the way up, read from the C journey: reaches, time on the journey
+   * clock, sweeps, the route below the road and whether Copperfin stayed with Silt. No banner, no motion.
+   * @param {Float32Array} j jw_state()
+   */
+  function summary(j) {
+    const box = document.createElement('dl');
+    box.className = 'summary';
+    box.setAttribute('aria-label', t('summary.title'));
+    /** @type {[string, string][]} */
+    const rows = [
+      ['summary.reaches', `${Math.min(5, j[10])} / 5`],
+      ['summary.time', `${j[13].toFixed(1)} s`],
+      ['summary.sweeps', `${j[15]}×`],
+      ['summary.route', t(j[18] === 1 ? 'summary.ditch' : 'summary.pipe')],
+      ['summary.silt', t(j[19] === 1 ? 'summary.left' : 'summary.stayed')],
+    ];
+    for (const [key, value] of rows) {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      dt.textContent = t(key);
+      const dd = document.createElement('dd');
+      dd.textContent = value;
+      row.append(dt, dd);
+      box.append(row);
+    }
+    return box;
   }
   /** @param {number} option */
   function answer(option) {
@@ -659,7 +692,18 @@ const REACHES = [
     const banner = $('banner');
     banner.hidden = !j[12] || j[27] === 1;
     const clearing = j[12] === 1 && j[27] !== 1;
-    if (clearing && lastBanner !== 1) cleared = { start: j[13], reach: j[10], x: j[0], y: j[1] };
+    if (clearing && lastBanner !== 1) {
+      cleared = {
+        start: j[13],
+        reach: j[10],
+        x: j[0],
+        y: j[1],
+        spent: j[13] - reachStart,
+        swept: j[15] - reachSweeps,
+      };
+      reachStart = j[13];
+      reachSweeps = j[15];
+    }
     if (!clearing) cleared = null;
     lastBanner = clearing ? 1 : j[12];
     // A scene that opens on the same mark goes first; the celebration plays when it closes (journey time is frozen meanwhile).
@@ -672,7 +716,7 @@ const REACHES = [
    * The whole pool answers a cleared reach: a wash of light, rings running out from Copperfin to the walls,
    * bubbles rising over the full width and the reach count, large, in the middle. With reduced motion the
    * wash and the count stay still for the same 1.5 s.
-   * @param {{ start: number, reach: number, x: number, y: number }} c
+   * @param {{ start: number, reach: number, x: number, y: number, spent: number, swept: number }} c
    * @param {number} now journey time (s)
    */
   function drawCleared(c, now) {
@@ -724,6 +768,15 @@ const REACHES = [
       OY + S * 0.56,
       Math.max(Math.round(18 * dpr), Math.round(S * 0.045)),
       '#edb16e',
+      '#071c29',
+    );
+    // #71 (A3): what this reach took, from the journey clock and the C sweep count.
+    label(
+      t('cleared.spent').replace('{s}', c.spent.toFixed(1)).replace('{n}', String(c.swept)),
+      OX + S / 2,
+      OY + S * 0.64,
+      Math.max(Math.round(15 * dpr), Math.round(S * 0.032)),
+      '#e5eee8',
       '#071c29',
     );
     ctx.restore();
