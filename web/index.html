@@ -36,7 +36,7 @@
     <p id="hint" hidden data-i18n="swim.hint">Tap the water to swim there. Hold to keep swimming. The dashed ring is the next mark.</p>
     <fieldset class="touch" aria-label="Hold to steer and stroke" data-i18n-label="touch.label"><button type="button" data-control="left" aria-label="Turn left" data-i18n-label="touch.leftLabel">↶ <span data-i18n="touch.left">Left</span> <kbd>A</kbd></button><button type="button" data-control="stroke" aria-label="Beat the tail" data-i18n-label="touch.strokeLabel"><span data-i18n="touch.stroke">Stroke</span> <kbd>W / SPACE</kbd></button><button type="button" data-control="right" aria-label="Turn right" data-i18n-label="touch.rightLabel"><span data-i18n="touch.right">Right</span> ↷ <kbd>D</kbd></button></fieldset>
     <div class="legend"><span class="positive">↺ + <span data-i18n="legend.ccw">Counter-clockwise</span></span><span class="negative">↻ − <span data-i18n="legend.cw">Clockwise</span></span><span id="scale">ω / s⁻¹</span></div>
-    <div class="toolbar"><button type="button" id="pause" disabled>Pause</button><button type="button" id="reset" disabled data-i18n="tool.reset">Reset water</button><button type="button" id="story" hidden data-i18n="title.upstream">Swim upstream</button><label><input id="vorticity" type="checkbox" checked> <span data-i18n="tool.vorticity">Vorticity</span></label><label><input id="arrows" type="checkbox" checked> <span data-i18n="tool.arrows">Flow arrows</span></label><label><input id="disc" type="checkbox"> <span data-i18n="tool.disc">Model disc</span></label></div>
+    <div class="toolbar"><button type="button" id="pause" disabled>Pause</button><button type="button" id="reset" disabled data-i18n="tool.reset">Reset water</button><button type="button" id="story" hidden data-i18n="title.upstream">Swim upstream</button><button type="button" id="howto-open" data-i18n="howto.open">How to play</button><label><input id="vorticity" type="checkbox" checked> <span data-i18n="tool.vorticity">Vorticity</span></label><label><input id="arrows" type="checkbox" checked> <span data-i18n="tool.arrows">Flow arrows</span></label><label><input id="disc" type="checkbox"> <span data-i18n="tool.disc">Model disc</span></label></div>
   </section>
   <aside>
     <section class="specimen"><span class="eyebrow" data-i18n="side.meet">MEET YOUR SWIMMER</span><img src="assets/hero-fish.png" alt="Original teal fish with ivory spine stripe and copper fins" data-i18n-alt="side.fishAlt"><h2 data-i18n="name.copperfin">Copperfin</h2><p data-i18n="side.motto">A little effort. A lasting ripple.</p></section>
@@ -49,6 +49,7 @@
     <p id="art-warning" role="status" hidden data-i18n="art.warning">Artwork unavailable. The model marker and measurements are still active.</p>
   </aside>
 </main>
+<dialog id="howto" aria-labelledby="howto-title"><h2 id="howto-title" data-i18n="howto.title">How to play</h2><div id="howto-body"></div><p id="howto-note" hidden></p><div class="howto-buttons"><button type="button" id="howto-practise" data-i18n="howto.practise">Practise the first swim again</button><button type="button" id="howto-close" data-i18n="howto.close">Close</button></div></dialog>
 <footer><span data-i18n="foot.model">INCOMPRESSIBLE FLOW / FREE-SLIP WALLS</span><span data-i18n="foot.motto">One pool. Every stroke changes it.</span></footer>
 </body>
 </html>

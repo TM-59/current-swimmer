@@ -349,6 +349,57 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     }
     paintCoach();
   };
+  // #75 (B4): the how-to page re-reads every lesson (the B1 steps, the B2 notes, the B3 readings) at any time.
+  // Practising again restarts the B1 lesson in free swimming only, so practice never feeds the Upstream journey.
+  // The page pauses the water while it is open. Nothing is stored.
+  const howto = $as('howto', HTMLDialogElement);
+  let pausedForHowto = false;
+  /** @type {[string, string[]][]} */
+  const HOWTO = [
+    ['howto.first', COACH.map((n) => `coach.${n}`)],
+    ['howto.upstream', ['note.ring', 'note.hold', 'note.winded', 'note.rested', 'note.choice']],
+    ['howto.readings', ['note.measure', 'wake.guide.solver']],
+  ];
+  function paintHowto() {
+    $('howto-body').replaceChildren(
+      ...HOWTO.map(([head, keys]) => {
+        const section = document.createElement('section');
+        const h = document.createElement('h3');
+        h.textContent = t(head);
+        const list = document.createElement('ol');
+        list.append(
+          ...keys.map((key) => {
+            const li = document.createElement('li');
+            li.textContent = t(key);
+            return li;
+          }),
+        );
+        section.append(h, list);
+        return section;
+      }),
+    );
+    const inJourney = mode === 'journey';
+    $('howto-note').hidden = !inJourney;
+    $('howto-note').textContent = t('howto.journey');
+  }
+  $('howto-open').onclick = () => {
+    pausedForHowto = mode !== 'title' && !paused;
+    if (pausedForHowto) setPaused(true);
+    paintHowto();
+    howto.showModal();
+  };
+  howto.addEventListener('close', () => {
+    if (pausedForHowto) setPaused(false);
+    pausedForHowto = false;
+  });
+  $('howto-close').onclick = () => howto.close();
+  $('howto-practise').onclick = () => {
+    coach.step = 0;
+    coach.done = false;
+    pausedForHowto = false;
+    howto.close();
+    begin('swim');
+  };
   /** @param {string | undefined} name */
   const control = (name) =>
     name !== undefined && (keyboard.has(name) || [...pointers.values()].includes(name));
@@ -528,6 +579,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     ArrowUp: 'stroke',
   };
   window.addEventListener('keydown', (e) => {
+    if (howto.open) return;
     if (
       e.target instanceof Element &&
       e.target.matches('button,input,summary,a') &&
@@ -1142,6 +1194,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     // Words set only when their state changes are set again in the new language.
     setMuted(muted);
     paintCoach();
+    if (howto.open) paintHowto();
     if (!sceneBox.hidden) {
       // Repaint the open scene in the new language without logging it again as a newly opened scene.
       const logged = heavyLog.length;
