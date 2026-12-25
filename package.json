@@ -8,9 +8,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@types/node": "26.6.11",
-    "playwright": "1.65.1",
-    "typescript": "7.0.2"
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
   }
 }
