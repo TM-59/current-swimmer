@@ -69,3 +69,7 @@ model API keys, or paid generation services are permitted. Keep prompts, adoptio
 decisions, provenance, and visual limitations in `docs/art-direction.md`. Keep the
 whole browser distribution below 10 MB. Inspect every generated image and every
 README screenshot. Failed image loads must leave a readable physics view.
+
+## Branches
+
+- Work branch → pull request into `dev` (development and checks) → production only through a pull request from `dev` into `main` (merge commit). `main` is protected: pull request required, no force push, no deletion. Do not push to `main` directly.
