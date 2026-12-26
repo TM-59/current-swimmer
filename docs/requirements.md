@@ -64,3 +64,7 @@ Covered by: `test_wake`.
 ### REQ-pipe
 In the pipe solver (`src/pipe.c`), the profile on 32 rings is within 2 % of the Hagen–Poiseuille paraboloid and the flow rate matches $\pi G R^4/(8\mu)$ and $(R/R_0)^4$ within 2 % for six radii.
 Covered by: `test_pipe`.
+
+### REQ-venturi
+In the Venturi tube (`src/venturi.c`), the pressure drop at the throat is within 1 % of ½ρQ²(1/a² − 1) for three throats and two flows, the outlet recovers the inlet pressure within 1e-3 of the drop, and speeding the flow up needs ρQ̇∫dx/A within 1 %.
+Covered by: `test_venturi`.
