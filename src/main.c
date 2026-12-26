@@ -10,6 +10,7 @@
 
 #include "fluid.h"
 #include "gif.h"
+#include "pipe.h"
 #include "render.h"
 #include "svg.h"
 #include "swimmer.h"
@@ -355,6 +356,89 @@ static int run_interactive(void)
     return 0;
 }
 
+#define PIPE_RINGS 16
+#define PIPE_BAR 48
+
+/* One frame of the pipe view: the axial speed across the pipe as bars (top wall to bottom wall),
+ * scaled by the centre speed of the widest pipe, and the flow rate against the (R/R0)^4 law. */
+static void print_pipe(double radius, const char *eol)
+{
+    PipeSpec full = {PIPE_RINGS, 1.0, 1.0, 1.0}, now = {PIPE_RINGS, radius, 1.0, 1.0};
+    double u0[PIPE_RINGS], u[PIPE_RINGS];
+    if (pipe_solve(full, u0) != 0 || pipe_solve(now, u) != 0) {
+        return;
+    }
+    double scale = u0[0];
+    int rows = (int)lround(radius * PIPE_RINGS);
+    for (int k = 0; k < PIPE_RINGS - rows; k++) {
+        (void)fputs(eol, stdout);
+    }
+    printf("%.*s", PIPE_BAR + 2, "==================================================");
+    (void)fputs(eol, stdout);
+    for (int k = -rows; k < rows; k++) {
+        double r = fabs(((double)k + 0.5) / PIPE_RINGS);
+        int ring = (int)(r / radius * PIPE_RINGS);
+        int len = (int)lround(PIPE_BAR * u[ring < PIPE_RINGS ? ring : PIPE_RINGS - 1] / scale);
+        printf(" %.*s%s", len, "------------------------------------------------",
+               len > 0 ? ">" : "");
+        (void)fputs(eol, stdout);
+    }
+    printf("%.*s", PIPE_BAR + 2, "==================================================");
+    (void)fputs(eol, stdout);
+    for (int k = 0; k < PIPE_RINGS - rows; k++) {
+        (void)fputs(eol, stdout);
+    }
+    double q = pipe_flow_rate(now, u) / pipe_flow_rate(full, u0);
+    printf("R = %.2f R0   Q = %.4f Q0   (R/R0)^4 = %.4f", radius, q, pow(radius, 4.0));
+    (void)fputs(eol, stdout);
+}
+
+/* Hagen-Poiseuille (handbook S27): squeeze the pipe and watch the flow fall with R^4. Without a
+ * terminal it prints the full and the half-width pipe once. */
+static int run_pipe(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        print_pipe(1.0, "\n");
+        print_pipe(0.5, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved_tty);
+    tty_saved = 1;
+    if (atexit(restore_tty) != 0) {
+        restore_tty();
+        return 1;
+    }
+    struct termios raw = saved_tty;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (signal(SIGINT, on_signal) == SIG_ERR || signal(SIGTERM, on_signal) == SIG_ERR) {
+        return 1;
+    }
+    int steps = 20; /* radius in twentieths of R0 */
+    (void)fputs("\x1b[2J\x1b[?25l", stdout);
+    while (!stop_flag) {
+        char key;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                stop_flag = 1;
+            } else if ((key == 's' || key == '[') && steps > 4) {
+                steps--;
+            } else if ((key == 'w' || key == ']') && steps < 20) {
+                steps++;
+            }
+        }
+        (void)fputs("\x1b[H", stdout);
+        print_pipe(steps / 20.0, "\x1b[K\n");
+        printf("[s or [] squeeze  [w or ]] widen  [q] quit\x1b[K\n");
+        (void)fflush(stdout);
+        struct timespec nap = {0, 50L * 1000L * 1000L};
+        nanosleep(&nap, NULL);
+    }
+    return 0;
+}
+
 /* Frees the wake and the five series of run_karman. */
 static void karman_free(Wake *w, float *const series[5])
 {
@@ -437,11 +521,15 @@ int main(int argc, char **argv)
     if (argc >= 2 && !strcmp(argv[1], "--karman")) {
         return run_karman(argc >= 3 ? argv[2] : "docs");
     }
+    if (argc >= 2 && !strcmp(argv[1], "--pipe")) {
+        return run_pipe();
+    }
     if (argc == 1) {
         return run_interactive();
     }
-    (void)fprintf(
-        stderr, "usage: %s [--headless [outdir] | --snapshot | --gif [file] | --karman [outdir]]\n",
-        argv[0]);
+    (void)fprintf(stderr,
+                  "usage: %s [--headless [outdir] | --snapshot | --gif [file] | --karman [outdir] "
+                  "| --pipe]\n",
+                  argv[0]);
     return 2;
 }

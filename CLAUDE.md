@@ -1,6 +1,6 @@
 # current-swimmer
 
-- C11 + libm is the physics source of truth: `src/fluid.c` and `src/swimmer.c` (the pool), `src/wake.c` (M2 cylinder wake).
+- C11 + libm is the physics source of truth: `src/fluid.c` and `src/swimmer.c` (the pool), `src/wake.c` (M2 cylinder wake), `src/pipe.c` (Hagen–Poiseuille pipe flow, `--pipe`).
 - Keep native terminal, headless CSV/SVG, and GIF modes working. The optional browser
   view compiles the same C physics with Emscripten; do not reimplement it in JavaScript.
 - `make test`, `make bench`, `make web`, `make smoke` are the local checks.
@@ -12,7 +12,7 @@
   `figures/values.md` from `tests/theory_figs.c`; `make theory-check` fails on a statement
   without a figure, a broken link, a vanished function/test/value, or a public function
   missing from the tables. Add the page section, figure and table row in the same PR as a
-  new law or rule. The README's "26 statements" must match the table.
+  new law or rule. The README's "27 statements" must match the table.
 - No persistence or external network services. Do not add saving as part of art work.
 - Style: `make fmt` / `make check-style` (clang-format, clang-tidy, -Werror; Ruff, mypy strict; shfmt, ShellCheck; Biome, tsc --checkJs; versions in uv.lock and package-lock.json). No suppression comments or excludes; `TIDY_EXTRA="-isystem <dir>"` where the C library headers are elsewhere.
   Outside Biome (generated, not hand-written): `docs/narrative/{play-order,ablation,tension}.json` (`make story`) and `docs/theory/figures/values.md` (`make theory-figs`). Ruff leaves out only one rule of each pair the tool declares incompatible (pyproject.toml names the other).

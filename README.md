@@ -3,7 +3,7 @@
 Steer a small underwater creature through a 2D incompressible flow, written in plain C11 (only `libm`).
 Every stroke of its tail pushes water backwards, and that wake pushes back on you.
 
-**Theory handbook**: [docs/theory/](docs/theory/README.md) — 26 statements (Navier–Stokes and the Stable Fluids step piece by piece, the walls, numerical diffusion, the pressure projection, the disc's added mass and drag, Newton's third law, the Upstream rules, and the M2 cylinder wake: Reynolds similarity, the staggered-grid step, the penalised obstacle, twin eddies against shedding, the Strouhal number and drag, convergence), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
+**Theory handbook**: [docs/theory/](docs/theory/README.md) — 27 statements (Navier–Stokes and the Stable Fluids step piece by piece, the walls, numerical diffusion, the pressure projection, the disc's added mass and drag, Newton's third law, the Upstream rules, and the M2 cylinder wake: Reynolds similarity, the staggered-grid step, the penalised obstacle, twin eddies against shedding, the Strouhal number and drag, convergence; and Hagen–Poiseuille flow through a pipe), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
 
 ## M2: Behind a post — the Kármán vortex street
 
@@ -134,7 +134,7 @@ make            # needs only a C compiler and make
 | `p` | pause |
 | `q` | quit |
 
-Other modes: `./current-swimmer --headless [dir]` writes the CSV and SVG charts, `--snapshot` prints one frame of the field, `--gif docs/demo.gif` writes the scripted swim as an animated GIF.
+Other modes: `./current-swimmer --headless [dir]` writes the CSV and SVG charts, `--snapshot` prints one frame of the field, `--gif docs/demo.gif` writes the scripted swim as an animated GIF, and `--pipe` shows Hagen–Poiseuille flow through a pipe (s / w squeeze and widen it; the flow rate falls as the fourth power of the radius, page 6 of the theory handbook).
 
 `make web` builds the browser version into `dist/`. Put Emscripten's `emcc` on PATH, or
 set `EMSDK` to the install location. Neither the C compiler nor Emscripten needs external assets.

@@ -11,6 +11,7 @@ story_bench
 .story-check/
 theory_figs
 test_wake
+test_pipe
 wake-wall-study
 test-results/
 .tm-ctest/
