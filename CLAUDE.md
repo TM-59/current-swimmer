@@ -1,6 +1,6 @@
 # current-swimmer
 
-- C11 + libm is the physics source of truth: `src/fluid.c` and `src/swimmer.c` (the pool), `src/wake.c` (M2 cylinder wake), `src/pipe.c` (Hagen–Poiseuille pipe flow, `--pipe`), `src/venturi.c` (Bernoulli in a Venturi tube, `--venturi`), `src/stokes.c` (Stokes drag and the scallop theorem in three dimensions, `--syrup`).
+- C11 + libm is the physics source of truth: `src/fluid.c` and `src/swimmer.c` (the pool), `src/wake.c` (M2 cylinder wake), `src/pipe.c` (Hagen–Poiseuille pipe flow, `--pipe`), `src/venturi.c` (Bernoulli in a Venturi tube, `--venturi`), `src/stokes.c` (Stokes drag and the scallop theorem in three dimensions, `--syrup`), `src/benard.c` (Rayleigh–Bénard convection: the critical Rayleigh number and a two-dimensional Boussinesq layer, `--benard`).
 - Keep native terminal, headless CSV/SVG, and GIF modes working. The optional browser
   view compiles the same C physics with Emscripten; do not reimplement it in JavaScript.
 - `make test`, `make bench`, `make web`, `make smoke` are the local checks.
