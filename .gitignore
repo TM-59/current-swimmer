@@ -12,6 +12,7 @@ story_bench
 theory_figs
 test_wake
 test_pipe
+test_venturi
 wake-wall-study
 test-results/
 .tm-ctest/
