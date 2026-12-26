@@ -1,8 +1,8 @@
 {
- "note": "BGM の生成計画(current-swimmer M63 #33、親 project-context#598)。caption は音の特徴だけ(曲名・作者・作品名を書かない。musical-notation-translator の docs/copyright-policy.md)。どの場面も文字か計器を読むので全部器楽。soft の曲のループは bars × 4 × 60 / bpm ≥ 16 秒(pond 28.2・story 24.8・spring 22.5 秒)。 候補は Colab の GPU で作る(local-llm-ops #260、python -m tools.colab bgm)、落ちる先は scripts/bgm_gen.py(手元の CPU)。scripts/bgm_bake.py が門・ループの切り出し・書き出し(web/bgm/)。",
+ "note": "BGM generation plan (current-swimmer M63 #33). Captions describe only the sound (no song, composer or work names, under the owner's copyright policy). Every scene reads text or instruments, so all tracks are instrumental. Soft loops satisfy bars × 4 × 60 / bpm ≥ 16 s (pond 28.2, story 24.8, spring 22.5 s). Candidates are made on a Colab GPU with the owner's private tooling; the fallback is scripts/bgm_gen.py (local CPU). scripts/bgm_bake.py runs the gate, cuts the loops and exports them (web/bgm/).",
  "engine": "ACE-Step/Ace-Step1.5:acestep-v15-turbo",
  "steps": 8,
- "note_loop": "ループは生成の長さより十分短く取り、継ぎ目の始点を探す余地を残す。soft の曲は継ぎ目を 2 秒重ね、長さを 1 小節ずつ縮めて 16 秒以上で継ぎ目の音色の跳びが最小の物を採る。pulse は 0.12 秒(拍がずれない)。",
+ "note_loop": "Loops are taken well shorter than the generated length to leave room to search for the seam start. Soft tracks overlap the seam by 2 s, shrink the length one bar at a time, and take the one of 16 s or more with the smallest seam timbre jump. Pulse uses 0.12 s (the beat does not slip).",
  "seeds": [
   901,
   902,
@@ -11,10 +11,10 @@
   905,
   906
  ],
- "note_seeds": "seed は 1 場面 6 本。他の作品と同じ caption・seed を使わない(既存の plan.json の seed 11〜876 と別の 901〜906)。",
+ "note_seeds": "6 seeds per scene. No caption or seed is shared with other works (901 to 906, apart from seeds 11 to 876 in the existing plan.json files).",
  "scenes": {
   "pond": {
-   "role": "基調(タイトル・自由泳ぎ・実演)",
+   "role": "base (title, free swimming, demonstration)",
    "loop": true,
    "bpm": 68,
    "key": "D major",
@@ -28,7 +28,7 @@
    ]
   },
   "upstream": {
-   "role": "戦闘の役(Upstream の 5 区間を流れに逆らって泳ぐ間)",
+   "role": "battle role (while swimming against the flow through the 5 reaches of Upstream)",
    "loop": true,
    "bpm": 104,
    "key": "D minor",
@@ -41,7 +41,7 @@
    ]
   },
   "story": {
-   "role": "物語(Upstream の場面。重い場面 reeds・surge と一時停止は 0.4 倍)",
+   "role": "story (Upstream scenes; 0.4x in the heavy scenes reeds and surge and while paused)",
    "loop": true,
    "bpm": 58,
    "key": "D major",
@@ -55,7 +55,7 @@
    ]
   },
   "spring": {
-   "role": "結末(泉に着いた後の場面)",
+   "role": "ending (the scene after reaching the spring)",
    "loop": true,
    "bpm": 64,
    "key": "F major",
