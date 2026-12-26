@@ -148,3 +148,11 @@ Units: the pond is the unit square (lengths in domain widths), times in seconds,
 | `wake-st-mid` | St at Re 100, channel 24 x 16 D, centre 8 D from the inflow | 0.162193 | 0.1649 | 1.64e-02 |
 | `wake-cd-domain` | C_D at Re 100 in the default channel over C_D in the 32 x 24 D channel (theory 1: what the small domain adds) | 1.14714 | 1 | 1.47e-01 |
 | `wake-st-domain` | St at Re 100 in the default channel over St in the 32 x 24 D channel (theory 1) | 1.0965 | 1 | 9.65e-02 |
+| `pipe-centre` | pipe_solve, speed of the innermost of 32 rings / u_max (theory 1 - (1/64)^2) | 1 | 0.999756 | 2.44e-04 |
+| `pipe-profile` | largest abs(u - theory) / u_max over the 32 rings (limit 0.02) | 0.000244141 | 0 | 2.44e-04 |
+| `pipe-flow` | pipe_flow_rate at R = R0 (theory pi / 8) | 0.393083 | 0.392699 | 9.77e-04 |
+| `pipe-half` | Q(R0 / 2) / Q(R0) (theory 1/16) | 0.0625 | 0.0625 | 0.00e+00 |
+| `venturi-drop-0.5` | throat drop, throat 0.5, Q = 1, 400 cells (theory 1.5) | 1.49981 | 1.5 | 1.23e-04 |
+| `venturi-recovery` | outlet pressure / throat drop, throat 0.5 (theory 0) | -1.43241e-16 | 0 | 1.43e-16 |
+| `venturi-drop-0.3` | throat drop, throat 0.3, Q = 1 (theory (1/0.09 - 1) / 2) | 5.05446 | 5.05556 | 2.17e-04 |
+| `venturi-push` | outlet pressure while dQ/dt = 1 from rest, throat 0.5 (theory -(1/2 + 1/sqrt 2)) | -1.20711 | -1.20711 | 3.89e-15 |

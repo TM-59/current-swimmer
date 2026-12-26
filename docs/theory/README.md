@@ -13,6 +13,8 @@ Why the program is correct — and where it is deliberately only approximate —
 3. [The swimmer: a disc in the water, and the path to the screen](03-swimmer.md) — added mass, thrust and drag, Newton's third law, the step and the walls, model to screen
 4. [Upstream: the rules of the game layer](04-upstream.md) — the sluice jet, stamina, marks and holds, sweeps and easing, scenes
 5. [Behind a post: the Kármán vortex street (M2)](05-wake.md) — Re = UD/ν in a channel, the staggered-grid step with MacCormack advection and an exact projection, the penalised cylinder and its force, steady twin eddies against shedding, the Strouhal number and drag, grid / time-step / blockage studies
+6. [Through a pipe: Hagen–Poiseuille flow](06-pipe.md) — the parabolic profile of steady laminar pipe flow and the flow rate that falls with the fourth power of the radius
+7. [Through a narrowing: Bernoulli and the Venturi tube](07-venturi.md) — the quasi-one-dimensional momentum equation along a tube, the pressure drop at the throat, recovery downstream, the push needed to speed the flow up
 
 ## How the pieces depend on each other
 
@@ -60,6 +62,8 @@ flowchart TD
     S24 --> S25
     S25 --> S26["S26 grid, step, blockage"]
     S22 --> S26
+    S01 --> S27["S27 Hagen–Poiseuille pipe flow"]
+    S01 --> S28["S28 Bernoulli, Venturi tube"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -92,6 +96,8 @@ flowchart TD
 | S24 | Steady twin eddies below Re ≈ 47, shedding above | [5](05-wake.md) | `figures/wake-steady.svg`, `figures/wake-regimes.svg` | `src/wake.c#wake_recirculation_length`, `src/wake.c#wake_vorticity_at`, `src/render.c#render_wake_svg` | `tests/test_wake.c#test_steady_twin_vortex`, `tests/theory_figs.c#wake-clamp-40` |
 | S25 | Strouhal number St = fD/U; mean drag | [5](05-wake.md) | `figures/wake-strouhal.svg`, `figures/wake-drag.svg` | `src/wake.c#wake_stats`, `src/wake.c#strouhal_number`, `src/wake.c#wake_run` | `tests/test_wake.c#test_stats_on_a_sine`, `tests/test_wake.c#test_shedding`, `tests/theory_figs.c#wake-st-150` |
 | S26 | Grid, time step and blockage studies | [5](05-wake.md) | `figures/wake-convergence.svg`, `figures/wake-blockage.svg`, `figures/wake-domain.svg` | `src/wake.c#wake_init_channel`, `src/wake.c#wake_init_setup`, `src/wake.c#wake_dt` | `tests/test_wake.c#test_sharp_wall`, `tests/theory_figs.c#wake-st-n16`, `tests/theory_figs.c#wake-st-dt2`, `tests/theory_figs.c#wake-st-h24` |
+| S27 | Hagen–Poiseuille: parabolic profile, Q ∝ R⁴ | [6](06-pipe.md) | `figures/pipe-profile.svg`, `figures/pipe-flow.svg` | `src/pipe.c#pipe_solve`, `src/pipe.c#pipe_flow_rate` | `tests/test_pipe.c#test_parabolic_profile`, `tests/test_pipe.c#test_flow_rate_fourth_power`, `tests/theory_figs.c#pipe-profile` |
+| S28 | Bernoulli in a Venturi tube: $p_1 - p_2 = \tfrac12\rho(u_2^2 - u_1^2)$ | [7](07-venturi.md) | `figures/venturi-pressure.svg`, `figures/venturi-drop.svg` | `src/venturi.c#venturi_area`, `src/venturi.c#venturi_pressure` | `tests/test_venturi.c#test_throat_drop_follows_bernoulli`, `tests/test_venturi.c#test_pressure_recovers_downstream`, `tests/test_venturi.c#test_acceleration_needs_extra_push`, `tests/theory_figs.c#venturi-drop-0.5` |
 
 Tests named `tests/theory_figs.c#…` are measurements recorded in [figures/values.md](figures/values.md) by `make theory-figs`, not assertions of `make test`. S02, S03, S05, S06, S10, S11, S13 and S19 are covered only that way; turning them into assertions is a follow-up.
 
@@ -112,6 +118,6 @@ What the measurements made visible (none of it is changed here):
 
 ## Reading the source against this table
 
-Functions reviewed for this handbook: every declaration in `src/fluid.h`, `src/swimmer.h`, `src/journey.h`, `src/view.h`, `src/render.h`, `src/svg.h`, `src/gif.h` and `src/wake.h`; the static helpers `bc_u`, `bc_v`, `interp`, `trace`, `advect`, `diffuse`, `penalize`, `project`, `solid` in `src/wake.c`; the `wv_*` wrappers of `src/wake_web.c`, which only forward to the `wake_*` functions; the static helpers `set_bnd`, `lin_solve`, `diffuse`, `advect`, `project` in `src/fluid.c`, `push_fluid` in `src/swimmer.c`, and `on`, `at_weir`, `in_reeds`, `open_scene`, `raise_banner`, `set_marks`, `drain_rate`, `regen_rate`, `sluice`, `spin_up`, `start_reach`, `clear_reach` in `src/journey.c`; `scripted` and `run_headless` in `src/main.c`; the wrappers of `src/journey_web.c`, which only forward to the `journey_*` functions. The bench's pilot (`tests/story_policy.h`) is test code, not a rule of the game.
+Functions reviewed for this handbook: every declaration in `src/fluid.h`, `src/swimmer.h`, `src/journey.h`, `src/view.h`, `src/render.h`, `src/svg.h`, `src/gif.h`, `src/wake.h`, `src/pipe.h` and `src/venturi.h`; the static helpers `bc_u`, `bc_v`, `interp`, `trace`, `advect`, `diffuse`, `penalize`, `project`, `solid` in `src/wake.c`; the `wv_*` wrappers of `src/wake_web.c`, which only forward to the `wake_*` functions; the static helpers `set_bnd`, `lin_solve`, `diffuse`, `advect`, `project` in `src/fluid.c`, `push_fluid` in `src/swimmer.c`, and `on`, `at_weir`, `in_reeds`, `open_scene`, `raise_banner`, `set_marks`, `drain_rate`, `regen_rate`, `sluice`, `spin_up`, `start_reach`, `clear_reach` in `src/journey.c`; `scripted`, `run_headless`, `print_pipe`, `run_pipe`, `print_venturi` and `run_venturi` in `src/main.c` (the pipe and Venturi views only call the `pipe_*` and `venturi_*` functions); the static helpers `bump` and `gradient` in `src/venturi.c`; the wrappers of `src/journey_web.c`, which only forward to the `journey_*` functions. The bench's pilot (`tests/story_policy.h`) is test code, not a rule of the game.
 
 The simulation and the game are unchanged by this handbook: it adds `tests/theory_figs.c`, `scripts/theory_check.py`, two Makefile targets and these pages. Page 5 documents the wake solver added in M2; `make theory-figs` runs its sixteen studies in parallel processes (about 6 minutes on a loaded 28-core machine, most of it the 16-cells-per-D run).

@@ -4,9 +4,11 @@
  * story layer (src/journey.c) the program uses; nothing here changes them. */
 #include "../src/fluid.h"
 #include "../src/journey.h"
+#include "../src/pipe.h"
 #include "../src/render.h"
 #include "../src/svg.h"
 #include "../src/swimmer.h"
+#include "../src/venturi.h"
 #include "../src/view.h"
 #include "../src/wake.h"
 #include "story_run.h"
@@ -1459,6 +1461,100 @@ static void fig_wake(void)
           r100->s.strouhal / wide->s.strouhal, 1.0);
 }
 
+/* S27: Hagen-Poiseuille flow, pipe_solve on 32 rings against u = G (R^2 - r^2) / (4 mu), and the
+ * flow rate against pi G R^4 / (8 mu) as the pipe is squeezed. */
+static void fig_pipe(void)
+{
+    enum { RINGS = 32 };
+    double u[RINGS];
+    PipeSpec s = {RINGS, 1.0, 1.0, 1.0};
+    must(pipe_solve(s, u) != 0);
+    double worst = 0.0;
+    int count = 0;
+    for (int i = 0; i < RINGS; i++, count++) {
+        double r = ((double)i + 0.5) / RINGS;
+        double theory = (1.0 - r * r) / 4.0;
+        xs[count] = (float)r;
+        ya[count] = (float)(u[i] / 0.25);
+        yb[count] = (float)(theory / 0.25);
+        worst = fmax(worst, fabs(u[i] - theory) / 0.25);
+    }
+    value("pipe-centre",
+          "pipe_solve, speed of the innermost of 32 rings / u_max (theory 1 - (1/64)^2)",
+          u[0] / 0.25, 1.0 - 1.0 / 4096.0);
+    value("pipe-profile", "largest abs(u - theory) / u_max over the 32 rings (limit 0.02)", worst,
+          0.0);
+    double q0 = pipe_flow_rate(s, u);
+    value("pipe-flow", "pipe_flow_rate at R = R0 (theory pi / 8)", q0, PI / 8.0);
+    Series sp[] = {{"pipe_solve, 32 rings", ya, "#1f77b4"},
+                   {"G (R^2 - r^2) / 4 mu", yb, "#d62728"}};
+    plot("pipe-profile.svg", "Hagen-Poiseuille: speed across the pipe", "r / R", "u / u_max", count,
+         sp, 2);
+    count = 0;
+    double q_half = 0.0;
+    for (int k = 4; k <= 20; k++, count++) {
+        PipeSpec sq = {RINGS, k / 20.0, 1.0, 1.0};
+        must(pipe_solve(sq, u) != 0);
+        double q = pipe_flow_rate(sq, u) / q0;
+        xs[count] = (float)(k / 20.0);
+        ya[count] = (float)q;
+        yb[count] = (float)pow(k / 20.0, 4.0);
+        if (k == 10) {
+            q_half = q;
+        }
+    }
+    value("pipe-half", "Q(R0 / 2) / Q(R0) (theory 1/16)", q_half, 1.0 / 16.0);
+    Series sq[] = {{"pipe_flow_rate / Q0", ya, "#1f77b4"}, {"(R / R0)^4", yb, "#d62728"}};
+    plot("pipe-flow.svg", "Squeezing the pipe: flow rate against radius", "R / R0", "Q / Q0", count,
+         sq, 2);
+}
+
+/* S28: Bernoulli in a Venturi tube, the momentum-equation pressure along the tube against
+ * p = Q^2 (1 - 1/A^2) / 2, and the throat drop against the throat ratio. */
+static void fig_venturi(void)
+{
+    enum { CELLS = 400 };
+    double p[CELLS + 1];
+    VenturiSpec s = {CELLS, 0.5, 0.5};
+    must(venturi_pressure(s, 1.0, 0.0, p) != 0);
+    int count = 0;
+    for (int i = 0; i <= CELLS; i += 4, count++) {
+        double x = (double)i / CELLS, a = venturi_area(s, x);
+        xs[count] = (float)x;
+        ya[count] = (float)p[i];
+        yb[count] = (float)(0.5 * (1.0 - 1.0 / (a * a)));
+        yc[count] = (float)a;
+    }
+    value("venturi-drop-0.5", "throat drop, throat 0.5, Q = 1, 400 cells (theory 1.5)",
+          p[0] - p[CELLS / 2], 1.5);
+    value("venturi-recovery", "outlet pressure / throat drop, throat 0.5 (theory 0)",
+          p[CELLS] / (p[0] - p[CELLS / 2]), 0.0);
+    Series sp[] = {{"venturi_pressure", ya, "#1f77b4"},
+                   {"Bernoulli: (1 - 1/A^2) / 2", yb, "#d62728"},
+                   {"area A", yc, "#7f7f7f"}};
+    plot("venturi-pressure.svg", "Pressure along a Venturi tube, throat 0.5, Q = 1",
+         "position x / L", "pressure / (rho Q^2 / A1^2)", count, sp, 3);
+    count = 0;
+    for (int k = 2; k <= 10; k++, count++) {
+        VenturiSpec sk = {CELLS, k / 10.0, 0.5};
+        must(venturi_pressure(sk, 1.0, 0.0, p) != 0);
+        xs[count] = (float)(k / 10.0);
+        ya[count] = (float)(p[0] - p[CELLS / 2]);
+        yb[count] = (float)(0.5 * (100.0 / (k * k) - 1.0));
+        if (k == 3) {
+            value("venturi-drop-0.3", "throat drop, throat 0.3, Q = 1 (theory (1/0.09 - 1) / 2)",
+                  p[0] - p[CELLS / 2], 0.5 * (1.0 / 0.09 - 1.0));
+        }
+    }
+    must(venturi_pressure(s, 0.0, 1.0, p) != 0);
+    value("venturi-push",
+          "outlet pressure while dQ/dt = 1 from rest, throat 0.5 (theory -(1/2 + 1/sqrt 2))",
+          p[CELLS], -(0.5 + 1.0 / sqrt(2.0)));
+    Series sd[] = {{"venturi_pressure", ya, "#1f77b4"}, {"(1/a^2 - 1) / 2", yb, "#d62728"}};
+    plot("venturi-drop.svg", "Throat pressure drop against throat area, Q = 1",
+         "throat area a / A1", "drop / (rho Q^2 / A1^2)", count, sd, 2);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1490,6 +1586,8 @@ int main(int argc, char **argv)
     fig_rules();
     val_story();
     fig_wake();
+    fig_pipe();
+    fig_venturi();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;

@@ -60,3 +60,11 @@ Covered by: `test_story`, `story_bench --check`.
 ### REQ-wake
 In the cylinder wake (`src/wake.c`), St at Re 100/150/200 is 0.16..0.22, the mean C_D is 1.3..1.9, and no vortices shed at Re 30.
 Covered by: `test_wake`.
+
+### REQ-pipe
+In the pipe solver (`src/pipe.c`), the profile on 32 rings is within 2 % of the Hagen–Poiseuille paraboloid and the flow rate matches $\pi G R^4/(8\mu)$ and $(R/R_0)^4$ within 2 % for six radii.
+Covered by: `test_pipe`.
+
+### REQ-venturi
+In the Venturi tube (`src/venturi.c`), the pressure drop at the throat is within 1 % of ½ρQ²(1/a² − 1) for three throats and two flows, the outlet recovers the inlet pressure within 1e-3 of the drop, and speeding the flow up needs ρQ̇∫dx/A within 1 %.
+Covered by: `test_venturi`.

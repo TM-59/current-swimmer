@@ -9,7 +9,7 @@
     },
     "trace": {
       "framework": "CTest",
-      "requirements": ["REQ-pool-physics", "REQ-story", "REQ-wake"],
+      "requirements": ["REQ-pool-physics", "REQ-story", "REQ-wake", "REQ-pipe", "REQ-venturi"],
       "description": "Only the unit testcases named with a [REQ-...] marker."
     },
     "perf": {

@@ -10,9 +10,11 @@
 
 #include "fluid.h"
 #include "gif.h"
+#include "pipe.h"
 #include "render.h"
 #include "svg.h"
 #include "swimmer.h"
+#include "venturi.h"
 #include "wake.h"
 
 #define GRID 48
@@ -355,6 +357,177 @@ static int run_interactive(void)
     return 0;
 }
 
+#define PIPE_RINGS 16
+#define PIPE_BAR 48
+
+/* One frame of the pipe view: the axial speed across the pipe as bars (top wall to bottom wall),
+ * scaled by the centre speed of the widest pipe, and the flow rate against the (R/R0)^4 law. */
+static void print_pipe(double radius, const char *eol)
+{
+    PipeSpec full = {PIPE_RINGS, 1.0, 1.0, 1.0}, now = {PIPE_RINGS, radius, 1.0, 1.0};
+    double u0[PIPE_RINGS], u[PIPE_RINGS];
+    if (pipe_solve(full, u0) != 0 || pipe_solve(now, u) != 0) {
+        return;
+    }
+    double scale = u0[0];
+    int rows = (int)lround(radius * PIPE_RINGS);
+    for (int k = 0; k < PIPE_RINGS - rows; k++) {
+        (void)fputs(eol, stdout);
+    }
+    printf("%.*s", PIPE_BAR + 2, "==================================================");
+    (void)fputs(eol, stdout);
+    for (int k = -rows; k < rows; k++) {
+        double r = fabs(((double)k + 0.5) / PIPE_RINGS);
+        int ring = (int)(r / radius * PIPE_RINGS);
+        int len = (int)lround(PIPE_BAR * u[ring < PIPE_RINGS ? ring : PIPE_RINGS - 1] / scale);
+        printf(" %.*s%s", len, "------------------------------------------------",
+               len > 0 ? ">" : "");
+        (void)fputs(eol, stdout);
+    }
+    printf("%.*s", PIPE_BAR + 2, "==================================================");
+    (void)fputs(eol, stdout);
+    for (int k = 0; k < PIPE_RINGS - rows; k++) {
+        (void)fputs(eol, stdout);
+    }
+    double q = pipe_flow_rate(now, u) / pipe_flow_rate(full, u0);
+    printf("R = %.2f R0   Q = %.4f Q0   (R/R0)^4 = %.4f", radius, q, pow(radius, 4.0));
+    (void)fputs(eol, stdout);
+}
+
+/* Hagen-Poiseuille (handbook S27): squeeze the pipe and watch the flow fall with R^4. Without a
+ * terminal it prints the full and the half-width pipe once. */
+static int run_pipe(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        print_pipe(1.0, "\n");
+        print_pipe(0.5, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved_tty);
+    tty_saved = 1;
+    if (atexit(restore_tty) != 0) {
+        restore_tty();
+        return 1;
+    }
+    struct termios raw = saved_tty;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (signal(SIGINT, on_signal) == SIG_ERR || signal(SIGTERM, on_signal) == SIG_ERR) {
+        return 1;
+    }
+    int steps = 20; /* radius in twentieths of R0 */
+    (void)fputs("\x1b[2J\x1b[?25l", stdout);
+    while (!stop_flag) {
+        char key;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                stop_flag = 1;
+            } else if ((key == 's' || key == '[') && steps > 4) {
+                steps--;
+            } else if ((key == 'w' || key == ']') && steps < 20) {
+                steps++;
+            }
+        }
+        (void)fputs("\x1b[H", stdout);
+        print_pipe(steps / 20.0, "\x1b[K\n");
+        printf("[s or [] squeeze  [w or ]] widen  [q] quit\x1b[K\n");
+        (void)fflush(stdout);
+        struct timespec nap = {0, 50L * 1000L * 1000L};
+        nanosleep(&nap, NULL);
+    }
+    return 0;
+}
+
+#define VT_CELLS 400
+#define VT_COLS 50
+#define VT_ROWS 12
+
+/* One frame of the Venturi view: manometer columns along the tube (height = pressure above the
+ * throat's), the tube's walls below them, and the throat drop against Bernoulli. */
+static void print_venturi(double throat, double q, const char *eol)
+{
+    VenturiSpec spec = {VT_CELLS, throat, 0.5};
+    double p[VT_CELLS + 1];
+    if (venturi_pressure(spec, q, 0.0, p) != 0) {
+        return;
+    }
+    double drop = p[0] - p[VT_CELLS / 2], low = p[VT_CELLS / 2];
+    for (int r = VT_ROWS; r >= 1; r--) {
+        char line[VT_COLS + 1];
+        for (int c = 0; c < VT_COLS; c++) {
+            int i = c * VT_CELLS / (VT_COLS - 1);
+            double h = drop > 0.0 ? (p[i] - low) / drop * VT_ROWS : 0.0;
+            line[c] = c % 3 == 1 && h >= r - 0.5 ? '|' : ' ';
+        }
+        line[VT_COLS] = '\0';
+        printf(" %s%s", line, eol);
+    }
+    for (int side = 0; side < 2; side++) {
+        char line[VT_COLS + 1];
+        for (int c = 0; c < VT_COLS; c++) {
+            double a = venturi_area(spec, (double)c / (VT_COLS - 1));
+            const char *wall = side ? "\\/=" : "/\\=";
+            line[c] = a < 0.999 ? wall[0] : wall[2];
+        }
+        line[VT_COLS] = '\0';
+        printf(" %s%s", line, eol);
+    }
+    double bernoulli = 0.5 * q * q * (1.0 / (throat * throat) - 1.0);
+    printf("throat %.2f  flow %.2f  drop %.5f  (1/2) Q^2 (1/a^2 - 1) %.5f%s", throat, q, drop,
+           bernoulli, eol);
+}
+
+/* Bernoulli (handbook S28): squeeze the Venturi throat and watch the throat pressure fall.
+ * Without a terminal it prints the 0.5 throat at flow 1 once. */
+static int run_venturi(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        print_venturi(0.5, 1.0, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved_tty);
+    tty_saved = 1;
+    if (atexit(restore_tty) != 0) {
+        restore_tty();
+        return 1;
+    }
+    struct termios raw = saved_tty;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (signal(SIGINT, on_signal) == SIG_ERR || signal(SIGTERM, on_signal) == SIG_ERR) {
+        return 1;
+    }
+    int throat = 10, flow = 10; /* in tenths */
+    (void)fputs("\x1b[2J\x1b[?25l", stdout);
+    while (!stop_flag) {
+        char key;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                stop_flag = 1;
+            } else if (key == 's' && throat > 2) {
+                throat--;
+            } else if (key == 'w' && throat < 10) {
+                throat++;
+            } else if (key == 'f' && flow < 20) {
+                flow++;
+            } else if (key == 'g' && flow > 1) {
+                flow--;
+            }
+        }
+        (void)fputs("\x1b[H", stdout);
+        print_venturi(throat / 10.0, flow / 10.0, "\x1b[K\n");
+        printf("[s/w] squeeze / widen the throat  [f/g] more / less flow  [q] quit\x1b[K\n");
+        (void)fflush(stdout);
+        struct timespec nap = {0, 50L * 1000L * 1000L};
+        nanosleep(&nap, NULL);
+    }
+    return 0;
+}
+
 /* Frees the wake and the five series of run_karman. */
 static void karman_free(Wake *w, float *const series[5])
 {
@@ -437,11 +610,18 @@ int main(int argc, char **argv)
     if (argc >= 2 && !strcmp(argv[1], "--karman")) {
         return run_karman(argc >= 3 ? argv[2] : "docs");
     }
+    if (argc >= 2 && !strcmp(argv[1], "--venturi")) {
+        return run_venturi();
+    }
+    if (argc >= 2 && !strcmp(argv[1], "--pipe")) {
+        return run_pipe();
+    }
     if (argc == 1) {
         return run_interactive();
     }
-    (void)fprintf(
-        stderr, "usage: %s [--headless [outdir] | --snapshot | --gif [file] | --karman [outdir]]\n",
-        argv[0]);
+    (void)fprintf(stderr,
+                  "usage: %s [--headless [outdir] | --snapshot | --gif [file] | --karman [outdir] "
+                  "| --pipe | --venturi]\n",
+                  argv[0]);
     return 2;
 }
