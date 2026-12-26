@@ -68,3 +68,7 @@ Covered by: `test_pipe`.
 ### REQ-venturi
 In the Venturi tube (`src/venturi.c`), the pressure drop at the throat is within 1 % of ½ρQ²(1/a² − 1) for three throats and two flows, the outlet recovers the inlet pressure within 1e-3 of the drop, and speeding the flow up needs ρQ̇∫dx/A within 1 %.
 Covered by: `test_venturi`.
+
+### REQ-stokes
+In the creeping-flow solver (`src/stokes.c`), the drag on a sphere is within 1e-3 of 6πμaU for three radii, two viscosities and two directions, the velocity field within 0.002 U of Stokes' solution at 100 points, the drag on each of two equal spheres within 0.5 % of the Stimson–Jeffery series, the coasting distance within 1e-3 of mv/(6πμa), and the net travel of a reciprocal two-sphere stroke within 0.002 of the travel of its opening half at two pairs of speeds.
+Covered by: `test_stokes`.

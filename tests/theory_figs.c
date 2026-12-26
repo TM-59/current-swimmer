@@ -6,6 +6,7 @@
 #include "../src/journey.h"
 #include "../src/pipe.h"
 #include "../src/render.h"
+#include "../src/stokes.h"
 #include "../src/svg.h"
 #include "../src/swimmer.h"
 #include "../src/venturi.h"
@@ -1555,6 +1556,175 @@ static void fig_venturi(void)
          "throat area a / A1", "drop / (rho Q^2 / A1^2)", count, sd, 2);
 }
 
+/* Stimson & Jeffery (1926): drag on each of two equal spheres moving together along their line of
+ * centres, as a share of Stokes' law; the centres are 2 a cosh(alpha) apart. */
+static double stimson_jeffery(double alpha)
+{
+    double sum = 0.0;
+    for (int n = 1; n < 200; n++) {
+        double weight = n * (n + 1.0) / ((2.0 * n - 1.0) * (2.0 * n + 3.0));
+        double top = 4.0 * pow(sinh((n + 0.5) * alpha), 2) - pow((2.0 * n + 1.0) * sinh(alpha), 2);
+        double bottom = 2.0 * sinh((2.0 * n + 1.0) * alpha) + (2.0 * n + 1.0) * sinh(2.0 * alpha);
+        double term = weight * (1.0 - top / bottom);
+        sum += term;
+        if (fabs(term) < 1e-16) { /* before sinh overflows */
+            break;
+        }
+    }
+    return 4.0 / 3.0 * sinh(alpha) * sum;
+}
+
+/* Drag on a unit sphere moving along z at unit speed and viscosity, as a share of 6 pi. */
+static double stokes_share(StokesFlow *flow, int points, double depth)
+{
+    StokesSpec s = {1, points, depth, 1.0, {{{0}, 1.0, {0, 0, 1.0}}, {{0}, 0, {0}}}};
+    double drag[3];
+    must(stokes_solve(&s, flow) != 0);
+    stokes_drag(flow, 0, drag);
+    return -drag[2] / (6.0 * PI);
+}
+
+/* S29: Stokes' law. The drag against the number of point forces, the velocity ahead of and
+ * beside the sphere against Stokes' solution, and two spheres against Stimson and Jeffery. */
+static void fig_stokes(void)
+{
+    const int sizes[] = {8, 12, 16, 24, 32, 48, 64, 80, 96};
+    StokesFlow *flow = malloc(sizeof *flow);
+    must(!flow);
+    int count = 0;
+    for (int i = 0; i < 9; i++, count++) {
+        xs[count] = (float)sizes[i];
+        ya[count] = (float)log10(fabs(stokes_share(flow, sizes[i], 0.3) - 1.0));
+        yb[count] = (float)log10(fabs(stokes_share(flow, sizes[i], 0.5) - 1.0));
+    }
+    Series sc[] = {{"shell at 0.3 a", ya, "#1f77b4"}, {"shell at 0.5 a", yb, "#ff7f0e"}};
+    plot("stokes-convergence.svg", "Drag on a sphere: error against the number of point forces",
+         "point forces N", "log10 |F / (6 pi mu a U) - 1|", count, sc, 2);
+    value("stokes-drag", "drag / (6 pi mu a U), 96 point forces on the shell at 0.3 a (theory 1)",
+          stokes_share(flow, 96, 0.3), 1.0);
+    value("stokes-drag-48", "drag / (6 pi mu a U), 48 point forces (theory 1)",
+          stokes_share(flow, 48, 0.3), 1.0);
+    (void)stokes_share(flow, 96, 0.3);
+    double worst = 0.0;
+    const double shells[] = {1.0, 1.05, 1.5, 3.0};
+    for (int k = 0; k < 4; k++) {
+        for (int i = 0; i < 25; i++) {
+            double z = 1.0 - (2.0 * i + 1.0) / 25.0, phi = 1.0 + 2.1 * i, rho = sqrt(1.0 - z * z);
+            double x[3] = {shells[k] * rho * cos(phi), shells[k] * rho * sin(phi), shells[k] * z};
+            double u[3], r = shells[k], miss = 0.0;
+            stokes_velocity(flow, x, u);
+            for (int c = 0; c < 3; c++) {
+                double w = c == 2 ? 1.0 : 0.0;
+                double exact = 0.75 * (w / r + x[2] * x[c] / (r * r * r)) +
+                               0.25 * (w / (r * r * r) - 3.0 * x[2] * x[c] / (r * r * r * r * r));
+                miss += (u[c] - exact) * (u[c] - exact);
+            }
+            worst = fmax(worst, sqrt(miss));
+        }
+    }
+    value("stokes-field",
+          "largest abs(u - Stokes' solution) / U at 100 points on r / a = 1, 1.05, 1.5, 3 (limit "
+          "0.002)",
+          worst, 0.0);
+    count = 0;
+    for (int i = 0; i <= 50; i++, count++) {
+        double r = 1.0 + 0.1 * i, ahead[3] = {0.0, 0.0, r}, beside[3] = {r, 0.0, 0.0}, u[3];
+        xs[count] = (float)r;
+        stokes_velocity(flow, ahead, u);
+        ya[count] = (float)u[2];
+        yb[count] = (float)(1.5 / r - 0.5 / (r * r * r));
+        stokes_velocity(flow, beside, u);
+        yc[count] = (float)u[2];
+    }
+    Series sf[] = {
+        {"ahead", ya, "#1f77b4"}, {"3a/2r - a^3/2r^3", yb, "#d62728"}, {"beside", yc, "#2ca02c"}};
+    plot("stokes-field.svg", "Fluid speed along the motion, ahead of and beside a moving sphere",
+         "distance from the centre r / a", "u / U", count, sf, 3);
+    value("stokes-beside", "u / U beside the sphere at r = 2 a (theory 3/8 + 1/32)", yc[10],
+          0.375 + 0.03125);
+    count = 0;
+    for (int i = 0; i <= 18; i++, count++) {
+        double alpha = 0.3 + 0.15 * i, drag[3];
+        StokesSpec s = {2, 64, 0.3, 1.0, {{{0}, 1.0, {0, 0, 1.0}}, {{0}, 1.0, {0, 0, 1.0}}}};
+        s.sphere[1].centre[2] = 2.0 * cosh(alpha);
+        must(stokes_solve(&s, flow) != 0);
+        stokes_drag(flow, 0, drag);
+        xs[count] = (float)cosh(alpha);
+        ya[count] = (float)(-drag[2] / (6.0 * PI));
+        yb[count] = (float)stimson_jeffery(alpha);
+        if (i == 0) {
+            value("stokes-pair-near",
+                  "drag share of each of two equal spheres, centres 2 a cosh 0.3 apart (theory: "
+                  "Stimson-Jeffery series)",
+                  -drag[2] / (6.0 * PI), stimson_jeffery(alpha));
+        }
+    }
+    StokesSpec pair = {2, 64, 0.3, 1.0, {{{0}, 1.0, {0, 0, 1.0}}, {{0}, 1.0, {0, 0, 1.0}}}};
+    double drag[3];
+    pair.sphere[1].centre[2] = 2.0 * cosh(1.0);
+    must(stokes_solve(&pair, flow) != 0);
+    stokes_drag(flow, 0, drag);
+    value("stokes-pair", "drag share of each of two equal spheres, alpha = 1 (theory: series)",
+          -drag[2] / (6.0 * PI), stimson_jeffery(1.0));
+    Series sp[] = {{"stokes_solve", ya, "#1f77b4"}, {"Stimson-Jeffery", yb, "#d62728"}};
+    plot("stokes-pair.svg", "Two equal spheres moving together along their line of centres",
+         "centre distance / diameter", "drag on each / (6 pi mu a U)", count, sp, 2);
+    pair.spheres = 1;
+    must(stokes_solve(&pair, flow) != 0);
+    stokes_drag(flow, 0, drag);
+    double mass = 2.5, zeta = -drag[2];
+    value("stokes-coast",
+          "distance coasted in 40 tau / (m v / (6 pi mu a)), drag from the solver (theory 1)",
+          stokes_coast((StokesCoast){zeta, mass, 0.8, mass / zeta / 50.0, 2000}) /
+              (mass * 0.8 / (6.0 * PI)),
+          1.0);
+    free(flow);
+}
+
+/* S30: the scallop theorem. The big sphere of a two-sphere swimmer through one stroke, opening
+ * four times faster than closing and the reverse, on a common clock of 30 steps. */
+static void fig_scallop(void)
+{
+    const StokesSwimmer swimmer = {{1.0, 0.5}, 1.0, 48, 0.3};
+    const double span[2] = {2.5, 4.5};
+    const int paces[2][2] = {{6, 24}, {24, 6}};
+    float *track[2] = {ya, yb};
+    double opened[2] = {0.0, 0.0}, closed[2] = {0.0, 0.0};
+    for (int p = 0; p < 2; p++) {
+        double z = 0.0;
+        int count = 0;
+        xs[0] = 0.0f;
+        track[p][count++] = 0.0f;
+        for (int half = 0; half < 2; half++) {
+            int steps = paces[p][half];
+            double h = (span[1] - span[0]) / steps * (half ? -1.0 : 1.0);
+            for (int i = 0; i < steps; i++, count++) {
+                double rate;
+                must(stokes_swimmer_rate(&swimmer, (half ? span[1] : span[0]) + (i + 0.5) * h,
+                                         &rate) != 0);
+                z += rate * h;
+                xs[count] = (float)count / 30.0f;
+                track[p][count] = (float)z;
+            }
+        }
+        must(stokes_stroke(&swimmer, span, paces[p], &opened[p], &closed[p]) != 0);
+    }
+    const int fine[2] = {200, 200};
+    double reference, back;
+    must(stokes_stroke(&swimmer, span, fine, &reference, &back) != 0);
+    value("scallop-open",
+          "travel of the big sphere while the rod opens from 2.5 to 4.5 in 6 steps "
+          "(theory: the same in 200 steps)",
+          opened[0], reference);
+    value("scallop-net", "net travel after closing in 24 steps / travel while opening (theory 0)",
+          closed[0] / opened[0], 0.0);
+    value("scallop-net-reverse", "the same, opening in 24 steps and closing in 6 (theory 0)",
+          closed[1] / opened[1], 0.0);
+    Series ss[] = {{"fast open", ya, "#1f77b4"}, {"slow open", yb, "#ff7f0e"}};
+    plot("scallop-stroke.svg", "A reciprocal stroke: the swimmer comes back whatever the pace",
+         "time / stroke period", "position of the big sphere / its radius", 31, ss, 2);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1588,6 +1758,8 @@ int main(int argc, char **argv)
     fig_wake();
     fig_pipe();
     fig_venturi();
+    fig_stokes();
+    fig_scallop();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;
