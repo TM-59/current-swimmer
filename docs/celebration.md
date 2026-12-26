@@ -9,11 +9,11 @@ beats, seeds and the bench are unchanged.
 
 | Moment | Where C says so | Child | What fills the screen | How long |
 |---|---|---|---|---|
-| A reach cleared (outlet pool, culvert, eddy stone, warm water) | `raise_banner(j, JB_CLEAR)` in `journey.c`; `jw_state()[12] == 1` and not heavy (`[27]`) | A1 #69 | A wash of light over the whole pool, four copper rings running out from where Copperfin crossed the mark to past the walls, 48 bubbles rising across the full width, and the reach count (`1 / 5` …) large in the middle with `✓ REACH CLEARED` / `✓ 区間を抜けた` | the banner's 1.5 s of journey time |
+| A reach cleared (outlet pool, culvert, eddy stone, warm water) | `raise_banner(j, JB_CLEAR)` in `journey.c`; `jw_state()[12] == 1` and not heavy (`[27]`) | A1 #69 | A wash of light over the whole pool, four copper rings running out from where Copperfin crossed the mark to past the walls, 48 bubbles rising across the full width, and the reach count (`1 / 5` …) large in the middle with `✓ REACH CLEARED` (with its Japanese translation) | the banner's 1.5 s of journey time |
 | Heavy scenes (Silt stops in the reeds, the last board comes out) and the ending | `journey.c` raises no cleared banner for them | − | none, by the CLAUDE.md rule (they get the screen to themselves) | − |
 | Swept back by the flood | `JB_SWEPT` | − | not an achievement; keeps the existing "Swept back" banner | − |
-| Goal and stamina while swimming | `[10]` reach, `[25]/[26]` marks of the reach, `[8]/[9]` stamina, `[21]` winded, `[16]/[17]` next mark, `[0]/[1]` Copperfin | A2 #70 | One corner (bottom right, where no mark sits): five reach dots, the marks of this reach, the stamina ring with its percent (`‖` and WINDED / 息切れ when winded), an arrow to the next mark with the distance in domain units | while swimming a reach |
-| End of a reach | the same `JB_CLEAR` edge; journey clock `[13]` and sweeps `[15]` since the reach began | A3 #71 | a third line under the A1 count: the reach's time and sweeps (`12.3 s in this reach · swept back 0×` / `この区間 12.3 秒・押し戻し 0 回`) | with A1 (1.5 s) |
+| Goal and stamina while swimming | `[10]` reach, `[25]/[26]` marks of the reach, `[8]/[9]` stamina, `[21]` winded, `[16]/[17]` next mark, `[0]/[1]` Copperfin | A2 #70 | One corner (bottom right, where no mark sits): five reach dots, the marks of this reach, the stamina ring with its percent (`‖` and WINDED, translated in Japanese, when winded), an arrow to the next mark with the distance in domain units | while swimming a reach |
+| End of a reach | the same `JB_CLEAR` edge; journey clock `[13]` and sweeps `[15]` since the reach began | A3 #71 | a third line under the A1 count: the reach's time and sweeps (`12.3 s in this reach · swept back 0×`, with its Japanese translation) | with A1 (1.5 s) |
 | The spring (the ending) | `[10]` reaches, `[13]` clock, `[15]` sweeps, `[18]` route, `[19]` stay | A3 #71 | a quiet table under the ending text: reaches, time swimming, swept back, below the road (pipe / ditch), Silt (stayed / left early). No banner, no motion | while the ending is open |
 
 ## Rules for A1 (#69)
@@ -38,7 +38,7 @@ beats, seeds and the bench are unchanged.
   the dots are `[10]` and the bars `[26]` of `[25]`.
 - It sits in the bottom-right corner (no mark of any reach is there) and fades to 35 % when Copperfin
   swims under it, so it never hides the swimmer, the mark or the controls.
-- Winded is told by shape and word (two bars in the ring and WINDED / 息切れ above it), not by colour or
+- Winded is told by shape and word (two bars in the ring and WINDED, or its Japanese translation, above it), not by colour or
   motion alone; nothing in it moves, so reduced motion needs no other form.
 - `scripts/smoke.mjs` reads the drawn texts while swimming the first reach (a percent and a distance).
 
