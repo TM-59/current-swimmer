@@ -91,8 +91,8 @@ karman: current-swimmer
 	./current-swimmer --karman docs
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
-theory_figs: $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c tests/theory_figs.c tests/story_run.h tests/story_policy.h src/journey.h src/view.h src/svg.h src/render.h src/wake.h
-	$(CC) $(CFLAGS) $(POSIX) -o $@ $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c tests/theory_figs.c $(LDLIBS)
+theory_figs: $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c src/stokes.c tests/theory_figs.c tests/story_run.h tests/story_policy.h src/journey.h src/view.h src/svg.h src/render.h src/wake.h
+	$(CC) $(CFLAGS) $(POSIX) -o $@ $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c src/stokes.c tests/theory_figs.c $(LDLIBS)
 
 theory-figs: theory_figs
 	mkdir -p docs/theory/figures

@@ -3,7 +3,7 @@
 Steer a small underwater creature through a 2D incompressible flow, written in plain C11 (only `libm`).
 Every stroke of its tail pushes water backwards, and that wake pushes back on you.
 
-**Theory handbook**: [docs/theory/](docs/theory/README.md) — 28 statements (Navier–Stokes and the Stable Fluids step piece by piece, the walls, numerical diffusion, the pressure projection, the disc's added mass and drag, Newton's third law, the Upstream rules, and the M2 cylinder wake: Reynolds similarity, the staggered-grid step, the penalised obstacle, twin eddies against shedding, the Strouhal number and drag, convergence; Hagen–Poiseuille flow through a pipe, and Bernoulli in a Venturi tube), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
+**Theory handbook**: [docs/theory/](docs/theory/README.md) — 30 statements (Navier–Stokes and the Stable Fluids step piece by piece, the walls, numerical diffusion, the pressure projection, the disc's added mass and drag, Newton's third law, the Upstream rules, and the M2 cylinder wake: Reynolds similarity, the staggered-grid step, the penalised obstacle, twin eddies against shedding, the Strouhal number and drag, convergence; Hagen–Poiseuille flow through a pipe, Bernoulli in a Venturi tube, Stokes' drag on a slow sphere and the scallop theorem), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
 
 ## M2: Behind a post — the Kármán vortex street
 

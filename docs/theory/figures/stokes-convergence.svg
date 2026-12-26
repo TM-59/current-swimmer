@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="sans-serif" font-size="12">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Drag on a sphere: error against the number of point forces</text>
+<line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
+<text x="70.0" y="362" text-anchor="middle" fill="#444">8</text>
+<text x="62" y="348.0" text-anchor="end" fill="#444">-6.28</text>
+<line x1="196.0" y1="44" x2="196.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="284.0" x2="700" y2="284.0" stroke="#e3e3e3"/>
+<text x="196.0" y="362" text-anchor="middle" fill="#444">25.6</text>
+<text x="62" y="288.0" text-anchor="end" fill="#444">-5.09</text>
+<line x1="322.0" y1="44" x2="322.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="224.0" x2="700" y2="224.0" stroke="#e3e3e3"/>
+<text x="322.0" y="362" text-anchor="middle" fill="#444">43.2</text>
+<text x="62" y="228.0" text-anchor="end" fill="#444">-3.9</text>
+<line x1="448.0" y1="44" x2="448.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="164.0" x2="700" y2="164.0" stroke="#e3e3e3"/>
+<text x="448.0" y="362" text-anchor="middle" fill="#444">60.8</text>
+<text x="62" y="168.0" text-anchor="end" fill="#444">-2.71</text>
+<line x1="574.0" y1="44" x2="574.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="104.0" x2="700" y2="104.0" stroke="#e3e3e3"/>
+<text x="574.0" y="362" text-anchor="middle" fill="#444">78.4</text>
+<text x="62" y="108.0" text-anchor="end" fill="#444">-1.51</text>
+<line x1="700.0" y1="44" x2="700.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="44.0" x2="700" y2="44.0" stroke="#e3e3e3"/>
+<text x="700.0" y="362" text-anchor="middle" fill="#444">96</text>
+<text x="62" y="48.0" text-anchor="end" fill="#444">-0.321</text>
+<rect x="70" y="44" width="630" height="300" fill="none" stroke="#888"/>
+<text x="385" y="388" text-anchor="middle" fill="#222">point forces N</text>
+<text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">log10 |F / (6 pi mu a U) - 1|</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="70.0,57.6 98.6,69.1 127.3,90.0 184.5,157.6 241.8,148.3 356.4,233.6 470.9,315.8 585.5,286.6 700.0,330.4 "/>
+<rect x="78" y="52" width="12" height="12" fill="#1f77b4"/><text x="96" y="63" fill="#222">shell at 0.3 a</text>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="2" points="70.0,65.9 98.6,68.4 127.3,79.1 184.5,100.6 241.8,114.0 356.4,148.7 470.9,174.1 585.5,202.4 700.0,228.0 "/>
+<rect x="228" y="52" width="12" height="12" fill="#ff7f0e"/><text x="246" y="63" fill="#222">shell at 0.5 a</text>
+</svg>
