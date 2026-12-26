@@ -2,6 +2,7 @@
  * (docs/theory/figures/values.md). Run with `make theory-figs`. Each figure is produced by the
  * same fluid solver (src/fluid.c), disc model (src/swimmer.c), browser adapter (src/view.c) and
  * story layer (src/journey.c) the program uses; nothing here changes them. */
+#include "../src/benard.h"
 #include "../src/fluid.h"
 #include "../src/journey.h"
 #include "../src/pipe.h"
@@ -1725,6 +1726,172 @@ static void fig_scallop(void)
          "time / stroke period", "position of the big sphere / its radius", 31, ss, 2);
 }
 
+/* Growth rate of one pair of rolls in the time-stepping convection model, from the logarithm of
+ * the mode's amplitude between `from` and `from + span`. */
+typedef struct {
+    double from;
+    double span;
+} BenardWindow;
+
+static double benard_growth(const BenardSpec *spec, BenardWindow window)
+{
+    BenardCell *cell = malloc(sizeof *cell);
+    must(!cell || benard_init(cell, spec) != 0);
+    benard_seed(cell, 1e-6);
+    double dt = benard_dt(cell), start = 0.0;
+    int first = (int)ceil(window.from / dt), last = first + (int)ceil(window.span / dt);
+    for (int n = 0; n < last; n++) {
+        if (n == first) {
+            start = benard_mode(cell);
+        }
+        must(benard_step(cell, dt) != 0);
+    }
+    double rate = log(benard_mode(cell) / start) / ((last - first) * dt);
+    free(cell);
+    return rate;
+}
+
+/* The larger root of (s + Pr K^2)(s + K^2) K^2 = Ra Pr k^2 for free walls. */
+static double benard_free_rate(const BenardSpec *spec)
+{
+    double k = 2.0 * PI / spec->length, big = PI * PI + k * k, pr = spec->prandtl;
+    double sum = (1.0 + pr) * big, product = pr * big * big - spec->rayleigh * pr * k * k / big;
+    return 0.5 * (-sum + sqrt(sum * sum - 4.0 * product));
+}
+
+/* Worst relative error of the growth rate over the six cases of the test, on an nx by nx / 2
+ * grid. */
+static double benard_growth_error(int nx)
+{
+    const double rayleighs[] = {400.0, 900.0, 1500.0}, prandtls[] = {0.7, 3.0};
+    double worst = 0.0;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 2; j++) {
+            BenardSpec spec = {BENARD_FREE, nx, nx / 2, 2.0 * sqrt(2.0), rayleighs[i], prandtls[j]};
+            double want = benard_free_rate(&spec);
+            worst = fmax(worst, fabs(benard_growth(&spec, (BenardWindow){0.3, 0.2}) / want - 1.0));
+        }
+    }
+    return worst;
+}
+
+/* The Rayleigh number at which the line through the growth rates at 0.9 and 1.1 of the critical
+ * value crosses zero, between rigid walls on an nx by nx / 2 grid. */
+static double benard_march_onset(int nx)
+{
+    BenardSpec below = {BENARD_RIGID, nx, nx / 2, 2.0 * PI / 3.117, 0.9 * 1707.762, 1.0};
+    BenardSpec above = below;
+    above.rayleigh = 1.1 * 1707.762;
+    const BenardWindow window = {0.5, 0.5};
+    double slow = benard_growth(&below, window), fast = benard_growth(&above, window);
+    return below.rayleigh - slow * (above.rayleigh - below.rayleigh) / (fast - slow);
+}
+
+static double benard_nusselt_after(const BenardSpec *spec, double until)
+{
+    BenardCell *cell = malloc(sizeof *cell);
+    must(!cell || benard_init(cell, spec) != 0);
+    benard_seed(cell, 0.05);
+    while (cell->time < until) {
+        must(benard_step(cell, benard_dt(cell)) != 0);
+    }
+    double nu = benard_nusselt(cell);
+    free(cell);
+    return nu;
+}
+
+static void fig_benard(void)
+{
+    const BenardGrid rigid = {BENARD_RIGID, 128}, loose = {BENARD_FREE, 128};
+    const BenardGrid coarse = {BENARD_RIGID, 32};
+    const double free_ra = 27.0 * pow(PI, 4.0) / 4.0, free_k = PI / sqrt(2.0);
+    int count = 0;
+    for (int i = 0; i <= 90; i++, count++) {
+        double k = 1.5 + 0.05 * i;
+        xs[count] = (float)k;
+        ya[count] = (float)(benard_marginal(&rigid, k) / 1000.0);
+        yb[count] = (float)(benard_marginal(&loose, k) / 1000.0);
+        yc[count] = (float)(pow(PI * PI + k * k, 3.0) / (k * k) / 1000.0);
+    }
+    Series sm[] = {{"rigid walls", ya, "#1f77b4"},
+                   {"free walls", yb, "#ff7f0e"},
+                   {"(pi^2+k^2)^3/k^2", yc, "#d62728"}};
+    plot("benard-marginal.svg", "Rayleigh number at which a disturbance neither grows nor decays",
+         "wavenumber k d", "marginal Rayleigh number / 1000", count, sm, 3);
+    BenardOnset onset;
+    must(benard_onset(&rigid, &onset) != 0);
+    value("benard-rigid-ra",
+          "critical Rayleigh number, rigid walls, 128 and 64 intervals extrapolated (theory "
+          "1707.762)",
+          onset.rayleigh, 1707.762);
+    value("benard-rigid-k", "its wavenumber (theory 3.117)", onset.wavenumber, 3.117);
+    must(benard_onset(&coarse, &onset) != 0);
+    value("benard-rigid-ra-32", "the same from 32 and 16 intervals (theory 1707.762)",
+          onset.rayleigh, 1707.762);
+    must(benard_onset(&loose, &onset) != 0);
+    value("benard-free-ra", "critical Rayleigh number, free walls (theory 27 pi^4 / 4)",
+          onset.rayleigh, free_ra);
+    value("benard-free-k", "its wavenumber (theory pi / sqrt 2)", onset.wavenumber, free_k);
+    double worst = 0.0;
+    for (int i = 1; i <= 5; i++) {
+        double k = (double)i, exact = pow(PI * PI + k * k, 3.0) / (k * k);
+        worst = fmax(worst, fabs(benard_marginal(&loose, k) / exact - 1.0));
+    }
+    value("benard-marginal-free",
+          "largest relative error of the free-wall marginal curve at k = 1 .. 5 on 128 intervals "
+          "(limit 1e-3)",
+          worst, 0.0);
+
+    count = 0;
+    for (int i = 0; i <= 20; i++, count++) {
+        double ra = 200.0 + 100.0 * i;
+        BenardSpec slip = {BENARD_FREE, 48, 24, 2.0 * sqrt(2.0), ra, 1.0};
+        BenardSpec stick = {BENARD_RIGID, 48, 24, 2.0 * PI / 3.117, ra, 1.0};
+        xs[count] = (float)(ra / 1000.0);
+        ya[count] = (float)benard_growth(&slip, (BenardWindow){0.3, 0.2});
+        yb[count] = (float)benard_free_rate(&slip);
+        yc[count] = (float)benard_growth(&stick, (BenardWindow){0.5, 0.5});
+    }
+    Series sg[] = {{"free walls, model", ya, "#1f77b4"},
+                   {"free walls, theory", yb, "#d62728"},
+                   {"rigid walls, model", yc, "#2ca02c"}};
+    plot("benard-growth.svg", "Growth rate of one pair of rolls (Pr = 1, 48 x 24 grid)",
+         "Rayleigh number / 1000", "growth rate (kappa / d^2)", count, sg, 3);
+    value("benard-growth",
+          "largest relative error of the growth rate, free walls, Ra = 400, 900, 1500 and Pr = "
+          "0.7, 3, on 32 x 16 (limit 0.02)",
+          benard_growth_error(32), 0.0);
+    value("benard-growth-48", "the same on 48 x 24", benard_growth_error(48), 0.0);
+    value("benard-march-onset",
+          "Rayleigh number where the growth rate of the time-stepping model crosses zero, rigid "
+          "walls, 32 x 16 (theory 1707.762, limit 5 %)",
+          benard_march_onset(32), 1707.762);
+    value("benard-march-onset-48", "the same on 48 x 24", benard_march_onset(48), 1707.762);
+
+    count = 0;
+    for (int i = 0; i <= 14; i++, count++) {
+        double ratio = 0.5 + 0.25 * i;
+        BenardSpec stick = {BENARD_RIGID, 32, 16, 2.0 * PI / 3.117, ratio * 1707.762, 1.0};
+        BenardSpec slip = {BENARD_FREE, 32, 16, 2.0 * sqrt(2.0), ratio * free_ra, 1.0};
+        xs[count] = (float)ratio;
+        ya[count] = (float)benard_nusselt_after(&stick, 8.0);
+        yb[count] = (float)benard_nusselt_after(&slip, 8.0);
+    }
+    Series sn[] = {{"rigid walls", ya, "#1f77b4"}, {"free walls", yb, "#ff7f0e"}};
+    plot("benard-nusselt.svg", "Heat carried across the layer (Pr = 1, 32 x 16 grid, t = 8)",
+         "Rayleigh number / critical Rayleigh number", "Nusselt number", count, sn, 2);
+    BenardSpec calm = {BENARD_RIGID, 32, 16, 2.0 * PI / 3.117, 0.5 * 1707.762, 1.0};
+    BenardSpec rolling = calm;
+    rolling.rayleigh = 3.0 * 1707.762;
+    value("benard-nu-below",
+          "Nusselt number at half the critical Rayleigh number, t = 1.5 (theory 1)",
+          benard_nusselt_after(&calm, 1.5), 1.0);
+    value("benard-nu-3",
+          "Nusselt number at three times critical, rigid walls, t = 2 (theory: the same at t = "
+          "1.5)",
+          benard_nusselt_after(&rolling, 2.0), benard_nusselt_after(&rolling, 1.5));
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1760,6 +1927,7 @@ int main(int argc, char **argv)
     fig_venturi();
     fig_stokes();
     fig_scallop();
+    fig_benard();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;

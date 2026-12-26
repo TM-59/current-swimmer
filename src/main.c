@@ -8,6 +8,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "benard.h"
 #include "fluid.h"
 #include "gif.h"
 #include "pipe.h"
@@ -720,6 +721,123 @@ static int run_syrup(void)
     return 0;
 }
 
+#define BN_NX 32
+#define BN_NZ 16
+enum { BN_COLS = 2 * BN_NX }; /* the view shows the period twice */
+#define BN_RA 1707.762        /* critical Rayleigh number between rigid walls */
+#define BN_K 3.117            /* and its wavenumber: the view is one pair of rolls long */
+#define BN_SEED 1e-4          /* the faint disturbance kept in the layer for rolls to grow from */
+
+/* Advances the layer by `span` time units, keeping the faint disturbance alive. */
+static void benard_run(BenardCell *cell, double span)
+{
+    double until = cell->time + span;
+    while (cell->time < until) {
+        if (fabs(benard_mode(cell)) < BN_SEED) {
+            benard_seed(cell, BN_SEED);
+        }
+        if (benard_step(cell, benard_dt(cell)) != 0) {
+            return;
+        }
+    }
+}
+
+/* One frame of the convection view: the temperature of two periods of the layer in ten shades
+ * (cold ceiling at the top, hot floor at the bottom), the Rayleigh number against the critical
+ * one, and the Nusselt number. */
+static void print_benard(const BenardCell *cell, const char *eol)
+{
+    const char *shade = " .:-=+*#%@";
+    char line[BN_COLS + 1];
+    line[BN_COLS] = '\0';
+    memset(line, '_', BN_COLS);
+    printf(" %s cold%s", line, eol);
+    for (int j = BN_NZ - 1; j >= 1; j--) {
+        for (int c = 0; c < BN_COLS; c++) {
+            double temp = 1.0 - (double)j / BN_NZ + cell->theta[c % BN_NX][j];
+            int level = (int)(temp * 10.0);
+            line[c] = shade[level < 0 ? 0 : (level > 9 ? 9 : level)];
+        }
+        printf(" %s%s", line, eol);
+    }
+    memset(line, '^', BN_COLS);
+    printf(" %s hot%s", line, eol);
+    double ra = cell->spec.rayleigh;
+    printf("Ra %6.0f = %.2f x 1708   Nu %.3f   roll amplitude %+.4f   t %.1f%s", ra, ra / BN_RA,
+           benard_nusselt(cell), benard_mode(cell), cell->time, eol);
+    printf("%s%s",
+           ra < BN_RA ? "below the threshold: heat crosses by conduction alone"
+                      : "above the threshold: warm fluid rises, cool fluid sinks",
+           eol);
+}
+
+/* Rayleigh-Benard convection (handbook S31): heat the floor of a layer between rigid walls and
+ * watch rolls appear once the Rayleigh number passes 1708. Without a terminal it prints the
+ * layer after three time units at 0.8 and at 2 times the critical Rayleigh number. */
+static int run_benard(void)
+{
+    BenardCell *cell = malloc(sizeof *cell);
+    BenardSpec spec = {BENARD_RIGID, BN_NX, BN_NZ, 2.0 * 3.14159265358979323846 / BN_K,
+                       0.8 * BN_RA,  1.0};
+    if (!cell || benard_init(cell, &spec) != 0) {
+        free(cell);
+        return 1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        benard_run(cell, 3.0);
+        print_benard(cell, "\n");
+        cell->spec.rayleigh = 2.0 * BN_RA;
+        benard_run(cell, 3.0);
+        print_benard(cell, "\n");
+        free(cell);
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved_tty);
+    tty_saved = 1;
+    if (atexit(restore_tty) != 0) {
+        restore_tty();
+        free(cell);
+        return 1;
+    }
+    struct termios raw = saved_tty;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (signal(SIGINT, on_signal) == SIG_ERR || signal(SIGTERM, on_signal) == SIG_ERR) {
+        free(cell);
+        return 1;
+    }
+    int heat = 8, paused = 0; /* Rayleigh number in tenths of the critical one */
+    (void)fputs("\x1b[2J\x1b[?25l", stdout);
+    while (!stop_flag) {
+        char key;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                stop_flag = 1;
+            } else if (key == 'p') {
+                paused = !paused;
+            } else if (key == 'w' && heat < 40) {
+                heat++;
+            } else if (key == 's' && heat > 0) {
+                heat--;
+            }
+        }
+        cell->spec.rayleigh = 0.1 * heat * BN_RA;
+        if (!paused) {
+            benard_run(cell, 0.01);
+        }
+        (void)fputs("\x1b[H", stdout);
+        print_benard(cell, "\x1b[K\n");
+        printf("[w/s] heat the floor more / less  [p] pause  [q] quit\x1b[K\n");
+        (void)fflush(stdout);
+        struct timespec nap = {0, 50L * 1000L * 1000L};
+        nanosleep(&nap, NULL);
+    }
+    free(cell);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc >= 2 && !strcmp(argv[1], "--headless")) {
@@ -743,12 +861,15 @@ int main(int argc, char **argv)
     if (argc >= 2 && !strcmp(argv[1], "--syrup")) {
         return run_syrup();
     }
+    if (argc >= 2 && !strcmp(argv[1], "--benard")) {
+        return run_benard();
+    }
     if (argc == 1) {
         return run_interactive();
     }
     (void)fprintf(stderr,
                   "usage: %s [--headless [outdir] | --snapshot | --gif [file] | --karman [outdir] "
-                  "| --pipe | --venturi | --syrup]\n",
+                  "| --pipe | --venturi | --syrup | --benard]\n",
                   argv[0]);
     return 2;
 }

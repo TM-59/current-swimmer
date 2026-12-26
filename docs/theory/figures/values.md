@@ -166,3 +166,15 @@ Units: the pond is the unit square (lengths in domain widths), times in seconds,
 | `scallop-open` | travel of the big sphere while the rod opens from 2.5 to 4.5 in 6 steps (theory: the same in 200 steps) | -0.538339 | -0.538172 | 3.10e-04 |
 | `scallop-net` | net travel after closing in 24 steps / travel while opening (theory 0) | 0.000290879 | 0 | 2.91e-04 |
 | `scallop-net-reverse` | the same, opening in 24 steps and closing in 6 (theory 0) | -0.000290964 | 0 | 2.91e-04 |
+| `benard-rigid-ra` | critical Rayleigh number, rigid walls, 128 and 64 intervals extrapolated (theory 1707.762) | 1707.76 | 1707.76 | 1.27e-06 |
+| `benard-rigid-k` | its wavenumber (theory 3.117) | 3.11637 | 3.117 | 2.02e-04 |
+| `benard-rigid-ra-32` | the same from 32 and 16 intervals (theory 1707.762) | 1707.29 | 1707.76 | 2.78e-04 |
+| `benard-free-ra` | critical Rayleigh number, free walls (theory 27 pi^4 / 4) | 657.511 | 657.511 | 2.00e-08 |
+| `benard-free-k` | its wavenumber (theory pi / sqrt 2) | 2.22142 | 2.22144 | 9.22e-06 |
+| `benard-marginal-free` | largest relative error of the free-wall marginal curve at k = 1 .. 5 on 128 intervals (limit 1e-3) | 0.000136734 | 0 | 1.37e-04 |
+| `benard-growth` | largest relative error of the growth rate, free walls, Ra = 400, 900, 1500 and Pr = 0.7, 3, on 32 x 16 (limit 0.02) | 0.0148028 | 0 | 1.48e-02 |
+| `benard-growth-48` | the same on 48 x 24 | 0.00873669 | 0 | 8.74e-03 |
+| `benard-march-onset` | Rayleigh number where the growth rate of the time-stepping model crosses zero, rigid walls, 32 x 16 (theory 1707.762, limit 5 %) | 1677.19 | 1707.76 | 1.79e-02 |
+| `benard-march-onset-48` | the same on 48 x 24 | 1695.94 | 1707.76 | 6.92e-03 |
+| `benard-nu-below` | Nusselt number at half the critical Rayleigh number, t = 1.5 (theory 1) | 1 | 1 | 2.54e-12 |
+| `benard-nu-3` | Nusselt number at three times critical, rigid walls, t = 2 (theory: the same at t = 1.5) | 2.26134 | 2.26134 | 7.11e-14 |
