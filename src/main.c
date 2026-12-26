@@ -371,26 +371,26 @@ static void print_pipe(double radius, const char *eol)
     double scale = u0[0];
     int rows = (int)lround(radius * PIPE_RINGS);
     for (int k = 0; k < PIPE_RINGS - rows; k++) {
-        fputs(eol, stdout);
+        (void)fputs(eol, stdout);
     }
     printf("%.*s", PIPE_BAR + 2, "==================================================");
-    fputs(eol, stdout);
+    (void)fputs(eol, stdout);
     for (int k = -rows; k < rows; k++) {
         double r = fabs(((double)k + 0.5) / PIPE_RINGS);
         int ring = (int)(r / radius * PIPE_RINGS);
         int len = (int)lround(PIPE_BAR * u[ring < PIPE_RINGS ? ring : PIPE_RINGS - 1] / scale);
         printf(" %.*s%s", len, "------------------------------------------------",
                len > 0 ? ">" : "");
-        fputs(eol, stdout);
+        (void)fputs(eol, stdout);
     }
     printf("%.*s", PIPE_BAR + 2, "==================================================");
-    fputs(eol, stdout);
+    (void)fputs(eol, stdout);
     for (int k = 0; k < PIPE_RINGS - rows; k++) {
-        fputs(eol, stdout);
+        (void)fputs(eol, stdout);
     }
     double q = pipe_flow_rate(now, u) / pipe_flow_rate(full, u0);
     printf("R = %.2f R0   Q = %.4f Q0   (R/R0)^4 = %.4f", radius, q, pow(radius, 4.0));
-    fputs(eol, stdout);
+    (void)fputs(eol, stdout);
 }
 
 /* Hagen-Poiseuille (handbook S27): squeeze the pipe and watch the flow fall with R^4. Without a
