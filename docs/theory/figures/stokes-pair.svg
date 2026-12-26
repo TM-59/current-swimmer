@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="sans-serif" font-size="12">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Two equal spheres moving together along their line of centres</text>
+<line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
+<text x="70.0" y="362" text-anchor="middle" fill="#444">1.05</text>
+<text x="62" y="348.0" text-anchor="end" fill="#444">0.636</text>
+<line x1="196.0" y1="44" x2="196.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="284.0" x2="700" y2="284.0" stroke="#e3e3e3"/>
+<text x="196.0" y="362" text-anchor="middle" fill="#444">2.85</text>
+<text x="62" y="288.0" text-anchor="end" fill="#444">0.698</text>
+<line x1="322.0" y1="44" x2="322.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="224.0" x2="700" y2="224.0" stroke="#e3e3e3"/>
+<text x="322.0" y="362" text-anchor="middle" fill="#444">4.65</text>
+<text x="62" y="228.0" text-anchor="end" fill="#444">0.76</text>
+<line x1="448.0" y1="44" x2="448.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="164.0" x2="700" y2="164.0" stroke="#e3e3e3"/>
+<text x="448.0" y="362" text-anchor="middle" fill="#444">6.46</text>
+<text x="62" y="168.0" text-anchor="end" fill="#444">0.821</text>
+<line x1="574.0" y1="44" x2="574.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="104.0" x2="700" y2="104.0" stroke="#e3e3e3"/>
+<text x="574.0" y="362" text-anchor="middle" fill="#444">8.26</text>
+<text x="62" y="108.0" text-anchor="end" fill="#444">0.883</text>
+<line x1="700.0" y1="44" x2="700.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="44.0" x2="700" y2="44.0" stroke="#e3e3e3"/>
+<text x="700.0" y="362" text-anchor="middle" fill="#444">10.1</text>
+<text x="62" y="48.0" text-anchor="end" fill="#444">0.945</text>
+<rect x="70" y="44" width="630" height="300" fill="none" stroke="#888"/>
+<text x="385" y="388" text-anchor="middle" fill="#222">centre distance / diameter</text>
+<text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">drag on each / (6 pi mu a U)</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="70.0,330.1 74.0,323.9 79.8,315.1 87.4,303.8 97.1,290.1 109.0,274.2 123.4,256.1 140.7,236.6 161.3,216.2 185.5,195.5 214.0,175.3 247.4,155.9 286.4,137.6 331.9,120.7 385.0,105.2 446.9,91.3 518.9,78.7 602.6,67.5 700.0,57.6 "/>
+<rect x="78" y="52" width="12" height="12" fill="#1f77b4"/><text x="96" y="63" fill="#222">stokes_solve</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2" points="70.0,330.4 74.0,324.0 79.8,315.2 87.4,303.9 97.1,290.1 109.0,274.1 123.4,256.1 140.7,236.6 161.3,216.2 185.5,195.5 214.0,175.3 247.4,155.9 286.4,137.6 331.9,120.7 385.0,105.3 446.9,91.3 518.9,78.7 602.6,67.5 700.0,57.6 "/>
+<rect x="228" y="52" width="12" height="12" fill="#d62728"/><text x="246" y="63" fill="#222">Stimson-Jeffery</text>
+</svg>

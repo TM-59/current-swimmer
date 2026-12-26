@@ -156,3 +156,13 @@ Units: the pond is the unit square (lengths in domain widths), times in seconds,
 | `venturi-recovery` | outlet pressure / throat drop, throat 0.5 (theory 0) | -1.43241e-16 | 0 | 1.43e-16 |
 | `venturi-drop-0.3` | throat drop, throat 0.3, Q = 1 (theory (1/0.09 - 1) / 2) | 5.05446 | 5.05556 | 2.17e-04 |
 | `venturi-push` | outlet pressure while dQ/dt = 1 from rest, throat 0.5 (theory -(1/2 + 1/sqrt 2)) | -1.20711 | -1.20711 | 3.89e-15 |
+| `stokes-drag` | drag / (6 pi mu a U), 96 point forces on the shell at 0.3 a (theory 1) | 1 | 1 | 9.72e-07 |
+| `stokes-drag-48` | drag / (6 pi mu a U), 48 point forces (theory 1) | 1.00008 | 1 | 8.15e-05 |
+| `stokes-field` | largest abs(u - Stokes' solution) / U at 100 points on r / a = 1, 1.05, 1.5, 3 (limit 0.002) | 2.6451e-05 | 0 | 2.65e-05 |
+| `stokes-beside` | u / U beside the sphere at r = 2 a (theory 3/8 + 1/32) | 0.406251 | 0.40625 | 1.25e-06 |
+| `stokes-pair-near` | drag share of each of two equal spheres, centres 2 a cosh 0.3 apart (theory: Stimson-Jeffery series) | 0.650615 | 0.650368 | 3.80e-04 |
+| `stokes-pair` | drag share of each of two equal spheres, alpha = 1 (theory: series) | 0.702436 | 0.702452 | 2.28e-05 |
+| `stokes-coast` | distance coasted in 40 tau / (m v / (6 pi mu a)), drag from the solver (theory 1) | 0.999998 | 1 | 1.89e-06 |
+| `scallop-open` | travel of the big sphere while the rod opens from 2.5 to 4.5 in 6 steps (theory: the same in 200 steps) | -0.538339 | -0.538172 | 3.10e-04 |
+| `scallop-net` | net travel after closing in 24 steps / travel while opening (theory 0) | 0.000290879 | 0 | 2.91e-04 |
+| `scallop-net-reverse` | the same, opening in 24 steps and closing in 6 (theory 0) | -0.000290964 | 0 | 2.91e-04 |

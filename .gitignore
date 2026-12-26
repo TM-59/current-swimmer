@@ -13,6 +13,7 @@ theory_figs
 test_wake
 test_pipe
 test_venturi
+test_stokes
 wake-wall-study
 test-results/
 .tm-ctest/

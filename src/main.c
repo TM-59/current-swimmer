@@ -12,6 +12,7 @@
 #include "gif.h"
 #include "pipe.h"
 #include "render.h"
+#include "stokes.h"
 #include "svg.h"
 #include "swimmer.h"
 #include "venturi.h"
@@ -596,6 +597,129 @@ static int run_karman(const char *dir)
     return 0;
 }
 
+#define SY_COLS 60
+#define SY_SCALE 8.0 /* columns per radius of the big sphere */
+#define SY_POINTS 48 /* point forces per sphere in the view */
+#define SY_DEPTH 0.3
+#define SY_CLOSED 25 /* rod lengths in tenths of a radius */
+#define SY_OPEN 45
+
+/* The swimmer of the syrup view: its rod length in tenths and where its big sphere is. */
+typedef struct {
+    int rod;
+    double z;
+} Syrup;
+
+/* Changes the rod by `tenths` (clamped to the stroke) and moves the swimmer as the fluid makes
+ * it: the midpoint rule for dz = g(L) dL. */
+static void syrup_pull(Syrup *s, int tenths)
+{
+    const StokesSwimmer swimmer = {{1.0, 0.5}, 1.0, SY_POINTS, SY_DEPTH};
+    int to = s->rod + tenths;
+    to = to < SY_CLOSED ? SY_CLOSED : (to > SY_OPEN ? SY_OPEN : to);
+    double rate;
+    if (to != s->rod && stokes_swimmer_rate(&swimmer, 0.05 * (s->rod + to), &rate) == 0) {
+        s->z += rate * 0.1 * (to - s->rod);
+        s->rod = to;
+    }
+}
+
+/* One frame of the syrup view: the two-sphere swimmer on its line with a mark where it started,
+ * its travel, the drag on a lone sphere against Stokes' law and how far a kick would carry it. */
+static void print_syrup(Syrup s, double mu, const char *eol)
+{
+    const double move[3] = {0.0, 0.0, 1.0}, mass = 4.0 * 3.14159265358979323846 / 3.0;
+    StokesSpec lone = {1, SY_POINTS, SY_DEPTH, mu, {{{0}, 1.0, {0, 0, 1.0}}, {{0}, 0, {0}}}};
+    StokesFlow *flow = malloc(sizeof *flow);
+    double drag[3] = {0.0, 0.0, 0.0};
+    if (flow && stokes_solve(&lone, flow) == 0) {
+        stokes_drag(flow, 0, drag);
+    }
+    free(flow);
+    double zeta = -drag[2] / move[2];
+    double coast = stokes_coast((StokesCoast){zeta, mass, 1.0, mass / zeta / 50.0, 2000});
+    char mark[SY_COLS + 1], line[SY_COLS + 1];
+    memset(mark, ' ', SY_COLS);
+    memset(line, ' ', SY_COLS);
+    mark[SY_COLS] = line[SY_COLS] = '\0';
+    int start = (int)(1.5 * SY_SCALE), big = start + (int)lround(s.z * SY_SCALE);
+    int small = big + (int)lround(0.1 * s.rod * SY_SCALE);
+    mark[start] = 'v';
+    for (int c = big - 1; c <= small; c++) {
+        if (c >= 0 && c < SY_COLS) {
+            const char *body = "(O)";
+            line[c] = c <= big + 1 ? body[c - big + 1] : '-';
+        }
+    }
+    if (small >= 0 && small < SY_COLS) {
+        line[small] = 'o';
+    }
+    printf(" %s%s %s%s", mark, eol, line, eol);
+    printf("rod %.1f  travel %+.4f radii  drag on a lone sphere %.4f (6 pi mu a = %.4f)%s",
+           0.1 * s.rod, s.z, zeta, 6.0 * 3.14159265358979323846 * mu, eol);
+    printf("viscosity %.1f: a kick at speed 1 coasts %.4f radii and stops%s", mu, coast, eol);
+}
+
+/* Stokes drag and the scallop theorem (handbook S29, S30): open and close the rod of a two-sphere
+ * swimmer in syrup, at any pace, and it comes back to its mark. Without a terminal it prints the
+ * swimmer closed, open and closed again. */
+static int run_syrup(void)
+{
+    Syrup s = {SY_CLOSED, 0.0};
+    if (!isatty(STDIN_FILENO)) {
+        print_syrup(s, 1.0, "\n");
+        for (int i = 0; i < 5; i++) {
+            syrup_pull(&s, 4);
+        }
+        print_syrup(s, 1.0, "\n");
+        for (int i = 0; i < 20; i++) {
+            syrup_pull(&s, -1);
+        }
+        print_syrup(s, 1.0, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved_tty);
+    tty_saved = 1;
+    if (atexit(restore_tty) != 0) {
+        restore_tty();
+        return 1;
+    }
+    struct termios raw = saved_tty;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (signal(SIGINT, on_signal) == SIG_ERR || signal(SIGTERM, on_signal) == SIG_ERR) {
+        return 1;
+    }
+    int thick = 10; /* viscosity in tenths */
+    (void)fputs("\x1b[2J\x1b[?25l", stdout);
+    while (!stop_flag) {
+        char key;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                stop_flag = 1;
+            } else if (key == 'o' || key == 'c') {
+                syrup_pull(&s, key == 'o' ? 1 : -1);
+            } else if (key == 'O' || key == 'C') {
+                syrup_pull(&s, key == 'O' ? 4 : -4);
+            } else if (key == 'w' && thick < 100) {
+                thick += 5;
+            } else if (key == 's' && thick > 5) {
+                thick -= 5;
+            }
+        }
+        (void)fputs("\x1b[H", stdout);
+        print_syrup(s, thick / 10.0, "\x1b[K\n");
+        printf("[o/c] open / close the rod slowly  [O/C] quickly  [w/s] thicker / thinner syrup  "
+               "[q] quit\x1b[K\n");
+        (void)fflush(stdout);
+        struct timespec nap = {0, 50L * 1000L * 1000L};
+        nanosleep(&nap, NULL);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc >= 2 && !strcmp(argv[1], "--headless")) {
@@ -616,12 +740,15 @@ int main(int argc, char **argv)
     if (argc >= 2 && !strcmp(argv[1], "--pipe")) {
         return run_pipe();
     }
+    if (argc >= 2 && !strcmp(argv[1], "--syrup")) {
+        return run_syrup();
+    }
     if (argc == 1) {
         return run_interactive();
     }
     (void)fprintf(stderr,
                   "usage: %s [--headless [outdir] | --snapshot | --gif [file] | --karman [outdir] "
-                  "| --pipe | --venturi]\n",
+                  "| --pipe | --venturi | --syrup]\n",
                   argv[0]);
     return 2;
 }
