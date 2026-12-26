@@ -25,9 +25,15 @@ double venturi_area(VenturiSpec spec, double x)
     return 1.0 - (1.0 - spec.throat) * bump(spec, x, &slope);
 }
 
+/* The flow and its rate of change. */
+typedef struct {
+    double q, dqdt;
+} Flow;
+
 /* dp/dx at x: -(dQ/dt / A + Q^2 (1/A) d(1/A)/dx), with dA/dx from the throat shape. */
-static double gradient(VenturiSpec s, double q, double dqdt, double x)
+static double gradient(VenturiSpec s, Flow flow, double x)
 {
+    double q = flow.q, dqdt = flow.dqdt;
     double slope;
     double a = 1.0 - (1.0 - s.throat) * bump(s, x, &slope);
     double da = -(1.0 - s.throat) * slope;
@@ -41,10 +47,11 @@ int venturi_pressure(VenturiSpec spec, double q, double dqdt, double *p)
         !(spec.width > 0.0 && spec.width <= 1.0)) {
         return -1;
     }
-    double h = 1.0 / spec.n, prev = gradient(spec, q, dqdt, 0.0);
+    Flow flow = {q, dqdt};
+    double h = 1.0 / spec.n, prev = gradient(spec, flow, 0.0);
     p[0] = 0.0;
     for (int i = 1; i <= spec.n; i++) {
-        double next = gradient(spec, q, dqdt, i * h);
+        double next = gradient(spec, flow, i * h);
         p[i] = p[i - 1] + 0.5 * h * (prev + next);
         prev = next;
     }

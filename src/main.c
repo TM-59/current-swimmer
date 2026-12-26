@@ -468,7 +468,8 @@ static void print_venturi(double throat, double q, const char *eol)
         char line[VT_COLS + 1];
         for (int c = 0; c < VT_COLS; c++) {
             double a = venturi_area(spec, (double)c / (VT_COLS - 1));
-            line[c] = a < 0.999 ? (side ? '\\' : '/') : '=';
+            const char *wall = side ? "\\/=" : "/\\=";
+            line[c] = a < 0.999 ? wall[0] : wall[2];
         }
         line[VT_COLS] = '\0';
         printf(" %s%s", line, eol);
