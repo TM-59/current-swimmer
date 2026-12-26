@@ -4,7 +4,7 @@ LDLIBS  += -lm
 # The terminal mode of src/main.c is POSIX; the feature macro is set here because a name starting
 # with an underscore and a capital letter is reserved inside the program.
 POSIX   := -D_POSIX_C_SOURCE=200809L
-SRC     := src/fluid.c src/swimmer.c src/svg.c src/render.c src/gif.c src/wake.c src/pipe.c
+SRC     := src/fluid.c src/swimmer.c src/svg.c src/render.c src/gif.c src/wake.c src/pipe.c src/venturi.c
 STORY   := src/fluid.c src/swimmer.c src/journey.c
 
 .PHONY: all test bench story story-check web smoke play plots karman clean theory-figs theory-check
