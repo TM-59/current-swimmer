@@ -13,10 +13,16 @@ typedef enum {
     BENARD_FREE   /* no shear on floor and ceiling */
 } BenardWalls;
 
+/* The linear stability problem on `levels` equal intervals across the layer. */
+typedef struct {
+    BenardWalls walls;
+    int levels; /* 8 .. BENARD_LEVELS; even and at least 16 for benard_onset */
+} BenardGrid;
+
 /* The Rayleigh number at which a disturbance of horizontal wavenumber k neither grows nor decays,
- * from second-order differences on `levels` intervals across the layer (8 .. BENARD_LEVELS).
- * Returns NaN for a wavenumber that is not positive and finite or a level count out of range. */
-double benard_marginal(BenardWalls walls, int levels, double k);
+ * from second-order differences. Returns NaN for a wavenumber that is not positive and finite or
+ * a level count out of range. */
+double benard_marginal(const BenardGrid *grid, double k);
 
 typedef struct {
     double rayleigh;   /* the lowest marginal Rayleigh number */
@@ -25,8 +31,8 @@ typedef struct {
 
 /* The lowest point of the marginal curve: a golden-section search over k on `levels` and on
  * `levels / 2` intervals, extrapolated to zero spacing (the error of each is proportional to the
- * spacing squared). levels must be even, 16 .. BENARD_LEVELS. Returns 0, or -1 for bad input. */
-int benard_onset(BenardWalls walls, int levels, BenardOnset *onset);
+ * spacing squared). Returns 0, or -1 for a level count out of range. */
+int benard_onset(const BenardGrid *grid, BenardOnset *onset);
 
 typedef struct {
     BenardWalls walls;

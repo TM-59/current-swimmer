@@ -67,8 +67,10 @@ static void band_solve(const Band *b, int m, double *x)
  *     (D^2 - k^2)^2 W = Ra k^2 T,    -(D^2 - k^2) T = W,
  * so 1 / Ra is the largest eigenvalue of k^2 (D^2 - k^2)^-2 (k^2 - D^2)^-1. Both operators are
  * positive definite; the power method finds that eigenvalue. */
-double benard_marginal(BenardWalls walls, int levels, double k)
+double benard_marginal(const BenardGrid *grid, double k)
 {
+    BenardWalls walls = grid->walls;
+    int levels = grid->levels;
     if (!(k > 0.0) || !isfinite(k) || levels < 8 || levels > BENARD_LEVELS) {
         return NAN;
     }
@@ -124,37 +126,38 @@ double benard_marginal(BenardWalls walls, int levels, double k)
     return 1.0 / lambda;
 }
 
-static BenardOnset lowest(BenardWalls walls, int levels)
+static BenardOnset lowest(const BenardGrid *grid)
 {
     const double golden = 0.5 * (sqrt(5.0) - 1.0);
     double lo = 1.0, hi = 6.0;
     double a = hi - golden * (hi - lo), b = lo + golden * (hi - lo);
-    double fa = benard_marginal(walls, levels, a), fb = benard_marginal(walls, levels, b);
+    double fa = benard_marginal(grid, a), fb = benard_marginal(grid, b);
     while (hi - lo > 1e-7) {
         if (fa < fb) {
             hi = b;
             b = a;
             fb = fa;
             a = hi - golden * (hi - lo);
-            fa = benard_marginal(walls, levels, a);
+            fa = benard_marginal(grid, a);
         } else {
             lo = a;
             a = b;
             fa = fb;
             b = lo + golden * (hi - lo);
-            fb = benard_marginal(walls, levels, b);
+            fb = benard_marginal(grid, b);
         }
     }
     BenardOnset o = {fmin(fa, fb), 0.5 * (lo + hi)};
     return o;
 }
 
-int benard_onset(BenardWalls walls, int levels, BenardOnset *onset)
+int benard_onset(const BenardGrid *grid, BenardOnset *onset)
 {
-    if (levels < 16 || levels > BENARD_LEVELS || levels % 2 != 0) {
+    if (grid->levels < 16 || grid->levels > BENARD_LEVELS || grid->levels % 2 != 0) {
         return -1;
     }
-    BenardOnset fine = lowest(walls, levels), coarse = lowest(walls, levels / 2);
+    const BenardGrid half = {grid->walls, grid->levels / 2};
+    BenardOnset fine = lowest(grid), coarse = lowest(&half);
     onset->rayleigh = (4.0 * fine.rayleigh - coarse.rayleigh) / 3.0;
     onset->wavenumber = (4.0 * fine.wavenumber - coarse.wavenumber) / 3.0;
     return 0;

@@ -15,6 +15,8 @@
 #define RIGID_RA 1707.762 /* Chandrasekhar (1961), table III; Reid & Harris (1958) */
 #define RIGID_K 3.117
 
+static const BenardGrid RIGID = {BENARD_RIGID, 128}, FREE = {BENARD_FREE, 128};
+
 static int failures;
 
 #define CHECK(cond, ...)                                                                           \
@@ -77,22 +79,21 @@ static double free_rate(const BenardSpec *spec)
 static void test_rigid_walls_onset_at_1708(void)
 {
     BenardOnset onset = {NAN, NAN};
-    CHECK(benard_onset(BENARD_RIGID, 128, &onset) == 0, "valid search refused");
+    CHECK(benard_onset(&RIGID, &onset) == 0, "valid search refused");
     CHECK(within(onset.rayleigh, 1708.0, 0.1), "onset at Ra = %g, more than 10 %% from 1708",
           onset.rayleigh);
-    CHECK(within(onset.rayleigh, RIGID_RA, 1e-3), "onset at Ra = %g, not 1707.762",
-          onset.rayleigh);
+    CHECK(within(onset.rayleigh, RIGID_RA, 1e-3), "onset at Ra = %g, not 1707.762", onset.rayleigh);
     CHECK(within(onset.wavenumber, RIGID_K, 1e-3), "onset at k = %g, not 3.117", onset.wavenumber);
     /* The marginal curve rises on both sides of its lowest point. */
-    double low = benard_marginal(BENARD_RIGID, 128, RIGID_K);
-    CHECK(benard_marginal(BENARD_RIGID, 128, 2.0) > 1.1 * low, "no rise towards long waves");
-    CHECK(benard_marginal(BENARD_RIGID, 128, 4.5) > 1.1 * low, "no rise towards short waves");
+    double low = benard_marginal(&RIGID, RIGID_K);
+    CHECK(benard_marginal(&RIGID, 2.0) > 1.1 * low, "no rise towards long waves");
+    CHECK(benard_marginal(&RIGID, 4.5) > 1.1 * low, "no rise towards short waves");
 }
 
 static void test_free_walls_follow_the_exact_curve(void)
 {
     BenardOnset onset = {NAN, NAN};
-    CHECK(benard_onset(BENARD_FREE, 128, &onset) == 0, "valid search refused");
+    CHECK(benard_onset(&FREE, &onset) == 0, "valid search refused");
     CHECK(within(onset.rayleigh, 27.0 * pow(PI, 4.0) / 4.0, 1e-4),
           "onset at Ra = %.6f, not 27 pi^4 / 4 = %.6f", onset.rayleigh, 27.0 * pow(PI, 4.0) / 4.0);
     CHECK(within(onset.wavenumber, PI / sqrt(2.0), 1e-3), "onset at k = %g, not pi / sqrt 2",
@@ -100,10 +101,10 @@ static void test_free_walls_follow_the_exact_curve(void)
     int compared = 0;
     for (int i = 1; i <= 5; i++) {
         double k = (double)i, exact = pow(PI * PI + k * k, 3.0) / (k * k);
-        double got = benard_marginal(BENARD_FREE, 128, k);
+        double got = benard_marginal(&FREE, k);
         CHECK(within(got, exact, 1e-3), "k = %g: marginal Ra = %g, exact %g", k, got, exact);
         /* Rigid walls hold the fluid back, so the layer stays stable to a higher Ra. */
-        CHECK(benard_marginal(BENARD_RIGID, 128, k) > 1.2 * got,
+        CHECK(benard_marginal(&RIGID, k) > 1.2 * got,
               "k = %g: rigid walls no more stable than free ones", k);
         compared++;
     }
@@ -186,11 +187,13 @@ static void test_convection_carries_extra_heat(void)
 static void test_rejects_bad_input(void)
 {
     BenardOnset onset;
-    CHECK(isnan(benard_marginal(BENARD_RIGID, 128, 0.0)), "zero wavenumber accepted");
-    CHECK(isnan(benard_marginal(BENARD_RIGID, 4, 3.0)), "four levels accepted");
-    CHECK(isnan(benard_marginal(BENARD_RIGID, BENARD_LEVELS + 1, 3.0)), "too many levels accepted");
-    CHECK(benard_onset(BENARD_RIGID, 33, &onset) == -1, "odd level count accepted");
-    CHECK(benard_onset(BENARD_RIGID, 8, &onset) == -1, "eight levels accepted for the search");
+    CHECK(isnan(benard_marginal(&RIGID, 0.0)), "zero wavenumber accepted");
+    const BenardGrid four = {BENARD_RIGID, 4}, many = {BENARD_RIGID, BENARD_LEVELS + 1};
+    const BenardGrid odd = {BENARD_RIGID, 33}, eight = {BENARD_RIGID, 8};
+    CHECK(isnan(benard_marginal(&four, 3.0)), "four levels accepted");
+    CHECK(isnan(benard_marginal(&many, 3.0)), "too many levels accepted");
+    CHECK(benard_onset(&odd, &onset) == -1, "odd level count accepted");
+    CHECK(benard_onset(&eight, &onset) == -1, "eight levels accepted for the search");
     BenardCell *cell = malloc(sizeof *cell);
     CHECK(cell != NULL, "no memory");
     if (!cell) {
