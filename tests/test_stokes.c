@@ -30,10 +30,7 @@ static int near(double got, double want, double scale, double tol)
     return fabs(got - want) <= tol * fabs(scale);
 }
 
-static double norm(const double v[3])
-{
-    return sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-}
+static double norm(const double v[3]) { return sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); }
 
 /* One sphere of radius a at the origin moving with velocity w in fluid of viscosity mu. */
 static StokesSpec one_sphere(double a, double mu, const double w[3])
@@ -43,9 +40,9 @@ static StokesSpec one_sphere(double a, double mu, const double w[3])
 }
 
 /* Two spheres of radius 1 on the z axis, `apart` between their centres, both moving along z. */
-static StokesSpec pair(int points, double apart)
+static StokesSpec pair(double apart)
 {
-    StokesSpec s = {2, points, DEPTH, 1.0, {{{0}, 1.0, {0, 0, 1.0}}, {{0}, 1.0, {0, 0, 1.0}}}};
+    StokesSpec s = {2, 64, DEPTH, 1.0, {{{0}, 1.0, {0, 0, 1.0}}, {{0}, 1.0, {0, 0, 1.0}}}};
     s.sphere[1].centre[2] = apart;
     return s;
 }
@@ -125,8 +122,7 @@ static double stimson_jeffery(double alpha)
     double sum = 0.0;
     for (int n = 1; n < 200; n++) {
         double weight = n * (n + 1.0) / ((2.0 * n - 1.0) * (2.0 * n + 3.0));
-        double top = 4.0 * pow(sinh((n + 0.5) * alpha), 2) -
-                     pow((2.0 * n + 1.0) * sinh(alpha), 2);
+        double top = 4.0 * pow(sinh((n + 0.5) * alpha), 2) - pow((2.0 * n + 1.0) * sinh(alpha), 2);
         double bottom = 2.0 * sinh((2.0 * n + 1.0) * alpha) + (2.0 * n + 1.0) * sinh(2.0 * alpha);
         double term = weight * (1.0 - top / bottom);
         sum += term;
@@ -144,7 +140,7 @@ static void test_two_spheres_shield_each_other(void)
     CHECK(flow != NULL, "no memory");
     int compared = 0;
     for (int i = 0; flow && i < 3; i++) {
-        StokesSpec s = pair(64, 2.0 * cosh(alphas[i]));
+        StokesSpec s = pair(2.0 * cosh(alphas[i]));
         CHECK(stokes_solve(&s, flow) == 0, "valid pair refused");
         double want = stimson_jeffery(alphas[i]), share[2];
         for (int k = 0; k < 2; k++) {
@@ -175,12 +171,12 @@ static void test_coasting_stops_within_a_hair(void)
     }
     double zeta = -drag[0], tau = mass / zeta;
     double want = mass * speed / (6.0 * PI);
-    double far = stokes_coast(zeta, mass, speed, tau / 50.0, 2000);
+    double far = stokes_coast((StokesCoast){zeta, mass, speed, tau / 50.0, 2000});
     CHECK(near(far, want, want, 1e-3), "coasted %g, theory m v / (6 pi mu a) = %g", far, want);
     /* doubling the viscosity halves the distance: no coasting in syrup */
-    double thick = stokes_coast(2.0 * zeta, mass, speed, tau / 100.0, 2000);
+    double thick = stokes_coast((StokesCoast){2.0 * zeta, mass, speed, tau / 100.0, 2000});
     CHECK(near(thick, 0.5 * far, far, 1e-6), "twice the drag: %g, half of %g expected", thick, far);
-    CHECK(isnan(stokes_coast(0.0, mass, speed, 0.1, 10)), "zero drag accepted");
+    CHECK(isnan(stokes_coast((StokesCoast){0.0, mass, speed, 0.1, 10})), "zero drag accepted");
     free(flow);
 }
 
@@ -218,7 +214,7 @@ static void test_rejects_bad_input(void)
     CHECK(stokes_solve(&few, flow) == -1, "four points accepted");
     CHECK(stokes_solve(&shallow, flow) == -1, "forces on the surface accepted");
     CHECK(stokes_solve(&inviscid, flow) == -1, "zero viscosity accepted");
-    StokesSpec touching = pair(48, 2.0);
+    StokesSpec touching = pair(2.0);
     CHECK(stokes_solve(&touching, flow) == -1, "touching spheres accepted");
     const StokesSwimmer swimmer = {{1.0, 0.5}, 1.0, 48, DEPTH};
     const double span[2] = {2.5, 4.5}, backwards[2] = {4.5, 2.5};

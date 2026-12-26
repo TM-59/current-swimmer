@@ -58,9 +58,17 @@ int stokes_swimmer_rate(const StokesSwimmer *swimmer, double length, double *rat
 int stokes_stroke(const StokesSwimmer *swimmer, const double span[2], const int steps[2],
                   double *opened, double *closed);
 
-/* Distance a body of mass `mass` and drag coefficient `zeta` (force / speed) coasts in `steps`
- * steps of `dt` after it stops pushing at speed `speed` (trapezoidal rule for m dv/dt = -zeta v).
- * Returns NaN for a non-positive mass, zeta or dt. */
-double stokes_coast(double zeta, double mass, double speed, double dt, int steps);
+/* A body that stops pushing and coasts under linear drag. */
+typedef struct {
+    double zeta; /* drag per unit speed */
+    double mass;
+    double speed; /* at the moment the pushing stops */
+    double dt;    /* time step */
+    int steps;
+} StokesCoast;
+
+/* Distance the body coasts in `steps` steps (trapezoidal rule for m dv/dt = -zeta v). Returns NaN
+ * for a non-positive mass, zeta or dt. */
+double stokes_coast(StokesCoast run);
 
 #endif

@@ -59,7 +59,7 @@ static int valid(const StokesSpec *s)
 
 /* Solves the m-by-m system a x = b in place by Gaussian elimination with partial pivoting; the
  * answer is left in b. Returns -1 when a pivot vanishes. */
-static int eliminate(double *a, double *b, int m)
+static int eliminate(double *a, int m, double *b)
 {
     for (int c = 0; c < m; c++) {
         int best = c;
@@ -141,7 +141,7 @@ int stokes_solve(const StokesSpec *spec, StokesFlow *flow)
             }
         }
     }
-    int status = eliminate(a, b, m);
+    int status = eliminate(a, m, b);
     if (status == 0) {
         memcpy(flow->force, b, (size_t)m * sizeof *b);
     }
@@ -180,7 +180,8 @@ void stokes_velocity(const StokesFlow *flow, const double x[3], double u[3])
 
 int stokes_swimmer_rate(const StokesSwimmer *swimmer, double length, double *rate)
 {
-    StokesSpec spec = {2, swimmer->points, swimmer->depth, swimmer->mu, {{{0}, 0, {0}}, {{0}, 0, {0}}}};
+    StokesSpec spec = {
+        2, swimmer->points, swimmer->depth, swimmer->mu, {{{0}, 0, {0}}, {{0}, 0, {0}}}};
     spec.sphere[0].radius = swimmer->radius[0];
     spec.sphere[1].radius = swimmer->radius[1];
     spec.sphere[1].centre[2] = length;
@@ -232,15 +233,15 @@ int stokes_stroke(const StokesSwimmer *swimmer, const double span[2], const int 
     return 0;
 }
 
-double stokes_coast(double zeta, double mass, double speed, double dt, int steps)
+double stokes_coast(StokesCoast run)
 {
-    if (!(zeta > 0.0) || !(mass > 0.0) || !(dt > 0.0)) {
+    if (!(run.zeta > 0.0) || !(run.mass > 0.0) || !(run.dt > 0.0)) {
         return NAN;
     }
-    double k = 0.5 * zeta * dt / mass, v = speed, x = 0.0;
-    for (int i = 0; i < steps; i++) {
+    double k = 0.5 * run.zeta * run.dt / run.mass, v = run.speed, x = 0.0;
+    for (int i = 0; i < run.steps; i++) {
         double next = v * (1.0 - k) / (1.0 + k);
-        x += 0.5 * dt * (v + next);
+        x += 0.5 * run.dt * (v + next);
         v = next;
     }
     return x;
