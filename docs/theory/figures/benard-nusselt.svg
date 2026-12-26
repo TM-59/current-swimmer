@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="sans-serif" font-size="12">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Heat carried across the layer (Pr = 1, 32 x 16 grid, t = 8)</text>
+<line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
+<text x="70.0" y="362" text-anchor="middle" fill="#444">0.5</text>
+<text x="62" y="348.0" text-anchor="end" fill="#444">0.888</text>
+<line x1="196.0" y1="44" x2="196.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="284.0" x2="700" y2="284.0" stroke="#e3e3e3"/>
+<text x="196.0" y="362" text-anchor="middle" fill="#444">1.2</text>
+<text x="62" y="288.0" text-anchor="end" fill="#444">1.38</text>
+<line x1="322.0" y1="44" x2="322.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="224.0" x2="700" y2="224.0" stroke="#e3e3e3"/>
+<text x="322.0" y="362" text-anchor="middle" fill="#444">1.9</text>
+<text x="62" y="228.0" text-anchor="end" fill="#444">1.88</text>
+<line x1="448.0" y1="44" x2="448.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="164.0" x2="700" y2="164.0" stroke="#e3e3e3"/>
+<text x="448.0" y="362" text-anchor="middle" fill="#444">2.6</text>
+<text x="62" y="168.0" text-anchor="end" fill="#444">2.37</text>
+<line x1="574.0" y1="44" x2="574.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="104.0" x2="700" y2="104.0" stroke="#e3e3e3"/>
+<text x="574.0" y="362" text-anchor="middle" fill="#444">3.3</text>
+<text x="62" y="108.0" text-anchor="end" fill="#444">2.86</text>
+<line x1="700.0" y1="44" x2="700.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="44.0" x2="700" y2="44.0" stroke="#e3e3e3"/>
+<text x="700.0" y="362" text-anchor="middle" fill="#444">4</text>
+<text x="62" y="48.0" text-anchor="end" fill="#444">3.36</text>
+<rect x="70" y="44" width="630" height="300" fill="none" stroke="#888"/>
+<text x="385" y="388" text-anchor="middle" fill="#222">Rayleigh number / critical Rayleigh number</text>
+<text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">Nusselt number</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="70.0,330.4 115.0,330.4 160.0,326.9 205.0,288.9 250.0,261.9 295.0,241.1 340.0,224.2 385.0,210.1 430.0,197.8 475.0,187.0 520.0,177.3 565.0,168.4 610.0,160.2 655.0,152.6 700.0,145.4 "/>
+<rect x="78" y="52" width="12" height="12" fill="#1f77b4"/><text x="96" y="63" fill="#222">rigid walls</text>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="2" points="70.0,330.4 115.0,330.4 160.0,330.2 205.0,277.0 250.0,237.4 295.0,206.5 340.0,181.1 385.0,159.5 430.0,140.6 475.0,123.8 520.0,108.5 565.0,94.4 610.0,81.4 655.0,69.2 700.0,57.6 "/>
+<rect x="228" y="52" width="12" height="12" fill="#ff7f0e"/><text x="246" y="63" fill="#222">free walls</text>
+</svg>

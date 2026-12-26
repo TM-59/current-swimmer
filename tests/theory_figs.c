@@ -2,10 +2,12 @@
  * (docs/theory/figures/values.md). Run with `make theory-figs`. Each figure is produced by the
  * same fluid solver (src/fluid.c), disc model (src/swimmer.c), browser adapter (src/view.c) and
  * story layer (src/journey.c) the program uses; nothing here changes them. */
+#include "../src/benard.h"
 #include "../src/fluid.h"
 #include "../src/journey.h"
 #include "../src/pipe.h"
 #include "../src/render.h"
+#include "../src/shear.h"
 #include "../src/stokes.h"
 #include "../src/svg.h"
 #include "../src/swimmer.h"
@@ -1725,6 +1727,291 @@ static void fig_scallop(void)
          "time / stroke period", "position of the big sphere / its radius", 31, ss, 2);
 }
 
+/* Growth rate of one pair of rolls in the time-stepping convection model, from the logarithm of
+ * the mode's amplitude between `from` and `from + span`. */
+typedef struct {
+    double from;
+    double span;
+} BenardWindow;
+
+static double benard_growth(const BenardSpec *spec, BenardWindow window)
+{
+    BenardCell *cell = malloc(sizeof *cell);
+    must(!cell || benard_init(cell, spec) != 0);
+    benard_seed(cell, 1e-6);
+    double dt = benard_dt(cell), start = 0.0;
+    int first = (int)ceil(window.from / dt), last = first + (int)ceil(window.span / dt);
+    for (int n = 0; n < last; n++) {
+        if (n == first) {
+            start = benard_mode(cell);
+        }
+        must(benard_step(cell, dt) != 0);
+    }
+    double rate = log(benard_mode(cell) / start) / ((last - first) * dt);
+    free(cell);
+    return rate;
+}
+
+/* The larger root of (s + Pr K^2)(s + K^2) K^2 = Ra Pr k^2 for free walls. */
+static double benard_free_rate(const BenardSpec *spec)
+{
+    double k = 2.0 * PI / spec->length, big = PI * PI + k * k, pr = spec->prandtl;
+    double sum = (1.0 + pr) * big, product = pr * big * big - spec->rayleigh * pr * k * k / big;
+    return 0.5 * (-sum + sqrt(sum * sum - 4.0 * product));
+}
+
+/* Worst relative error of the growth rate over the six cases of the test, on an nx by nx / 2
+ * grid. */
+static double benard_growth_error(int nx)
+{
+    const double rayleighs[] = {400.0, 900.0, 1500.0}, prandtls[] = {0.7, 3.0};
+    double worst = 0.0;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 2; j++) {
+            BenardSpec spec = {BENARD_FREE, nx, nx / 2, 2.0 * sqrt(2.0), rayleighs[i], prandtls[j]};
+            double want = benard_free_rate(&spec);
+            worst = fmax(worst, fabs(benard_growth(&spec, (BenardWindow){0.3, 0.2}) / want - 1.0));
+        }
+    }
+    return worst;
+}
+
+/* The Rayleigh number at which the line through the growth rates at 0.9 and 1.1 of the critical
+ * value crosses zero, between rigid walls on an nx by nx / 2 grid. */
+static double benard_march_onset(int nx)
+{
+    BenardSpec below = {BENARD_RIGID, nx, nx / 2, 2.0 * PI / 3.117, 0.9 * 1707.762, 1.0};
+    BenardSpec above = below;
+    above.rayleigh = 1.1 * 1707.762;
+    const BenardWindow window = {0.5, 0.5};
+    double slow = benard_growth(&below, window), fast = benard_growth(&above, window);
+    return below.rayleigh - slow * (above.rayleigh - below.rayleigh) / (fast - slow);
+}
+
+static double benard_nusselt_after(const BenardSpec *spec, double until)
+{
+    BenardCell *cell = malloc(sizeof *cell);
+    must(!cell || benard_init(cell, spec) != 0);
+    benard_seed(cell, 0.05);
+    while (cell->time < until) {
+        must(benard_step(cell, benard_dt(cell)) != 0);
+    }
+    double nu = benard_nusselt(cell);
+    free(cell);
+    return nu;
+}
+
+static void fig_benard(void)
+{
+    const BenardGrid rigid = {BENARD_RIGID, 128}, loose = {BENARD_FREE, 128};
+    const BenardGrid coarse = {BENARD_RIGID, 32};
+    const double free_ra = 27.0 * pow(PI, 4.0) / 4.0, free_k = PI / sqrt(2.0);
+    int count = 0;
+    for (int i = 0; i <= 90; i++, count++) {
+        double k = 1.5 + 0.05 * i;
+        xs[count] = (float)k;
+        ya[count] = (float)(benard_marginal(&rigid, k) / 1000.0);
+        yb[count] = (float)(benard_marginal(&loose, k) / 1000.0);
+        yc[count] = (float)(pow(PI * PI + k * k, 3.0) / (k * k) / 1000.0);
+    }
+    Series sm[] = {{"rigid walls", ya, "#1f77b4"},
+                   {"free walls", yb, "#ff7f0e"},
+                   {"(pi^2+k^2)^3/k^2", yc, "#d62728"}};
+    plot("benard-marginal.svg", "Rayleigh number at which a disturbance neither grows nor decays",
+         "wavenumber k d", "marginal Rayleigh number / 1000", count, sm, 3);
+    BenardOnset onset;
+    must(benard_onset(&rigid, &onset) != 0);
+    value("benard-rigid-ra",
+          "critical Rayleigh number, rigid walls, 128 and 64 intervals extrapolated (theory "
+          "1707.762)",
+          onset.rayleigh, 1707.762);
+    value("benard-rigid-k", "its wavenumber (theory 3.117)", onset.wavenumber, 3.117);
+    must(benard_onset(&coarse, &onset) != 0);
+    value("benard-rigid-ra-32", "the same from 32 and 16 intervals (theory 1707.762)",
+          onset.rayleigh, 1707.762);
+    must(benard_onset(&loose, &onset) != 0);
+    value("benard-free-ra", "critical Rayleigh number, free walls (theory 27 pi^4 / 4)",
+          onset.rayleigh, free_ra);
+    value("benard-free-k", "its wavenumber (theory pi / sqrt 2)", onset.wavenumber, free_k);
+    double worst = 0.0;
+    for (int i = 1; i <= 5; i++) {
+        double k = (double)i, exact = pow(PI * PI + k * k, 3.0) / (k * k);
+        worst = fmax(worst, fabs(benard_marginal(&loose, k) / exact - 1.0));
+    }
+    value("benard-marginal-free",
+          "largest relative error of the free-wall marginal curve at k = 1 .. 5 on 128 intervals "
+          "(limit 1e-3)",
+          worst, 0.0);
+
+    count = 0;
+    for (int i = 0; i <= 20; i++, count++) {
+        double ra = 200.0 + 100.0 * i;
+        BenardSpec slip = {BENARD_FREE, 48, 24, 2.0 * sqrt(2.0), ra, 1.0};
+        BenardSpec stick = {BENARD_RIGID, 48, 24, 2.0 * PI / 3.117, ra, 1.0};
+        xs[count] = (float)(ra / 1000.0);
+        ya[count] = (float)benard_growth(&slip, (BenardWindow){0.3, 0.2});
+        yb[count] = (float)benard_free_rate(&slip);
+        yc[count] = (float)benard_growth(&stick, (BenardWindow){0.5, 0.5});
+    }
+    Series sg[] = {{"free walls, model", ya, "#1f77b4"},
+                   {"free walls, theory", yb, "#d62728"},
+                   {"rigid walls, model", yc, "#2ca02c"}};
+    plot("benard-growth.svg", "Growth rate of one pair of rolls (Pr = 1, 48 x 24 grid)",
+         "Rayleigh number / 1000", "growth rate (kappa / d^2)", count, sg, 3);
+    value("benard-growth",
+          "largest relative error of the growth rate, free walls, Ra = 400, 900, 1500 and Pr = "
+          "0.7, 3, on 32 x 16 (limit 0.02)",
+          benard_growth_error(32), 0.0);
+    value("benard-growth-48", "the same on 48 x 24", benard_growth_error(48), 0.0);
+    value("benard-march-onset",
+          "Rayleigh number where the growth rate of the time-stepping model crosses zero, rigid "
+          "walls, 32 x 16 (theory 1707.762, limit 5 %)",
+          benard_march_onset(32), 1707.762);
+    value("benard-march-onset-48", "the same on 48 x 24", benard_march_onset(48), 1707.762);
+
+    count = 0;
+    for (int i = 0; i <= 14; i++, count++) {
+        double ratio = 0.5 + 0.25 * i;
+        BenardSpec stick = {BENARD_RIGID, 32, 16, 2.0 * PI / 3.117, ratio * 1707.762, 1.0};
+        BenardSpec slip = {BENARD_FREE, 32, 16, 2.0 * sqrt(2.0), ratio * free_ra, 1.0};
+        xs[count] = (float)ratio;
+        ya[count] = (float)benard_nusselt_after(&stick, 8.0);
+        yb[count] = (float)benard_nusselt_after(&slip, 8.0);
+    }
+    Series sn[] = {{"rigid walls", ya, "#1f77b4"}, {"free walls", yb, "#ff7f0e"}};
+    plot("benard-nusselt.svg", "Heat carried across the layer (Pr = 1, 32 x 16 grid, t = 8)",
+         "Rayleigh number / critical Rayleigh number", "Nusselt number", count, sn, 2);
+    BenardSpec calm = {BENARD_RIGID, 32, 16, 2.0 * PI / 3.117, 0.5 * 1707.762, 1.0};
+    BenardSpec rolling = calm;
+    rolling.rayleigh = 3.0 * 1707.762;
+    value("benard-nu-below",
+          "Nusselt number at half the critical Rayleigh number, t = 1.5 (theory 1)",
+          benard_nusselt_after(&calm, 1.5), 1.0);
+    value("benard-nu-3",
+          "Nusselt number at three times critical, rigid walls, t = 2 (theory: the same at t = "
+          "1.5)",
+          benard_nusselt_after(&rolling, 2.0), benard_nusselt_after(&rolling, 1.5));
+}
+
+/* Growth rate of one wave in the time-stepping shear layer on an nx by ny grid: half the rate of
+ * its energy between t = 12 and t = 24, from a displacement of 1e-5, without viscosity. */
+typedef struct {
+    int nx;
+    int ny;
+} ShearGrid;
+
+static double shear_growth(ShearGrid grid, double k)
+{
+    ShearFlow *flow = malloc(sizeof *flow);
+    const ShearSpec spec = {grid.nx, grid.ny, 2.0 * PI / k, 16.0, 0.0};
+    must(!flow || shear_init(flow, &spec) != 0);
+    shear_seed(flow, 1e-5);
+    double start = 0.0, since = 0.0;
+    while (flow->time < 24.0) {
+        if (start == 0.0 && flow->time >= 12.0) {
+            start = shear_wave_energy(flow);
+            since = flow->time;
+        }
+        must(shear_step(flow, shear_dt(flow)) != 0);
+    }
+    double rate = 0.5 * log(shear_wave_energy(flow) / start) / (flow->time - since);
+    free(flow);
+    return rate;
+}
+
+static void fig_shear(void)
+{
+    const int steps = 2000;
+    const ShearGrid coarse = {24, 96}, fine = {32, 128};
+    int count = 0;
+    for (int i = 1; i <= 20; i++, count++) {
+        double k = 0.05 * i;
+        xs[count] = (float)k;
+        ya[count] = (float)shear_rayleigh(k, steps);
+        yb[count] = (float)fmax(shear_growth(coarse, k), 0.0);
+    }
+    Series sg[] = {{"Rayleigh's eq.", ya, "#1f77b4"}, {"model", yb, "#2ca02c"}};
+    plot("shear-growth.svg", "Growth rate of a wave on the tanh shear layer (24 x 96 grid)",
+         "wavenumber k delta", "growth rate (U / delta)", count, sg, 2);
+    count = 0;
+    for (int i = 1; i <= 30; i++, count++) {
+        double k = 0.01 * i;
+        xs[count] = (float)k;
+        ya[count] = (float)shear_rayleigh(k, steps);
+        yb[count] = (float)k;
+    }
+    Series ss[] = {{"tanh layer", ya, "#1f77b4"}, {"vortex sheet k U", yb, "#d62728"}};
+    plot("shear-sheet.svg", "Long waves: the tanh layer against the vortex sheet",
+         "wavenumber k delta", "growth rate (U / delta)", count, ss, 2);
+    ShearPeak peak;
+    must(shear_fastest(steps, &peak) != 0);
+    value("shear-peak-rate",
+          "growth rate of the fastest wave from Rayleigh's equation (theory: Michalke, 2 x 0.0949 "
+          "rounded as 0.1897)",
+          peak.rate, 0.1897);
+    value("shear-peak-k", "its wavenumber (theory: Michalke, 0.4446)", peak.wavenumber, 0.4446);
+    value("shear-rate-at-0.4446", "growth rate at k = 0.4446 (theory: the maximum found above)",
+          shear_rayleigh(0.4446, steps), peak.rate);
+    value("shear-long", "growth rate / (k U) at k = 0.002 (theory: vortex sheet, 1)",
+          shear_rayleigh(0.002, steps) / 0.002, 1.0);
+    value("shear-near-neutral", "growth rate at k = 0.99 (theory: 0 at k = 1)",
+          shear_rayleigh(0.99, steps), 0.0);
+    value("shear-march-0.3",
+          "early growth rate in the time-stepping model, k = 0.3, 24 x 96 (theory: Rayleigh's "
+          "equation, limit 5 %)",
+          shear_growth(coarse, 0.3), shear_rayleigh(0.3, steps));
+    value("shear-march-peak", "the same at k = 0.4446", shear_growth(coarse, 0.4446),
+          shear_rayleigh(0.4446, steps));
+    value("shear-march-0.6", "the same at k = 0.6", shear_growth(coarse, 0.6),
+          shear_rayleigh(0.6, steps));
+    value("shear-march-peak-128", "the same at k = 0.4446 on 32 x 128", shear_growth(fine, 0.4446),
+          shear_rayleigh(0.4446, steps));
+    value("shear-march-short", "early growth rate at k = 1.2, 24 x 96 (theory: no growth)",
+          shear_growth(coarse, 1.2), 0.0);
+
+    ShearFlow *flow = malloc(sizeof *flow);
+    const ShearSpec free_run = {32, 96, 2.0 * PI / 0.4446, 16.0, 0.0};
+    must(!flow || shear_init(flow, &free_run) != 0);
+    shear_seed(flow, 1e-5);
+    double rate = shear_rayleigh(0.4446, steps), anchor = 0.0;
+    count = 0;
+    for (int i = 0; i <= 144; i++, count++) {
+        while (flow->time < 0.5 * i) {
+            must(shear_step(flow, shear_dt(flow)) != 0);
+        }
+        xs[count] = (float)flow->time;
+        ya[count] = (float)log10(fmax(shear_wave_energy(flow), 1e-30));
+        if (i == 40) {
+            anchor = ya[count] - 2.0 * rate * flow->time / log(10.0);
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        yb[i] = (float)(anchor + 2.0 * rate * xs[i] / log(10.0));
+    }
+    ya[0] = ya[1];
+    Series se[] = {{"time stepping", ya, "#1f77b4"}, {"Rayleigh's rate", yb, "#d62728"}};
+    plot("shear-energy.svg", "Energy of the wave k = 0.4446 from a displacement of 1e-5",
+         "time (delta / U)", "log10 wave energy", count, se, 2);
+
+    const ShearSpec rolled = {32, 64, 2.0 * PI / 0.4446, 16.0, 0.002};
+    must(shear_init(flow, &rolled) != 0);
+    shear_seed(flow, 0.05);
+    double at30 = 0.0;
+    while (flow->time < 60.0) {
+        if (at30 == 0.0 && flow->time >= 30.0) {
+            at30 = shear_wave_energy(flow);
+        }
+        must(shear_step(flow, shear_dt(flow)) != 0);
+    }
+    value("shear-saturation",
+          "wave energy at t = 60 over its value at t = 30, displacement 0.05, viscosity 0.002, "
+          "32 x 64 (limits 1/3 and 1.5)",
+          shear_wave_energy(flow) / at30, 1.0);
+    value("shear-circulation", "circulation per unit length after the roll-up (theory 2 U)",
+          shear_circulation(flow), 2.0);
+    free(flow);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1760,6 +2047,8 @@ int main(int argc, char **argv)
     fig_venturi();
     fig_stokes();
     fig_scallop();
+    fig_benard();
+    fig_shear();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;

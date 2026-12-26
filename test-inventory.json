@@ -15,7 +15,9 @@
         "REQ-wake",
         "REQ-pipe",
         "REQ-venturi",
-        "REQ-stokes"
+        "REQ-stokes",
+        "REQ-benard",
+        "REQ-shear"
       ],
       "description": "Only the unit testcases named with a [REQ-...] marker."
     },

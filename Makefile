@@ -4,7 +4,7 @@ LDLIBS  += -lm
 # The terminal mode of src/main.c is POSIX; the feature macro is set here because a name starting
 # with an underscore and a capital letter is reserved inside the program.
 POSIX   := -D_POSIX_C_SOURCE=200809L
-SRC     := src/fluid.c src/swimmer.c src/svg.c src/render.c src/gif.c src/wake.c src/pipe.c src/venturi.c src/stokes.c
+SRC     := src/fluid.c src/swimmer.c src/svg.c src/render.c src/gif.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c
 STORY   := src/fluid.c src/swimmer.c src/journey.c
 
 .PHONY: all test bench story story-check web smoke play plots karman clean theory-figs theory-check
@@ -34,6 +34,12 @@ test_venturi: src/venturi.c tests/test_venturi.c src/venturi.h
 test_stokes: src/stokes.c tests/test_stokes.c src/stokes.h
 	$(CC) $(CFLAGS) -o $@ src/stokes.c tests/test_stokes.c $(LDLIBS)
 
+test_benard: src/benard.c tests/test_benard.c src/benard.h
+	$(CC) $(CFLAGS) -o $@ src/benard.c tests/test_benard.c $(LDLIBS)
+
+test_shear: src/shear.c tests/test_shear.c src/shear.h
+	$(CC) $(CFLAGS) -o $@ src/shear.c tests/test_shear.c $(LDLIBS)
+
 test_story: $(STORY) tests/test_story.c tests/story_run.h tests/story_policy.h src/journey.h
 	$(CC) $(CFLAGS) -o $@ $(STORY) tests/test_story.c $(LDLIBS)
 
@@ -42,7 +48,7 @@ story_bench: $(STORY) tests/story_bench.c tests/story_run.h tests/story_policy.h
 
 # The story rows are compared byte for byte; generate and check them with the
 # Debian 13 toolchain of the Dockerfile so libm rounding is the same everywhere.
-test: test_fluid test_gif test_view test_story story_bench test_wake test_pipe test_venturi test_stokes
+test: test_fluid test_gif test_view test_story story_bench test_wake test_pipe test_venturi test_stokes test_benard test_shear
 	./test_fluid
 	./test_gif
 	./test_view
@@ -51,6 +57,8 @@ test: test_fluid test_gif test_view test_story story_bench test_wake test_pipe t
 	./test_pipe
 	./test_venturi
 	./test_stokes
+	./test_benard
+	./test_shear
 	./story_bench --check docs/narrative
 
 bench: current-swimmer
@@ -91,8 +99,8 @@ karman: current-swimmer
 	./current-swimmer --karman docs
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
-theory_figs: $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c src/stokes.c tests/theory_figs.c tests/story_run.h tests/story_policy.h src/journey.h src/view.h src/svg.h src/render.h src/wake.h
-	$(CC) $(CFLAGS) $(POSIX) -o $@ $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c src/stokes.c tests/theory_figs.c $(LDLIBS)
+theory_figs: $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c tests/theory_figs.c tests/story_run.h tests/story_policy.h src/journey.h src/view.h src/svg.h src/render.h src/wake.h
+	$(CC) $(CFLAGS) $(POSIX) -o $@ $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c tests/theory_figs.c $(LDLIBS)
 
 theory-figs: theory_figs
 	mkdir -p docs/theory/figures
@@ -103,7 +111,7 @@ theory-check:
 	python3 scripts/theory_check.py
 
 clean:
-	rm -f current-swimmer test_fluid test_gif test_view test_story story_bench theory_figs test_wake test_pipe test_venturi test_stokes
+	rm -f current-swimmer test_fluid test_gif test_view test_story story_bench theory_figs test_wake test_pipe test_venturi test_stokes test_benard test_shear
 	rm -rf dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----
@@ -113,7 +121,7 @@ TM_TEST_PYTHON ?= python3.14
 TM_TEST_CMAKE ?= cmake
 TM_TEST_CTEST ?= ctest
 TM_TEST_NPM_CACHE ?= $(HOME)/.npm
-TM_UNIT_BINS := test_fluid test_gif test_view test_story story_bench test_wake test_pipe test_venturi test_stokes current-swimmer
+TM_UNIT_BINS := test_fluid test_gif test_view test_story story_bench test_wake test_pipe test_venturi test_stokes test_benard test_shear current-swimmer
 
 .PHONY: test-unit check test-trace test-perf test-e2e tm-ctest tm-deps test-tm-unit test-tm-trace test-tm-perf test-tm-e2e
 test-unit:

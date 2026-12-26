@@ -166,3 +166,27 @@ Units: the pond is the unit square (lengths in domain widths), times in seconds,
 | `scallop-open` | travel of the big sphere while the rod opens from 2.5 to 4.5 in 6 steps (theory: the same in 200 steps) | -0.538339 | -0.538172 | 3.10e-04 |
 | `scallop-net` | net travel after closing in 24 steps / travel while opening (theory 0) | 0.000290879 | 0 | 2.91e-04 |
 | `scallop-net-reverse` | the same, opening in 24 steps and closing in 6 (theory 0) | -0.000290964 | 0 | 2.91e-04 |
+| `benard-rigid-ra` | critical Rayleigh number, rigid walls, 128 and 64 intervals extrapolated (theory 1707.762) | 1707.76 | 1707.76 | 1.27e-06 |
+| `benard-rigid-k` | its wavenumber (theory 3.117) | 3.11637 | 3.117 | 2.02e-04 |
+| `benard-rigid-ra-32` | the same from 32 and 16 intervals (theory 1707.762) | 1707.29 | 1707.76 | 2.78e-04 |
+| `benard-free-ra` | critical Rayleigh number, free walls (theory 27 pi^4 / 4) | 657.511 | 657.511 | 2.00e-08 |
+| `benard-free-k` | its wavenumber (theory pi / sqrt 2) | 2.22142 | 2.22144 | 9.22e-06 |
+| `benard-marginal-free` | largest relative error of the free-wall marginal curve at k = 1 .. 5 on 128 intervals (limit 1e-3) | 0.000136734 | 0 | 1.37e-04 |
+| `benard-growth` | largest relative error of the growth rate, free walls, Ra = 400, 900, 1500 and Pr = 0.7, 3, on 32 x 16 (limit 0.02) | 0.0148028 | 0 | 1.48e-02 |
+| `benard-growth-48` | the same on 48 x 24 | 0.00873669 | 0 | 8.74e-03 |
+| `benard-march-onset` | Rayleigh number where the growth rate of the time-stepping model crosses zero, rigid walls, 32 x 16 (theory 1707.762, limit 5 %) | 1677.19 | 1707.76 | 1.79e-02 |
+| `benard-march-onset-48` | the same on 48 x 24 | 1695.94 | 1707.76 | 6.92e-03 |
+| `benard-nu-below` | Nusselt number at half the critical Rayleigh number, t = 1.5 (theory 1) | 1 | 1 | 2.54e-12 |
+| `benard-nu-3` | Nusselt number at three times critical, rigid walls, t = 2 (theory: the same at t = 1.5) | 2.26134 | 2.26134 | 7.11e-14 |
+| `shear-peak-rate` | growth rate of the fastest wave from Rayleigh's equation (theory: Michalke, 2 x 0.0949 rounded as 0.1897) | 0.189702 | 0.1897 | 1.11e-05 |
+| `shear-peak-k` | its wavenumber (theory: Michalke, 0.4446) | 0.444918 | 0.4446 | 7.15e-04 |
+| `shear-rate-at-0.4446` | growth rate at k = 0.4446 (theory: the maximum found above) | 0.189702 | 0.189702 | 3.94e-07 |
+| `shear-long` | growth rate / (k U) at k = 0.002 (theory: vortex sheet, 1) | 0.996436 | 1 | 3.56e-03 |
+| `shear-near-neutral` | growth rate at k = 0.99 (theory: 0 at k = 1) | 0.00632393 | 0 | 6.32e-03 |
+| `shear-march-0.3` | early growth rate in the time-stepping model, k = 0.3, 24 x 96 (theory: Rayleigh's equation, limit 5 %) | 0.16826 | 0.173068 | 2.78e-02 |
+| `shear-march-peak` | the same at k = 0.4446 | 0.185772 | 0.189702 | 2.07e-02 |
+| `shear-march-0.6` | the same at k = 0.6 | 0.169036 | 0.172995 | 2.29e-02 |
+| `shear-march-peak-128` | the same at k = 0.4446 on 32 x 128 | 0.187394 | 0.189702 | 1.22e-02 |
+| `shear-march-short` | early growth rate at k = 1.2, 24 x 96 (theory: no growth) | -0.111534 | 0 | 1.12e-01 |
+| `shear-saturation` | wave energy at t = 60 over its value at t = 30, displacement 0.05, viscosity 0.002, 32 x 64 (limits 1/3 and 1.5) | 0.873653 | 1 | 1.26e-01 |
+| `shear-circulation` | circulation per unit length after the roll-up (theory 2 U) | 2 | 2 | 4.48e-07 |
