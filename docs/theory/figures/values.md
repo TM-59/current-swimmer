@@ -178,3 +178,15 @@ Units: the pond is the unit square (lengths in domain widths), times in seconds,
 | `benard-march-onset-48` | the same on 48 x 24 | 1695.94 | 1707.76 | 6.92e-03 |
 | `benard-nu-below` | Nusselt number at half the critical Rayleigh number, t = 1.5 (theory 1) | 1 | 1 | 2.54e-12 |
 | `benard-nu-3` | Nusselt number at three times critical, rigid walls, t = 2 (theory: the same at t = 1.5) | 2.26134 | 2.26134 | 7.11e-14 |
+| `shear-peak-rate` | growth rate of the fastest wave from Rayleigh's equation (theory: Michalke, 2 x 0.0949 rounded as 0.1897) | 0.189702 | 0.1897 | 1.11e-05 |
+| `shear-peak-k` | its wavenumber (theory: Michalke, 0.4446) | 0.444918 | 0.4446 | 7.15e-04 |
+| `shear-rate-at-0.4446` | growth rate at k = 0.4446 (theory: the maximum found above) | 0.189702 | 0.189702 | 3.94e-07 |
+| `shear-long` | growth rate / (k U) at k = 0.002 (theory: vortex sheet, 1) | 0.996436 | 1 | 3.56e-03 |
+| `shear-near-neutral` | growth rate at k = 0.99 (theory: 0 at k = 1) | 0.00632393 | 0 | 6.32e-03 |
+| `shear-march-0.3` | early growth rate in the time-stepping model, k = 0.3, 24 x 96 (theory: Rayleigh's equation, limit 5 %) | 0.16826 | 0.173068 | 2.78e-02 |
+| `shear-march-peak` | the same at k = 0.4446 | 0.185772 | 0.189702 | 2.07e-02 |
+| `shear-march-0.6` | the same at k = 0.6 | 0.169036 | 0.172995 | 2.29e-02 |
+| `shear-march-peak-128` | the same at k = 0.4446 on 32 x 128 | 0.187394 | 0.189702 | 1.22e-02 |
+| `shear-march-short` | early growth rate at k = 1.2, 24 x 96 (theory: no growth) | -0.111534 | 0 | 1.12e-01 |
+| `shear-saturation` | wave energy at t = 60 over its value at t = 30, displacement 0.05, viscosity 0.002, 32 x 64 (limits 1/3 and 1.5) | 0.873653 | 1 | 1.26e-01 |
+| `shear-circulation` | circulation per unit length after the roll-up (theory 2 U) | 2 | 2 | 4.48e-07 |

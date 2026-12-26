@@ -15,6 +15,7 @@ test_pipe
 test_venturi
 test_stokes
 test_benard
+test_shear
 wake-wall-study
 test-results/
 .tm-ctest/

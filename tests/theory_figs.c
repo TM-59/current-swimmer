@@ -7,6 +7,7 @@
 #include "../src/journey.h"
 #include "../src/pipe.h"
 #include "../src/render.h"
+#include "../src/shear.h"
 #include "../src/stokes.h"
 #include "../src/svg.h"
 #include "../src/swimmer.h"
@@ -1892,6 +1893,125 @@ static void fig_benard(void)
           benard_nusselt_after(&rolling, 2.0), benard_nusselt_after(&rolling, 1.5));
 }
 
+/* Growth rate of one wave in the time-stepping shear layer on an nx by ny grid: half the rate of
+ * its energy between t = 12 and t = 24, from a displacement of 1e-5, without viscosity. */
+typedef struct {
+    int nx;
+    int ny;
+} ShearGrid;
+
+static double shear_growth(ShearGrid grid, double k)
+{
+    ShearFlow *flow = malloc(sizeof *flow);
+    const ShearSpec spec = {grid.nx, grid.ny, 2.0 * PI / k, 16.0, 0.0};
+    must(!flow || shear_init(flow, &spec) != 0);
+    shear_seed(flow, 1e-5);
+    double start = 0.0, since = 0.0;
+    while (flow->time < 24.0) {
+        if (start == 0.0 && flow->time >= 12.0) {
+            start = shear_wave_energy(flow);
+            since = flow->time;
+        }
+        must(shear_step(flow, shear_dt(flow)) != 0);
+    }
+    double rate = 0.5 * log(shear_wave_energy(flow) / start) / (flow->time - since);
+    free(flow);
+    return rate;
+}
+
+static void fig_shear(void)
+{
+    const int steps = 2000;
+    const ShearGrid coarse = {24, 96}, fine = {32, 128};
+    int count = 0;
+    for (int i = 1; i <= 20; i++, count++) {
+        double k = 0.05 * i;
+        xs[count] = (float)k;
+        ya[count] = (float)shear_rayleigh(k, steps);
+        yb[count] = (float)fmax(shear_growth(coarse, k), 0.0);
+    }
+    Series sg[] = {{"Rayleigh's eq.", ya, "#1f77b4"}, {"model", yb, "#2ca02c"}};
+    plot("shear-growth.svg", "Growth rate of a wave on the tanh shear layer (24 x 96 grid)",
+         "wavenumber k delta", "growth rate (U / delta)", count, sg, 2);
+    count = 0;
+    for (int i = 1; i <= 30; i++, count++) {
+        double k = 0.01 * i;
+        xs[count] = (float)k;
+        ya[count] = (float)shear_rayleigh(k, steps);
+        yb[count] = (float)k;
+    }
+    Series ss[] = {{"tanh layer", ya, "#1f77b4"}, {"vortex sheet k U", yb, "#d62728"}};
+    plot("shear-sheet.svg", "Long waves: the tanh layer against the vortex sheet",
+         "wavenumber k delta", "growth rate (U / delta)", count, ss, 2);
+    ShearPeak peak;
+    must(shear_fastest(steps, &peak) != 0);
+    value("shear-peak-rate",
+          "growth rate of the fastest wave from Rayleigh's equation (theory: Michalke, 2 x 0.0949 "
+          "rounded as 0.1897)",
+          peak.rate, 0.1897);
+    value("shear-peak-k", "its wavenumber (theory: Michalke, 0.4446)", peak.wavenumber, 0.4446);
+    value("shear-rate-at-0.4446", "growth rate at k = 0.4446 (theory: the maximum found above)",
+          shear_rayleigh(0.4446, steps), peak.rate);
+    value("shear-long", "growth rate / (k U) at k = 0.002 (theory: vortex sheet, 1)",
+          shear_rayleigh(0.002, steps) / 0.002, 1.0);
+    value("shear-near-neutral", "growth rate at k = 0.99 (theory: 0 at k = 1)",
+          shear_rayleigh(0.99, steps), 0.0);
+    value("shear-march-0.3",
+          "early growth rate in the time-stepping model, k = 0.3, 24 x 96 (theory: Rayleigh's "
+          "equation, limit 5 %)",
+          shear_growth(coarse, 0.3), shear_rayleigh(0.3, steps));
+    value("shear-march-peak", "the same at k = 0.4446", shear_growth(coarse, 0.4446),
+          shear_rayleigh(0.4446, steps));
+    value("shear-march-0.6", "the same at k = 0.6", shear_growth(coarse, 0.6),
+          shear_rayleigh(0.6, steps));
+    value("shear-march-peak-128", "the same at k = 0.4446 on 32 x 128", shear_growth(fine, 0.4446),
+          shear_rayleigh(0.4446, steps));
+    value("shear-march-short", "early growth rate at k = 1.2, 24 x 96 (theory: no growth)",
+          shear_growth(coarse, 1.2), 0.0);
+
+    ShearFlow *flow = malloc(sizeof *flow);
+    const ShearSpec free_run = {32, 96, 2.0 * PI / 0.4446, 16.0, 0.0};
+    must(!flow || shear_init(flow, &free_run) != 0);
+    shear_seed(flow, 1e-5);
+    double rate = shear_rayleigh(0.4446, steps), anchor = 0.0;
+    count = 0;
+    for (int i = 0; i <= 144; i++, count++) {
+        while (flow->time < 0.5 * i) {
+            must(shear_step(flow, shear_dt(flow)) != 0);
+        }
+        xs[count] = (float)flow->time;
+        ya[count] = (float)log10(fmax(shear_wave_energy(flow), 1e-30));
+        if (i == 40) {
+            anchor = ya[count] - 2.0 * rate * flow->time / log(10.0);
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        yb[i] = (float)(anchor + 2.0 * rate * xs[i] / log(10.0));
+    }
+    ya[0] = ya[1];
+    Series se[] = {{"time stepping", ya, "#1f77b4"}, {"Rayleigh's rate", yb, "#d62728"}};
+    plot("shear-energy.svg", "Energy of the wave k = 0.4446 from a displacement of 1e-5",
+         "time (delta / U)", "log10 wave energy", count, se, 2);
+
+    const ShearSpec rolled = {32, 64, 2.0 * PI / 0.4446, 16.0, 0.002};
+    must(shear_init(flow, &rolled) != 0);
+    shear_seed(flow, 0.05);
+    double at30 = 0.0;
+    while (flow->time < 60.0) {
+        if (at30 == 0.0 && flow->time >= 30.0) {
+            at30 = shear_wave_energy(flow);
+        }
+        must(shear_step(flow, shear_dt(flow)) != 0);
+    }
+    value("shear-saturation",
+          "wave energy at t = 60 over its value at t = 30, displacement 0.05, viscosity 0.002, "
+          "32 x 64 (limits 1/3 and 1.5)",
+          shear_wave_energy(flow) / at30, 1.0);
+    value("shear-circulation", "circulation per unit length after the roll-up (theory 2 U)",
+          shear_circulation(flow), 2.0);
+    free(flow);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1928,6 +2048,7 @@ int main(int argc, char **argv)
     fig_stokes();
     fig_scallop();
     fig_benard();
+    fig_shear();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;
