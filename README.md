@@ -3,11 +3,7 @@
 Steer a small underwater creature through a 2D incompressible flow, written in plain C11 (only `libm`).
 Every stroke of its tail pushes water backwards, and that wake pushes back on you.
 
-<sub>水中の生物を操作する流体力学のおもちゃ。尾を打つたびに水へ運動量を渡し、その渦が自分に返ってきます。</sub>
-
 **Theory handbook**: [docs/theory/](docs/theory/README.md) — 26 statements (Navier–Stokes and the Stable Fluids step piece by piece, the walls, numerical diffusion, the pressure projection, the disc's added mass and drag, Newton's third law, the Upstream rules, and the M2 cylinder wake: Reynolds similarity, the staggered-grid step, the penalised obstacle, twin eddies against shedding, the Strouhal number and drag, convergence), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
-
-<sub>理論の手引き: 式・前提・導出・実装箇所・検査を、全項目に図つきで説明します。</sub>
 
 ## M2: Behind a post — the Kármán vortex street
 
@@ -44,8 +40,6 @@ make play     # then open http://localhost:4204/wake.html
 |---|---|
 | ![The wake page at Re 150: vorticity, forces and St against the literature band](docs/images/wake-150.jpg) | ![The wake page at Re 30](docs/images/wake-30.jpg) |
 
-<sub>円柱の後ろのカルマン渦列。既定の水路では Re 100・150・200 のストローハル数は 0.16〜0.22。抗力は投影方法と水路寸法に依存し、開水域の文献値は原典未確認(手引き 5 頁)。</sub>
-
 ## M5: Upstream, a story in five reaches
 
 A second way to play. The pond is being drained: a sluice at the right wall pushes a jet of
@@ -68,39 +62,39 @@ order, an on/off comparison for every story number, and the per-reach crises to
 [`docs/narrative/`](docs/narrative/). `make test` re-runs some of those rows and requires them
 to match. Results and limits are in the [validation notes](docs/validation.md).
 
-## M4: 原画で泳ぐブラウザー画面
+## M4: the browser view with original artwork
 
-C11の物理計算を共有するブラウザー画面を追加した。独自生成した魚と水辺の原画2枚を
-実際に描画し、渦度の符号・流速の矢印・速度・Reを観察できる。
-ストローク中は尾が動き、放すと自分の後流の中を惰性で泳ぐ。
-キーボードと同時タッチに対応。画像の出どころ・最終生成指示・採否は
-[アート方針](docs/art-direction.md)、検査結果は[検証記録](docs/validation.md)にある。
+A browser view that shares the C11 physics was added. It draws two pieces of original fish and waterside artwork
+and lets you watch the sign of the vorticity, the flow arrows, the speed and Re.
+The tail moves during a stroke, and when you let go the fish coasts through its own wake.
+Keyboard and simultaneous touches are supported. The origin of the images, the final prompts and the decisions are in the
+[art direction](docs/art-direction.md), and the check results in the [validation notes](docs/validation.md).
 
-| 変更前：従来CのSVG出力を撮影 | 変更後：原画を描画するタイトル |
+| Before: capture of the original C SVG output | After: the title screen drawing the artwork |
 |---|---|
-| ![従来のC出力。黒い円が泳者](docs/images/before.jpg) | ![水辺と魚の原画を描画した実タイトル](docs/images/title.jpg) |
+| ![The original C output. The black circle is the swimmer](docs/images/before.jpg) | ![The real title screen drawing the waterside and fish artwork](docs/images/title.jpg) |
 
-| 渦度と流速を観察 | 絵と計算上の円盤を見比べる |
+| Watching vorticity and flow | Comparing the picture with the computed disc |
 |---|---|
-| ![実キーで泳いだあと一時停止した実画面](docs/images/swim.jpg) | ![渦度を消しModel discを表示した実画面](docs/images/model.jpg) |
+| ![The real screen paused after swimming with real keys](docs/images/swim.jpg) | ![The real screen with vorticity off and Model disc shown](docs/images/model.jpg) |
 
-<img src="docs/images/mobile.jpg" alt="390px幅の実ブラウザーで2本の指により泳いだあと一時停止した画面" width="260">
+<img src="docs/images/mobile.jpg" alt="The screen paused after swimming with two fingers in a real 390 px wide browser" width="260">
 
-ブラウザー画面はEmscriptenを用意して次で開く（配信・公開はしない）。
+With Emscripten installed, open the browser view as follows (it is not deployed or published).
 
 ```bash
 make play
 # http://localhost:4204
 ```
 
-画面内の Enter the water で開始。Watch a swim は決まった操作の見本、Swim upstream は
-物語つきの M5、Reset water は流れと位置を初期化する。スマートフォンでは水面をタップするとそこへ泳ぎ、
-押したまま動かすと指へ向かう(要件は [docs/requirements.md](docs/requirements.md)、構成は [docs/design.md](docs/design.md))。Vorticity / Flow arrows / Model disc は表示だけを切り替える。
-魚の絵は表現で、物理は直径0.06の円盤のまま。背景の岩・水草も装飾である。
-色は相対スケールで、凡例の±値を毎フレーム表示する。
-保存機能・外部通信・音声はない。人間の初見試遊と実スマートフォンは未検証。
+Start with Enter the water on the screen. Watch a swim is a demonstration of fixed controls, Swim upstream is
+M5 with the story, and Reset water resets the flow and the position. On a smartphone, tap the water to swim there,
+and keep pressing and moving to follow your finger (requirements in [docs/requirements.md](docs/requirements.md), structure in [docs/design.md](docs/design.md)). Vorticity / Flow arrows / Model disc only switch what is shown.
+The fish picture is a depiction; the physics stays a disc of diameter 0.06. The rocks and water plants in the background are decoration too.
+The colours use a relative scale, and the legend shows the ± values every frame.
+There is no saving, no external network access and no audio. A person's first play and real smartphones are unverified.
 
-## 従来の計測表示
+## The original measurement view
 
 ![demo](docs/demo.gif)
 
@@ -142,8 +136,8 @@ make            # needs only a C compiler and make
 
 Other modes: `./current-swimmer --headless [dir]` writes the CSV and SVG charts, `--snapshot` prints one frame of the field, `--gif docs/demo.gif` writes the scripted swim as an animated GIF.
 
-ブラウザー版は `make web` で `dist/` に生成する。Emscriptenの `emcc` をPATHに置くか、
-`EMSDK` にインストール先を指定する。Cコンパイラー・Emscriptenともに外部アセットは不要。
+`make web` builds the browser version into `dist/`. Put Emscripten's `emcc` on PATH, or
+set `EMSDK` to the install location. Neither the C compiler nor Emscripten needs external assets.
 
 ## Tests
 
@@ -155,36 +149,36 @@ Other modes: `./current-swimmer --headless [dir]` writes the CSV and SVG charts,
 - a stroke moves the swimmer along its heading and sends water backwards
 - the swimmer cannot leave the pool; the renderer refuses buffers that are too small
 
-追加の検査:
+More checks:
 
 ```bash
-make bench        # 従来のCSVの全サンプルと照合
-make web          # CモデルをWASMへ。配布全体10MB以下を検査
-npm ci            # ローカルのブラウザー検査だけに使う依存
+make bench        # compare every sample of the original CSV
+make web          # build the C model to WASM and check that the whole distribution is under 10MB
+npm ci            # dependencies used only by the local browser checks
 npx playwright install chromium
-make smoke        # 実キー・同時タッチ・一時停止・リセット・画像欠落、実撮影
-make check-style  # 整形・lint・型検査(C: clang-format/clang-tidy/-Werror, Python: Ruff/mypy, shell: shfmt/ShellCheck, JS: Biome/tsc)
-make fmt          # 整形を書き戻す
+make smoke        # real keys, simultaneous touches, pause, reset, missing images, real captures
+make check-style  # formatting, lint and type checks (C: clang-format/clang-tidy/-Werror, Python: Ruff/mypy, shell: shfmt/ShellCheck, JS: Biome/tsc)
+make fmt          # write the formatting back
 ```
 
-`make test` はブラウザー接続層と元のCモデルを900ステップ・全2,304セルで
-比較する検査も含む。ブラウザー検査はCIで実行せず、既存CIはPR上のC単体検査のみ。
+`make test` also compares the browser bridge with the original C model over 900 steps and all 2,304 cells.
+The browser checks do not run in CI; the existing CI only runs the C unit checks on PRs.
 
-### ローカル専用の標準入口(M61)
+### Local-only standard entry points (M61)
 
 ```bash
-make check        # 単体・要件対応(trace)・bench・smoke をまとめて実行
-make test-unit    # make test と同じプログラム + docs/theory の契約検査
-make test-trace   # [REQ-...] を名前に持つ testcase だけ(docs/requirements.md と照合)
+make check        # unit, requirement trace, bench and smoke together
+make test-unit    # the same programs as make test + the docs/theory contract check
+make test-trace   # only testcases whose names carry [REQ-...] (joined with docs/requirements.md)
 make test-perf    # make bench
 make test-e2e     # make smoke
 ```
 
-各プログラムを CTest の testcase 1 件として登録し(`tests/ctest/CMakeLists.txt`)、
-共通のローカル runner(`tm test`。`TM_TEST_CONTEXT` で見つける)が追跡ファイルだけの一時コピーで実行する。
-結果は git 管理外の `test-results/<run_id>/<kind>.xml` と `test-results/summary.json`。
-必要なもの: `cc`・`cmake`/`ctest`・Python 3.14、smoke には `emcc` と npm の cache にある Playwright。
-置かない種類と理由は `test-inventory.json`。
+Each program is registered as one CTest testcase (`tests/ctest/CMakeLists.txt`),
+and the common local runner (`tm test`, found through `TM_TEST_CONTEXT`) runs them in a temporary copy of the tracked files only.
+Results go to `test-results/<run_id>/<kind>.xml` and `test-results/summary.json`, outside git.
+Requirements: `cc`, `cmake`/`ctest`, Python 3.14; smoke also needs `emcc` and Playwright from the npm cache.
+The kinds that are not provided, and why, are in `test-inventory.json`.
 
 ## Roadmap
 

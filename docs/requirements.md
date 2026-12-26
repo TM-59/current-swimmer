@@ -1,62 +1,62 @@
-# 要件(current-swimmer)
+# Requirements (current-swimmer)
 
-今のコード・テスト・bench の出力から起こした要件。数値の出どころはそれぞれの行に書く。
+Requirements derived from the current code, tests and bench output. Each row names where its numbers come from.
 
-## 誰が・どんな場面で・何を楽しむか
+## Who, when, and what they enjoy
 
-- 流体の手触りを試したい人が、1 画面で尾を打ち、放して自分の後流に乗る差を見る(自由に泳ぐ・見本)。
-- 物語「Upstream」: 水を抜かれる池から、年寄りのドジョウ Silt と 5 区間を遡る。押す・休むの拍子と
-  2 つの選択(管か水路か・Silt のそばに残るか去るか)が、泳いだ秒とスタミナの赤い時間を入れ替える。
-- 保存・得点・時間制限・外部通信・音声はない(`CLAUDE.md`)。
+- Someone who wants to feel how a fluid behaves beats the tail on one screen and sees the difference between stroking and letting go to ride their own wake (free swimming, demonstration).
+- The story "Upstream": from a pond being drained, swim up 5 reaches with Silt, an old loach. The rhythm of pushing and resting and
+  2 choices (the pipe or the channel; stay by Silt or leave) trade the seconds swum against the time stamina spends in the red.
+- No saving, scores, time limits, external network access or audio (`CLAUDE.md`).
 
-## 対応端末と入力
+## Supported devices and input
 
-| 端末 | 入力 |
+| Device | Input |
 |---|---|
-| PC | `W` / `Space` / `↑` で尾を打つ、`A` / `D` で向き、`P` で一時停止。画面のボタンも使える |
-| iPhone 相当(縦 375×812・横 812×375) | 水面をタップ = そこへ泳ぐ(着くか 8 秒まで、0.6 秒打って 0.26 秒滑る拍子)。押したまま・なぞる = 指へ向かって泳ぐ(離すとタップした目的地へ戻る)。Left / Stroke / Right のボタンを押したままでも泳げる。一時停止中は水面のタップで再開 |
+| PC | `W` / `Space` / `↑` beats the tail, `A` / `D` steer, `P` pauses. The on-screen buttons work too |
+| iPhone-like (portrait 375×812, landscape 812×375) | tap the water = swim there (until arriving or 8 s, a rhythm of 0.6 s of strokes and 0.26 s of gliding). Press and hold or drag = swim toward the finger (on release it goes back to the tapped target). Holding the Left / Stroke / Right buttons also swims. While paused, a tap on the water resumes |
 
-キー・ボタン・タップはどれも `turn` と `stroke` の 2 つの入力に変わるだけで、物理(`src/fluid.c`・`src/swimmer.c`)は同じ。
+Keys, buttons and taps all turn into just two inputs, `turn` and `stroke`; the physics (`src/fluid.c`, `src/swimmer.c`) is the same.
 
-## 受入条件
+## Acceptance criteria
 
-| 項目 | 基準 | 確かめ方 |
+| Item | Criterion | How to check |
 |---|---|---|
-| 物理 | 900 ステップ・2,304 セルが元の C モデルと完全一致、参照 CSV 900 行一致 | `make test`(`test_view`)・`make bench` |
-| 物語の順 | 12 seed すべて outlet → culvert → eddy → warm → taste → reeds → surge → spring、両結末に到達 | `test_story` の [order] |
-| 物語の数値 | 各 `JE_*` の効果(下の表)を数値で検査 | `test_story` の [mech] |
-| 選択の得と損 | 両方の道が outcome(秒・赤い時間)の 1 つで符号検定 p ≤ 0.05・平均差 5% 以上で勝ち、どちらも 2 指標で劣らない seed が 85% 未満。時計への一律の加算は無い | `test_story` の [choice]、`narrative-score.py` |
-| bench の行 | 8 行を作り直して JSON と一致、全通しの鍵が重複なし | `story_bench --check`(`make test`)・全行は `make story-check` |
-| 遊べる門(縦・横) | タップだけで最初の目標(第 1 区間を抜ける)まで 25 秒以内、console error 0、見える文字 14 CSS px 以上、タップ対象 44×44 CSS px 以上、横はみ出し 0、水面の canvas が画面の 50% 以上 | iPhone 相当の自動タップ検査(外部の測定器)、`make smoke` の iPhone 相当の 2 項目 |
-| 配布 | 10 MB 未満 | `make web` |
+| Physics | 900 steps and 2,304 cells match the original C model exactly; the 900 rows of the reference CSV match | `make test` (`test_view`), `make bench` |
+| Story order | all 12 seeds go outlet → culvert → eddy → warm → taste → reeds → surge → spring and reach both endings | [order] in `test_story` |
+| Story numbers | each `JE_*` effect (table below) is checked numerically | [mech] in `test_story` |
+| Gains and costs of choices | both paths win on one outcome (seconds or time in the red) with a sign test p ≤ 0.05 and a mean difference of 5% or more, and seeds where either is no worse on both metrics are under 85%. There is no flat bonus to the clock | [choice] in `test_story`, `narrative-score.py` |
+| Bench rows | 8 rows are rebuilt and match the JSON; the keys across the whole run have no duplicates | `story_bench --check` (`make test`); every row with `make story-check` |
+| Playability gate (portrait and landscape) | taps alone reach the first goal (leaving the first reach) within 25 s, 0 console errors, visible text 14 CSS px or more, tap targets 44×44 CSS px or more, 0 horizontal overflow, the water canvas covers 50% or more of the screen | an automatic tap check on an iPhone-like screen (an external measurement tool), and the 2 iPhone-like items of `make smoke` |
+| Distribution | under 10 MB | `make web` |
 
-## 物語の数値(`src/journey.c`)
+## Story numbers (`src/journey.c`)
 
-| 場面 | 効果 |
+| Scene | Effect |
 |---|---|
-| outlet | Silt がいる間、尾を打つ消費 ×0.60 |
-| culvert: 管 | 第 2 区間の噴流 ×1.30 |
-| culvert: 水路 | 噴流 ×0.60・消費 ×0.40、途中の堰で輪の中に 18 秒(泳ぐ時間、流れは止まらない)とどまる |
-| eddy | スタミナを 1.5 まで満たし、温い水(第 4 区間)の終わりまで上限 1.5 |
-| taste | 第 4 区間の回復 ×0.12 |
-| reeds: 残る | スタミナ満タン、Silt のそばの輪に 22 秒とどまる、第 5 区間の回復 ×1.40、堰板は葦を出たときに外れ噴流 ×1.30 |
-| reeds: 去る | とどまらない、堰板は中間点で外れ噴流 ×1.22 |
+| outlet | while Silt is there, stroke cost ×0.60 |
+| culvert: pipe | the jet of reach 2 ×1.30 |
+| culvert: channel | jet ×0.60, cost ×0.40, and the swimmer stays in a ring at a weir on the way for 18 s (swimming time; the flow does not stop) |
+| eddy | stamina filled to 1.5, with a cap of 1.5 until the end of the warm water (reach 4) |
+| taste | recovery in reach 4 ×0.12 |
+| reeds: stay | full stamina, stays in the ring by Silt for 22 s, recovery in reach 5 ×1.40; the last board comes out on leaving the reeds, jet ×1.30 |
+| reeds: leave | does not stay; the board comes out at the midpoint, jet ×1.22 |
 
-流されて取った距離のうち 0.2 を失うと「流された」(輪の中にとどまっている間は数えない)。そのつど噴流 ×0.85、区間に 10 秒かかるごとにも ×0.85。
+Losing 0.2 of the distance gained while being carried counts as "swept back" (not counted while staying in a ring). Each time, jet ×0.85, and also ×0.85 for every 10 s a reach takes.
 
-## 要件 ID とテストの対応(M61)
+## Requirement IDs and tests (M61)
 
-`make check` の trace は、下の ID を名前に持つ CTest の testcase(`tests/ctest/CMakeLists.txt`)だけを集める。
-対応は名前の宣言で、要件を満たすことの意味的な証明ではない。
+The trace in `make check` collects only the CTest testcases (`tests/ctest/CMakeLists.txt`) whose names carry the IDs below.
+The links are declared by name and are not a semantic proof that the requirement holds.
 
 ### REQ-pool-physics
-池の流体と円盤の泳ぎ手(`src/fluid.c`・`src/swimmer.c`)が元の C モデルと一致する。900 ステップ・2,304 セル・参照 CSV 900 行。
-対応: `test_fluid`・`test_view`。
+The pond fluid and the disc swimmer (`src/fluid.c`, `src/swimmer.c`) match the original C model: 900 steps, 2,304 cells, 900 rows of the reference CSV.
+Covered by: `test_fluid`, `test_view`.
 
 ### REQ-story
-物語「Upstream」の順・各 `JE_*` の効果・選択の得と損・bench の 8 行が今のコードの出力と一致する。
-対応: `test_story`・`story_bench --check`。
+The order of the story "Upstream", each `JE_*` effect, the gains and costs of choices and the 8 bench rows match the output of the current code.
+Covered by: `test_story`, `story_bench --check`.
 
 ### REQ-wake
-円柱の後流(`src/wake.c`)で Re 100/150/200 の St が 0.16..0.22、平均 C_D が 1.3..1.9、Re 30 で渦が出ない。
-対応: `test_wake`。
+In the cylinder wake (`src/wake.c`), St at Re 100/150/200 is 0.16..0.22, the mean C_D is 1.3..1.9, and no vortices shed at Re 30.
+Covered by: `test_wake`.

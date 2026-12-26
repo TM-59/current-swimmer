@@ -1,152 +1,152 @@
-# M5 検証記録: Upstream(物語の層)
+# M5 validation record: Upstream (the story layer)
 
-2026-11-02 JST。対象Issue #7、ブランチ `m5/scenario-depth`。
+2026-11-02 JST. Issue #7, branch `m5/scenario-depth`.
 
-## 実装と判断
+## Implementation and decisions
 
-`src/journey.c` を流体(`fluid.c`)・円盤(`swimmer.c`)の上に足した。物理の式・定数は変えていない。
-物語が動かすのは右壁の水門の噴流の強さと、ストロークに使うスタミナの収支だけで、効果ごとに
-`JE_*` のビット 1 つで外せる。場面は「区間の開始・区間の通過・最後の区間の中間点」で開き、
-死んだ回数のような遊び方で順が割れる条件は使っていない。台詞は `web/app.js`。
+`src/journey.c` was added on top of the fluid (`fluid.c`) and the disc (`swimmer.c`). The physics equations and constants are unchanged.
+The story moves only the strength of the sluice jet at the right wall and the stamina budget spent on strokes, and each effect
+can be removed with one `JE_*` bit. Scenes open at "the start of a reach, passing a reach, the midpoint of the last reach";
+no condition that splits the order by play style, such as the number of deaths, is used. The lines are in `web/app.js`.
 
-| 場面 | 数値 |
+| Scene | Numbers |
 |---|---|
-| outlet(Silt が拍子を取る) | ストロークの消費 ×0.60(Silt がいる間) |
-| culvert(管か水路か) | 管: 噴流 ×1.30 / 水路: 消費 ×0.70、堰で 45 秒待つ |
-| eddy(石の陰の渦) | スタミナを 1.25 まで満たす(次の区間) |
-| taste(温室の排水) | 回復 ×0.32(第 4 区間) |
-| reeds(Silt が葦で止まる) | 以後 Silt なし。残る: 45 秒待ちスタミナ満タン・回復 ×1.40 / 去る: 待ちなし |
-| surge(最後の堰板) | 中間点から噴流 ×1.30(去った道は ×1.15) |
+| outlet (Silt keeps the rhythm) | stroke cost ×0.60 (while Silt is there) |
+| culvert (pipe or channel) | pipe: jet ×1.30 / channel: cost ×0.70, wait 45 s at the weir |
+| eddy (the eddy behind a stone) | stamina filled to 1.25 (next reach) |
+| taste (greenhouse runoff) | recovery ×0.32 (reach 4) |
+| reeds (Silt stops in the reeds) | no Silt afterwards. Stay: wait 45 s, full stamina, recovery ×1.40 / Leave: no wait |
+| surge (the last board) | jet ×1.30 from the midpoint (×1.15 on the leaving path) |
 
-流されて取った距離のうち 0.2 を失うと「流された」(失敗)。位置は戻さず、そのつど噴流 ×0.85
-(池が空になっていく)。区間に 10 秒かかるごとにも ×0.85 で、詰みは起きない。
+Losing 0.2 of the distance gained while being carried counts as "swept back" (a failure). The position is not reset, and each time the jet ×0.85
+(the pond is emptying). Every 10 s a reach takes also gives ×0.85, so there is no dead end.
 
-## 自動検査
+## Automatic checks
 
-| コマンド・経路 | 実測 |
+| Command or path | Measured |
 |---|---|
-| `make test`(Debian 13 の gcc 14 / glibc 2.41 のコンテナ) | 流体 8 群・GIF・ビュー 900 ステップ一致に加え、`test_story` の [order] 12 seed・[mech] 7 本・[quiet] 2 本、`story_bench --check` の 8 行が JSON と一致・全通しの鍵 160 本が重複なし。所要 29 秒 |
-| `make story`(12 プロセス) | 320 通し、2 分 22 秒。`make story-check` で全行を作り直してバイト一致 |
-| `make bench` | 既存の 18 秒の経路 900 標本が参照 CSV と一致(最高速 0.34419、Re 51.63) |
-| `make smoke` | Chromium で 14 項目。Upstream を実キー操作で最後まで(場面 8 つが設計順、重い場面 2 つと結末で帯なし、結末から再開)、390 px で場面の文字 14 px 以上・ボタン 44 px 以上・横はみ出し 0。page error 0・外部通信 0 |
-| 改ざんした JSON | `story_bench --check` が 1 行の不一致で終了コード 1 |
+| `make test` (a container with Debian 13 gcc 14 / glibc 2.41) | 8 fluid groups, GIF and the view matching over 900 steps, plus `test_story` [order] 12 seeds, [mech] 7, [quiet] 2, and the 8 rows of `story_bench --check` matching the JSON with 160 keys across the whole run and no duplicates. 29 s |
+| `make story` (12 processes) | 320 runs, 2 min 22 s. `make story-check` rebuilds every row and matches byte for byte |
+| `make bench` | the existing 18 s path of 900 samples matches the reference CSV (top speed 0.34419, Re 51.63) |
+| `make smoke` | 14 items in Chromium. Upstream to the end with real keys (the 8 scenes in the designed order, no banner on the 2 heavy scenes and the ending, restart from the ending); at 390 px scene text 14 px or more, buttons 44 px or more, 0 horizontal overflow. 0 page errors, 0 external requests |
+| Tampered JSON | `story_bench --check` exits with code 1 on one mismatching row |
 
-## 物語の効き目(`docs/narrative/ablation.json`、20 seed、既定 = 管・去る)
+## Story effects (`docs/narrative/ablation.json`, 20 seeds, default = pipe, leave)
 
-| 腕 | 時計の秒(平均) | 赤い時間の秒(平均) |
+| Arm | Clock seconds (mean) | Seconds in the red (mean) |
 |---|---|---|
-| 物語の数値あり | 66.1 | 8.74 |
-| 全部外す | 87.5 | 14.15 |
-| outlet だけ外す | 116.5 | 17.73 |
-| eddy だけ外す | 76.8 | 11.65 |
-| taste だけ外す | 56.3 | 7.47 |
-| reeds の別れだけ外す | 46.6 | 5.58 |
-| surge だけ外す | 62.1 | 8.19 |
-| 水路(管の代わり) | 98.7 | 7.49 |
-| 残る(去る代わり) | 102.8 | 6.66 |
+| With the story numbers | 66.1 | 8.74 |
+| All removed | 87.5 | 14.15 |
+| Only outlet removed | 116.5 | 17.73 |
+| Only eddy removed | 76.8 | 11.65 |
+| Only taste removed | 56.3 | 7.47 |
+| Only the reeds parting removed | 46.6 | 5.58 |
+| Only surge removed | 62.1 | 8.19 |
+| Channel (instead of pipe) | 98.7 | 7.49 |
+| Stay (instead of leave) | 102.8 | 6.66 |
 
-どちらの選択も、一方が時計で得をし、他方が赤い時間で得をする(符号検定は採点器で確認)。
+For both choices, one option gains on the clock and the other on time in the red (sign tests confirmed by the scorer).
 
-## 緊張曲線(`docs/narrative/tension.json`、16 seed × 8 通し = 128 通し)
+## Tension curve (`docs/narrative/tension.json`, 16 seeds × 8 runs = 128 runs)
 
-区間ごとの危機(スタミナ 12% 未満か流された)の出た通し: 0.00 / 0.85 / 0.00 / 0.70 / 0.92。
-全通し完走、流されない通しは 3/128、1 通しあたり流された平均 5.16 回。
+Runs with a crisis (stamina under 12% or swept back) per reach: 0.00 / 0.85 / 0.00 / 0.70 / 0.92.
+Every run finished; 3/128 runs were never swept back, and runs were swept back 5.16 times on average.
 
-## 2026-11-02 追記: #11 遊べる門と #12 選択の代償
+## 2026-11-02 addendum: #11 playability gate and #12 cost of choices
 
-- #12: 水路の堰と「残る」の 45 秒は時計への一律の加算で、遊びのどこにも効かなかった。加算を外し、
-  堰(水路の 2 つ目の目印)と葦(残った道の第 5 区間の最初)を「輪」にした。半径 0.14 の中にいる間だけ
-  必要秒(堰 18 秒・葦 22 秒)が進み、流れも時計も止まらない。残った道は葦を出た瞬間に最後の堰板が外れる
-  (噴流 ×1.30)、去った道は中間点で ×1.22。水路は噴流 ×0.60・消費 ×0.40、管は ×1.30。
-  あわせて、自動の泳者の揺れと拍子を区間ごとの種に分けた(選択がたまたま後の全区間を変えないように。
-  以前の比較で eddy・taste に出ていた差の一部はこの偶然だった)。eddy の蓄え 1.5 は温い水の終わりまで続き、
-  温い水の回復は ×0.12、去った道の堰板は ×1.22。
-- `test_story` の [choice] が ablation.json から、両方の道が秒と赤い時間の 1 つずつで勝ち(符号検定 p ≤ 0.05・
-  平均差 5% 以上)、どちらも 2 指標で劣らない seed が 85% 未満であることを強制する。
+- #12: the 45 s of the channel weir and of "stay" were a flat addition to the clock and had no effect on play. The addition was removed, and
+  the weir (the second mark of the channel) and the reeds (the first mark of reach 5 on the staying path) became "rings". The needed seconds (weir 18 s, reeds 22 s)
+  advance only while inside a radius of 0.14, and neither the flow nor the clock stops. On the staying path the last board comes out the moment the swimmer leaves the reeds
+  (jet ×1.30); on the leaving path at the midpoint, ×1.22. The channel is jet ×0.60 and cost ×0.40, the pipe ×1.30.
+  At the same time, the automatic swimmer's wobble and rhythm were given separate seeds per reach (so a choice does not change all later reaches by chance;
+  part of the differences seen for eddy and taste in the earlier comparison was this chance). The eddy reserve of 1.5 lasts until the end of the warm water,
+  recovery in the warm water is ×0.12, and the board on the leaving path is ×1.22.
+- [choice] in `test_story` enforces from ablation.json that both paths win on one of seconds and time in the red (sign test p ≤ 0.05,
+  mean difference of 5% or more), and that seeds where either is no worse on both metrics are under 85%.
 
-| 腕(20 seed の平均) | 秒 | 赤い時間の秒 |
+| Arm (mean of 20 seeds) | Seconds | Seconds in the red |
 |---|---|---|
-| 物語の数値あり(管・去る) | 67.3 | 8.89 |
-| 全部外す | 95.2 | 15.41 |
-| outlet / eddy / taste / reeds / surge だけ外す | 106.1 / 85.6 / 58.5 / 45.7 / 61.5 | 17.56 / 13.81 / 7.78 / 5.74 / 7.94 |
-| 水路(管の代わり) | 76.6 | 5.80 |
-| 残る(去る代わり) | 75.5 | 5.99 |
+| With the story numbers (pipe, leave) | 67.3 | 8.89 |
+| All removed | 95.2 | 15.41 |
+| Only outlet / eddy / taste / reeds / surge removed | 106.1 / 85.6 / 58.5 / 45.7 / 61.5 | 17.56 / 13.81 / 7.78 / 5.74 / 7.94 |
+| Channel (instead of pipe) | 76.6 | 5.80 |
+| Stay (instead of leave) | 75.5 | 5.99 |
 
-管は 16/20 seed で速く、水路は 19/20 で赤い時間が短い。去るは 16/20 で速く、残るは 18/20 で赤い時間が短い。緊張曲線: 区間ごとの危機の出た通し 0.00 / 0.94 / 0.00 / 0.20 / 0.87、
-128 通し全完走、流されない通し 3/128。
+The pipe is faster on 16/20 seeds and the channel has less time in the red on 19/20. Leave is faster on 16/20 and stay has less time in the red on 18/20. Tension curve: runs with a crisis per reach 0.00 / 0.94 / 0.00 / 0.20 / 0.87;
+all 128 runs finished, 3/128 never swept back.
 
-- #11: ブラウザーの全文字を 14 CSS px 以上、全ボタン・チェックボックス・`summary` を 44×44 CSS px 以上にし、
-  縦持ちは水面の canvas を幅いっぱい・高さ min(122vw, 62svh)、横持ちは左に水面・右に操作にした。
-  水面のタップ・押したままで泳げる(`docs/design.md`)。`window.__tmGate` を置いた。
-  `make smoke` に 375×812・812×375(DPR 3・タッチのみ)の 2 項目を足し、文字・タップ対象・canvas の占有・
-  タップだけで第 1 区間を抜けることを検査する。
-- 実 iPhone・Safari・人の初見試遊は未検証。
+- #11: every text in the browser is 14 CSS px or more, and every button, checkbox and `summary` is 44×44 CSS px or more;
+  in portrait the water canvas fills the width with a height of min(122vw, 62svh), and in landscape the water is on the left and the controls on the right.
+  Tapping and holding on the water swims (`docs/design.md`). `window.__tmGate` was added.
+  `make smoke` got 2 items at 375×812 and 812×375 (DPR 3, touch only) that check text, tap targets, the canvas share
+  and leaving the first reach with taps alone.
+- Real iPhones, Safari and a person's first play are unverified.
 
-## 限界
+## Limits
 
-- 自動操作は人に近い方針(閾値・拍子は通しごとの種)で、人の初見試遊は未検証。
-- ビート表の感情値は作者の自己採点で、別の担当の見直しは未。
-- JSON の行は Debian 13 の libm で作ったもの。別の glibc では一致しない場合がある(CI は同じコンテナで検査)。
-- 実スマートフォン・実 GPU・Safari は未検証。
+- The automatic control follows a human-like policy (thresholds and rhythm seeded per run); a person's first play is unverified.
+- The emotion values in the beat table are the author's own scores, not yet reviewed by someone else.
+- The JSON rows were made with the Debian 13 libm. Another glibc may not match (CI checks in the same container).
+- Real smartphones, real GPUs and Safari are unverified.
 
-# M4 検証記録
+# M4 validation record
 
-2026-10-23 JST。対象Issue #8、ブランチ `m4/swimmer-art`。
+2026-10-23 JST. Issue #8, branch `m4/swimmer-art`.
 
-## 実装と判断
+## Implementation and decisions
 
-従来は端末・SVG・GIFだけで原画を描画する面がなかったため、C11のモデルを共有する
-ローカルのブラウザー表示層を追加した。独自生成原画は2枚生成・2枚採用。
-既存の端末版、CSV、SVG、GIFのコードと参照データには変更を加えていない。
-保存機能は元からない。新しい物語・敵・目的は今回の範囲に加えなかった。
+There used to be only the terminal, SVG and GIF, with no surface that could draw artwork, so a local browser display layer
+that shares the C11 model was added. Two original images were generated and both adopted.
+The code and reference data of the existing terminal version, CSV, SVG and GIF were not changed.
+There never was a saving feature. No new story, enemy or goal was added in this scope.
 
-## 自動検査
+## Automatic checks
 
-| コマンド・経路 | 実測 |
+| Command or path | Measured |
 |---|---|
-| `make test`（ネイティブC） | 既存の流体8群・GIF4群が成功、新しい接続層も900ステップの全2,304セルで元のC計算と完全一致。リセット後の水・時刻も0 |
-| 同じ `test_view.c` をemccでビルドしてNode実行 | 900ステップ・全セルの完全一致、リセットも成功 |
-| `make bench` | 18秒・900行すべてが保存済みCSVと一致。peak speed 0.34419 domain/s、peak Re 51.63 |
-| `make web` | WASM 17,953 B、原画を含む配布全体328,843 B・7ファイル。10MB以下 |
-| `make smoke` | Chromium、10項目成功。サブパス起動、画像読込、実キーでストローク・旋回・惰性、一時停止、表示切替、フォーカス喪失で入力解除、リセット、デモから手動へ移行、390pxで同時タッチ、画像2枚欠落時の動作 |
+| `make test` (native C) | the existing 8 fluid groups and 4 GIF groups pass, and the new bridge matches the original C computation exactly in all 2,304 cells over 900 steps. Water and time after reset are 0 too |
+| the same `test_view.c` built with emcc and run in Node | exact match in every cell over 900 steps; reset also works |
+| `make bench` | all 900 rows of 18 s match the saved CSV. peak speed 0.34419 domain/s, peak Re 51.63 |
+| `make web` | WASM 17,953 B; the whole distribution including the artwork is 328,843 B in 7 files. Under 10MB |
+| `make smoke` | Chromium, 10 items pass. Start under a sub-path, image loading, stroke, turn and coasting with real keys, pause, display toggles, input released on focus loss, reset, switching from the demo to manual, simultaneous touches at 390 px, behaviour with both images missing |
 
-通常ページはpage error 0・HTTPエラー0・外部通信0。画像欠落の検査は意図した404で、
-警告と円盤・向きの線を表示して計算と操作を続けられた。
-モバイル検査ではChromium DevToolsの実タッチ入力で2点を同時に押し、
-放した後に入力が残らず、横方向のはみ出しも0だった。実機の代用とはしない。
+The normal page had 0 page errors, 0 HTTP errors and 0 external requests. The missing-image check used intended 404s;
+the warning, the disc and the heading line were shown, and the computation and controls continued.
+The mobile check pressed 2 points at once with real touch input from Chromium DevTools;
+no input remained after release and there was 0 horizontal overflow. It is not treated as a substitute for a real device.
 
-この実行環境には標準Cヘッダーがなかったため、標準ヘッダーと起動オブジェクトを
-一時領域へ展開し、Clang 24 + 既存のシステムリンカーでネイティブ検査を行った。
-実行時の `make` には一時ツールチェーンを `CC` で指定した。システムへインストール
-していない。Pythonスクリプトは3.14.4。ブラウザー用の物理コードはEmscriptenで検査した。
+This environment had no standard C headers, so the standard headers and start-up objects were extracted
+into a temporary directory and the native checks ran with Clang 24 + the existing system linker.
+The temporary toolchain was given to `make` through `CC`. Nothing was installed into the system.
+The Python scripts ran on 3.14.4. The browser physics code was checked with Emscripten.
 
-変更前・変更後の参照CSVはバイト単位でも一致した（下記はSHA-256の先頭12桁）。
+The reference CSV before and after the change matched byte for byte (below, the first 12 hex digits of SHA-256).
 
 ```text
 SHA-256 prefix: docs/run.csv / baseline/run.csv
 a11288283b6d / a11288283b6d
 ```
 
-ローカル下書きのテスト観点は採否を見直した。原画表示と画像欠落時の継続動作を採用。
-本作にいない「敵」の表示、配布10MB境界での実行時フォールバック、README画像数そのものを
-動作検査にする案は不適合なので採用しなかった。容量制約はビルド時の実測で検査する。
+The test ideas from the local draft were reviewed. Showing the artwork and continuing when an image is missing were adopted.
+Showing "enemies" (which this work does not have), a run-time fallback at the 10MB distribution limit, and making the number of README images itself
+a behaviour check did not fit, so they were not adopted. The size limit is checked by measurement at build time.
 
-## 実画面
+## Real screens
 
-| ファイル | 画面・容量 |
+| File | Screen and size |
 |---|---|
-| `docs/images/before.jpg` | 従来のC生成SVGをブラウザーで実表示した比較画像、26,605 B |
-| `docs/images/title.jpg` | 原画2枚を使う導入、97,398 B |
-| `docs/images/swim.jpg` | 実キーで泳いだ後に一時停止、88,691 B |
-| `docs/images/model.jpg` | 同じ状態で渦度をOFF、計算上の円盤を表示、85,162 B |
-| `docs/images/mobile.jpg` | 390px幅で同時タッチ後に一時停止、63,094 B |
+| `docs/images/before.jpg` | comparison image of the original C SVG shown in a browser, 26,605 B |
+| `docs/images/title.jpg` | the intro using both images, 97,398 B |
+| `docs/images/swim.jpg` | paused after swimming with real keys, 88,691 B |
+| `docs/images/model.jpg` | the same state with vorticity OFF and the computed disc shown, 85,162 B |
+| `docs/images/mobile.jpg` | paused after simultaneous touches at 390 px width, 63,094 B |
 
-全5枚を目視確認した。変更前の比較画像は端末の写真ではなくCのSVG出力である。
-変更後の4枚は実際のWASMアプリ。撮影したタイミングの実測値をそのまま表示している。
-通常の再撮影では入力を放すフレームにより数値・ファイル容量が少し変わる。
+All 5 were inspected visually. The before image is not a photo of a terminal but the C SVG output.
+The 4 after images are the real WASM app, showing the values measured at the moment of capture.
+A normal re-capture changes the numbers and file sizes a little, depending on the frame where input is released.
 
-## 未検証
+## Unverified
 
-人間の初見試遊と絵の評価、実スマートフォンでの操作、実GPUでのfps、長時間プレイ。
-別の担当の見直しは未。アート点は材料が揃っているかの代理指標である。
-公開配信・外部サービスへの提出は実施していない。
+A person's first play and judgement of the pictures, controls on a real smartphone, fps on a real GPU, long sessions.
+Not yet reviewed by someone else. The art score is a proxy for whether the materials are in place.
+No public release or submission to external services was made.
