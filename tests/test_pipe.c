@@ -76,8 +76,8 @@ static void test_flow_rate_fourth_power(void)
         double want = theory_flow(s);
         CHECK(near(q, want, want, TOL), "R = %g: Q = %g, theory %g", radii[k], q, want);
         double ratio = q / q0, fourth = pow(radii[k], 4.0);
-        CHECK(near(ratio, fourth, fourth, TOL), "R = %g: Q/Q0 = %g, (R/R0)^4 = %g", radii[k],
-              ratio, fourth);
+        CHECK(near(ratio, fourth, fourth, TOL), "R = %g: Q/Q0 = %g, (R/R0)^4 = %g", radii[k], ratio,
+              fourth);
         compared++;
     }
     CHECK(compared >= 6, "compared %d radii, need at least 6", compared);
