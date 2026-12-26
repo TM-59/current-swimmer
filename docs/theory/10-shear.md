@@ -1,0 +1,35 @@
+# 10. Two streams: the Kelvin–Helmholtz instability
+
+Where two streams slide past each other, the layer between them does not stay flat: a ripple on it grows exponentially and rolls the layer up into a row of billows. This page is a separate model, `src/shear.c`; the pool, the swimmer, Upstream, the wake, the pipe, the Venturi tube, the syrup and the heated layer are unchanged. Units: lengths in $\delta$ (the half-thickness of the layer), speeds in $U$ (half the difference between the two streams, $\Delta U = 2U$), times in $\delta/U$. The statement follows Lord Kelvin, "Hydrokinetic solutions and observations", *Phil. Mag.* 42, 362–377 (1871); Lord Rayleigh, "On the stability, or instability, of certain fluid motions", *Proc. Lond. Math. Soc.* 11, 57–70 (1880); A. Michalke, "On the inviscid instability of the hyperbolic-tangent velocity profile", *J. Fluid Mech.* 19, 543–556 (1964); and P. G. Drazin & W. H. Reid, *Hydrodynamic Stability* (Cambridge University Press, 1981), chapters 1 and 4.
+
+[Back to the index](README.md)
+
+## S32 — Kelvin–Helmholtz: a shear layer amplifies waves longer than its thickness
+
+**Statement.** Two streams of the same fluid moving at $+U$ and $-U$, separated by an infinitely thin sheet, amplify a ripple of wavenumber $k$ on the sheet as $e^{\sigma t}$ with
+
+$$\sigma = kU = \tfrac12\,k\,\Delta U ,$$
+
+without limit as the wave gets shorter. A real layer has a thickness. For the profile $u = U\tanh(y/\delta)$ the growth rate follows the vortex-sheet line only for long waves ($k\delta \ll 1$), reaches a maximum
+
+$$\sigma_{max} = 0.1897\,\frac{U}{\delta} = 0.0949\,\frac{\Delta U}{\delta} \quad\text{at}\quad k\delta = 0.445 ,$$
+
+and falls to zero at $k\delta = 1$; waves shorter than $2\pi\delta$ do not grow at all (Michalke 1964: $0.0949$ at $k\delta = 0.4446$). The fastest wave is about 14 half-thicknesses long, and that is the spacing of the billows that appear.
+
+**Assumptions and where they break.** No viscosity: it thickens the layer as $\sqrt{\nu t}$ and damps the growth; the inviscid rate is the limit of large $U\delta/\nu$. One fluid of one density: with a heavier fluid below, gravity holds long waves down and surface tension short ones (Kelvin's original problem, wind over water), and in a stratified layer the instability needs a Richardson number below 1/4. Two dimensions and a small disturbance: the growth rate describes only the early, exponential stage; once the wave is a tenth of the layer thickness the vorticity gathers into billows, which the time-stepping model follows but the formula does not. The undisturbed streams are parallel and steady, and the layer is far from any wall (the model's walls are 8 $\delta$ away, where the fastest wave has decayed to $e^{-3.6}$).
+
+**Derivation.** A small wave on a parallel flow $U(y)$, with stream function $\phi(y)\,e^{ik(x - ct)}$, obeys Rayleigh's stability equation
+
+$$(U - c)\,(\phi'' - k^2\phi) - U''\phi = 0 ,\qquad \phi \to 0 \text{ as } y \to \pm\infty ,$$
+
+and grows at the rate $\sigma = k\,\mathrm{Im}\,c$. For the vortex sheet $U'' = 0$ on each side, $\phi = e^{\mp ky}$, and matching pressure and displacement across the sheet gives $c = \pm iU$. Rayleigh's criterion says a profile can be unstable only if $U''$ changes sign; the tanh profile has its inflection at the centre. For $u = U\tanh(y/\delta)$ the growing wave does not travel ($c = ic_i$), and $\phi = \operatorname{sech}(y/\delta)$ with $c = 0$ solves the equation exactly at $k\delta = 1$, which is the short-wave end of the unstable band.
+
+The code does not use the numbers above. *Rayleigh's equation*: with $g = \phi'/\phi$ the equation becomes $g' = k^2 + U''/(U - c) - g^2$, which is integrated by the classical Runge–Kutta method from $g = k$ far below the layer (the decaying solution) to the centre. By the symmetry of the profile the wave fits the layer when the real part of $g$ vanishes there, and bisection on $c_i$ finds that value. A golden-section search over $k$ finds the fastest wave. *Time stepping*: the two-dimensional vorticity equation $\partial_t\omega + \mathbf u\cdot\nabla\omega = \nu\nabla^2\omega$ on a grid periodic along the layer, with free-slip walls above and below: second-order differences, Arakawa's Jacobian (A. Arakawa, *J. Comput. Phys.* 1, 119–143, 1966), a third-order Runge–Kutta step (C.-W. Shu & S. Osher, *J. Comput. Phys.* 77, 439–471, 1988) and a direct solve of $\nabla^2\psi = \omega$ (a sine transform across the channel, then one periodic three-point system per sine mode). The layer is displaced sideways by a small cosine, and the growth rate is read from the energy of the cross-stream velocity in that wave once the parts of the seed that do not grow have fallen behind.
+
+![Growth rate against wavenumber for the tanh layer: Rayleigh's equation (blue) rises from zero along the vortex-sheet line σ = kU (red), peaks at 0.19 near k = 0.44 and returns to zero at k = 1; the time-stepping model (green) lies just below it](figures/shear-growth.svg)
+
+![Energy of the wave against time on a logarithmic scale: after a short adjustment the time-stepping model (blue) climbs along the straight line of Rayleigh's growth rate (red) and then bends over as the billow forms](figures/shear-energy.svg)
+
+**Code.** `shear_rayleigh` (the growth rate of one wave from Rayleigh's equation) and `shear_fastest` (its maximum); `shear_init`, `shear_seed`, `shear_dt` and `shear_step` (the time-stepping model) and `shear_wave_energy` (the energy of the seeded wave) in `src/shear.c`.
+
+**Tests.** `test_rayleigh_peak_matches_michalke` in `tests/test_shear.c`: the fastest wave from Rayleigh's equation (2000 steps) grows at a rate within ${}10^{-3}$ of 0.1897 and has a wavenumber within $2\times10^{-3}$ of 0.4446; the rate at $k = 0.4446$ itself is within ${}10^{-3}$ of 0.1897. `test_long_waves_follow_the_vortex_sheet`: at $k$ = 0.002 the rate is within 1 % of $kU$, at $k$ = 0.01 within 3 %, and $\sigma/k$ falls steadily from there through $k$ = 0.05, 0.1, 0.2, 0.4, 0.6, 0.8 to 0.9 (at least 8 wavenumbers). `test_short_waves_do_not_grow`: the rate is below 0.01 at $k = 0.99$ and exactly 0 at $k$ = 1 and 1.5. `test_early_growth_matches_linear_theory`: on a 24 × 96 grid one wave long with walls 16 apart and no viscosity, a displacement of ${}10^{-5}$ grows between $t = 12$ and $24$ at a rate within 5 % of Rayleigh's for $k$ = 0.3, 0.4446 and 0.6, and the wave of $k = 0.4446$ grows faster than the other two; a wave of $k = 1.2$ does not grow. `test_layer_rolls_up`: on a 32 × 64 grid with $\nu = 0.002$, from a displacement of 0.05, the wave energy rises more than 20 times between $t = 10$ and $30$ and then stops rising (at $t$ = 40, 50 and 60 it lies between a third of and 1.5 times its value at $t = 30$), and the circulation per unit length, which is the difference $2U$ between the streams, is 2 within ${}10^{-6}$ before and after the roll-up. `test_rejects_bad_input`: a wavenumber of zero, too few steps, a grid out of range, a channel of zero length or height, a negative viscosity and a time step that is not positive are refused. All comparisons fail on NaN.

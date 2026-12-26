@@ -76,3 +76,7 @@ Covered by: `test_stokes`.
 ### REQ-benard
 In the Rayleigh–Bénard model (`src/benard.c`), the critical Rayleigh number between rigid walls is within 1e-3 of 1707.762 at a wavenumber within 1e-3 of 3.117, between free walls within 1e-4 of 27π⁴/4 with the marginal curve within 1e-3 of (π² + k²)³/k² at five wavenumbers, the growth rate of rolls in the time-stepping model within 2 % of the linear dispersion relation for three Rayleigh and two Prandtl numbers, the time-stepping onset between rigid walls within 5 % of 1707.762, and the Nusselt number 1 within 1e-3 below the onset and above 1.5 at three times the onset.
 Covered by: `test_benard`.
+
+### REQ-shear
+In the shear-layer model (`src/shear.c`), the fastest-growing wave of the tanh layer from Rayleigh's equation grows at a rate within 1e-3 of 0.1897 U/δ at a wavenumber within 2e-3 of 0.4446/δ, long waves follow the vortex-sheet rate kU within 1 % at kδ = 0.002, waves with kδ ≥ 1 do not grow, the early growth rate in the time-stepping model is within 5 % of Rayleigh's equation at three wavenumbers, and the roll-up saturates and leaves the circulation 2U unchanged within 1e-6.
+Covered by: `test_shear`.
