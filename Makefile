@@ -25,6 +25,9 @@ test_view: src/fluid.c src/swimmer.c src/view.c tests/test_view.c
 test_wake: src/wake.c tests/test_wake.c src/wake.h
 	$(CC) $(CFLAGS) -o $@ src/wake.c tests/test_wake.c $(LDLIBS)
 
+test_pipe: src/pipe.c tests/test_pipe.c src/pipe.h
+	$(CC) $(CFLAGS) -o $@ src/pipe.c tests/test_pipe.c $(LDLIBS)
+
 test_story: $(STORY) tests/test_story.c tests/story_run.h tests/story_policy.h src/journey.h
 	$(CC) $(CFLAGS) -o $@ $(STORY) tests/test_story.c $(LDLIBS)
 
@@ -33,12 +36,13 @@ story_bench: $(STORY) tests/story_bench.c tests/story_run.h tests/story_policy.h
 
 # The story rows are compared byte for byte; generate and check them with the
 # Debian 13 toolchain of the Dockerfile so libm rounding is the same everywhere.
-test: test_fluid test_gif test_view test_story story_bench test_wake
+test: test_fluid test_gif test_view test_story story_bench test_wake test_pipe
 	./test_fluid
 	./test_gif
 	./test_view
 	./test_story
 	./test_wake
+	./test_pipe
 	./story_bench --check docs/narrative
 
 bench: current-swimmer
@@ -91,7 +95,7 @@ theory-check:
 	python3 scripts/theory_check.py
 
 clean:
-	rm -f current-swimmer test_fluid test_gif test_view test_story story_bench theory_figs test_wake
+	rm -f current-swimmer test_fluid test_gif test_view test_story story_bench theory_figs test_wake test_pipe
 	rm -rf dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----
@@ -101,7 +105,7 @@ TM_TEST_PYTHON ?= python3.14
 TM_TEST_CMAKE ?= cmake
 TM_TEST_CTEST ?= ctest
 TM_TEST_NPM_CACHE ?= $(HOME)/.npm
-TM_UNIT_BINS := test_fluid test_gif test_view test_story story_bench test_wake current-swimmer
+TM_UNIT_BINS := test_fluid test_gif test_view test_story story_bench test_wake test_pipe current-swimmer
 
 .PHONY: test-unit check test-trace test-perf test-e2e tm-ctest tm-deps test-tm-unit test-tm-trace test-tm-perf test-tm-e2e
 test-unit:
