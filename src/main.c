@@ -13,6 +13,7 @@
 #include "gif.h"
 #include "pipe.h"
 #include "render.h"
+#include "shear.h"
 #include "stokes.h"
 #include "svg.h"
 #include "swimmer.h"
@@ -838,6 +839,136 @@ static int run_benard(void)
     return 0;
 }
 
+#define BL_NX 48
+#define BL_NY 64
+#define BL_HEIGHT 16.0 /* distance between the walls, in half-thicknesses of the layer */
+#define BL_VISC 0.002  /* enough viscosity to keep the rolled-up layer smooth on this grid */
+#define BL_KICK 0.05   /* sideways displacement that starts a run */
+#define BL_STEPS 400   /* Runge-Kutta steps for Rayleigh's equation */
+enum { BL_COLS = 72 }; /* the view shows one and a half waves */
+
+/* The layer between two streams, displaced by one wave of wavenumber k. Returns 0 on success. */
+static int billows_start(ShearFlow *flow, double k)
+{
+    const ShearSpec spec = {BL_NX, BL_NY, 2.0 * 3.14159265358979323846 / k, BL_HEIGHT, BL_VISC};
+    if (shear_init(flow, &spec) != 0) {
+        return -1;
+    }
+    shear_seed(flow, BL_KICK);
+    return 0;
+}
+
+/* Advances the flow by `span` time units and returns the growth rate of the wave over them
+ * (half the rate of its energy). */
+static double billows_run(ShearFlow *flow, double span)
+{
+    double before = shear_wave_energy(flow), since = flow->time, until = flow->time + span;
+    while (flow->time < until) {
+        if (shear_step(flow, shear_dt(flow)) != 0) {
+            return 0.0;
+        }
+    }
+    double after = shear_wave_energy(flow);
+    return before > 0.0 && after > 0.0 ? 0.5 * log(after / before) / (flow->time - since) : 0.0;
+}
+
+/* One frame of the shear-layer view: the vorticity of the middle of the channel in ten shades
+ * (the upper stream runs to the right, the lower one to the left), the wave's energy, and its
+ * growth rate beside the rate from Rayleigh's equation. */
+static void print_billows(const ShearFlow *flow, double rate, const char *eol)
+{
+    const char *shade = " .:-=+*#%@";
+    char line[BL_COLS + 1];
+    line[BL_COLS] = '\0';
+    printf(" stream  -->%s", eol);
+    for (int j = 52; j >= 12; j -= 2) {
+        for (int c = 0; c < BL_COLS; c++) {
+            int level = (int)(flow->vort[c % BL_NX][j] * 10.0);
+            line[c] = shade[level < 0 ? 0 : (level > 9 ? 9 : level)];
+        }
+        printf(" %s%s", line, eol);
+    }
+    printf(" <--  stream%s", eol);
+    double k = 2.0 * 3.14159265358979323846 / flow->spec.length;
+    printf("wave k = %.2f (length %.1f)   t %.1f   wave energy %.2e%s", k, flow->spec.length,
+           flow->time, shear_wave_energy(flow), eol);
+    printf("growth rate now %+.3f   Rayleigh's equation %.3f   vortex sheet %.3f%s", rate,
+           shear_rayleigh(k, BL_STEPS), k, eol);
+}
+
+/* Kelvin-Helmholtz instability (handbook S32): two streams slide past each other and the layer
+ * between them rolls up into billows. Without a terminal it prints the fastest wave at t = 0, 20
+ * and 40. */
+static int run_billows(void)
+{
+    const double waves[] = {0.25, 0.35, 0.4446, 0.6, 0.8, 1.2};
+    ShearFlow *flow = malloc(sizeof *flow);
+    int wave = 2;
+    if (!flow || billows_start(flow, waves[wave]) != 0) {
+        free(flow);
+        return 1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        print_billows(flow, 0.0, "\n");
+        print_billows(flow, billows_run(flow, 20.0), "\n");
+        print_billows(flow, billows_run(flow, 20.0), "\n");
+        free(flow);
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved_tty);
+    tty_saved = 1;
+    if (atexit(restore_tty) != 0) {
+        restore_tty();
+        free(flow);
+        return 1;
+    }
+    struct termios raw = saved_tty;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (signal(SIGINT, on_signal) == SIG_ERR || signal(SIGTERM, on_signal) == SIG_ERR) {
+        free(flow);
+        return 1;
+    }
+    int paused = 0;
+    double rate = 0.0;
+    (void)fputs("\x1b[2J\x1b[?25l", stdout);
+    while (!stop_flag) {
+        char key;
+        int restart = 0;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                stop_flag = 1;
+            } else if (key == 'p') {
+                paused = !paused;
+            } else if (key == 'r') {
+                restart = 1;
+            } else if (key == 'w' && wave > 0) {
+                wave--;
+                restart = 1;
+            } else if (key == 's' && wave < 5) {
+                wave++;
+                restart = 1;
+            }
+        }
+        if (restart && billows_start(flow, waves[wave]) != 0) {
+            break;
+        }
+        if (!paused) {
+            rate = billows_run(flow, 0.4);
+        }
+        (void)fputs("\x1b[H", stdout);
+        print_billows(flow, rate, "\x1b[K\n");
+        printf("[w/s] longer / shorter wave  [r] start again  [p] pause  [q] quit\x1b[K\n");
+        (void)fflush(stdout);
+        struct timespec nap = {0, 50L * 1000L * 1000L};
+        nanosleep(&nap, NULL);
+    }
+    free(flow);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc >= 2 && !strcmp(argv[1], "--headless")) {
@@ -864,12 +995,15 @@ int main(int argc, char **argv)
     if (argc >= 2 && !strcmp(argv[1], "--benard")) {
         return run_benard();
     }
+    if (argc >= 2 && !strcmp(argv[1], "--billows")) {
+        return run_billows();
+    }
     if (argc == 1) {
         return run_interactive();
     }
     (void)fprintf(stderr,
                   "usage: %s [--headless [outdir] | --snapshot | --gif [file] | --karman [outdir] "
-                  "| --pipe | --venturi | --syrup | --benard]\n",
+                  "| --pipe | --venturi | --syrup | --benard | --billows]\n",
                   argv[0]);
     return 2;
 }
