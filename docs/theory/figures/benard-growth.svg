@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="sans-serif" font-size="12">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Growth rate of one pair of rolls (Pr = 1, 48 x 24 grid)</text>
+<line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
+<text x="70.0" y="362" text-anchor="middle" fill="#444">0.2</text>
+<text x="62" y="348.0" text-anchor="end" fill="#444">-17</text>
+<line x1="196.0" y1="44" x2="196.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="284.0" x2="700" y2="284.0" stroke="#e3e3e3"/>
+<text x="196.0" y="362" text-anchor="middle" fill="#444">0.6</text>
+<text x="62" y="288.0" text-anchor="end" fill="#444">-10.9</text>
+<line x1="322.0" y1="44" x2="322.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="224.0" x2="700" y2="224.0" stroke="#e3e3e3"/>
+<text x="322.0" y="362" text-anchor="middle" fill="#444">1</text>
+<text x="62" y="228.0" text-anchor="end" fill="#444">-4.75</text>
+<line x1="448.0" y1="44" x2="448.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="164.0" x2="700" y2="164.0" stroke="#e3e3e3"/>
+<text x="448.0" y="362" text-anchor="middle" fill="#444">1.4</text>
+<text x="62" y="168.0" text-anchor="end" fill="#444">1.39</text>
+<line x1="574.0" y1="44" x2="574.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="104.0" x2="700" y2="104.0" stroke="#e3e3e3"/>
+<text x="574.0" y="362" text-anchor="middle" fill="#444">1.8</text>
+<text x="62" y="108.0" text-anchor="end" fill="#444">7.53</text>
+<line x1="700.0" y1="44" x2="700.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="44.0" x2="700" y2="44.0" stroke="#e3e3e3"/>
+<text x="700.0" y="362" text-anchor="middle" fill="#444">2.2</text>
+<text x="62" y="48.0" text-anchor="end" fill="#444">13.7</text>
+<rect x="70" y="44" width="630" height="300" fill="none" stroke="#888"/>
+<text x="385" y="388" text-anchor="middle" fill="#222">Rayleigh number / 1000</text>
+<text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">growth rate (kappa / d^2)</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="70.0,242.7 101.5,224.6 133.0,209.5 164.5,196.2 196.0,184.1 227.5,173.1 259.0,162.8 290.5,153.1 322.0,144.0 353.5,135.3 385.0,127.0 416.5,119.1 448.0,111.4 479.5,104.0 511.0,96.9 542.5,89.9 574.0,83.2 605.5,76.7 637.0,70.3 668.5,64.1 700.0,58.0 "/>
+<rect x="78" y="52" width="12" height="12" fill="#1f77b4"/><text x="96" y="63" fill="#222">free walls, model</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2" points="70.0,242.4 101.5,224.5 133.0,209.4 164.5,196.1 196.0,184.0 227.5,173.0 259.0,162.7 290.5,153.0 322.0,143.8 353.5,135.1 385.0,126.8 416.5,118.8 448.0,111.1 479.5,103.7 511.0,96.6 542.5,89.6 574.0,82.9 605.5,76.3 637.0,69.9 668.5,63.7 700.0,57.6 "/>
+<rect x="228" y="52" width="12" height="12" fill="#d62728"/><text x="246" y="63" fill="#222">free walls, theory</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2" points="70.0,330.4 101.5,315.0 133.0,301.1 164.5,288.4 196.0,276.5 227.5,265.4 259.0,254.8 290.5,244.8 322.0,235.2 353.5,226.0 385.0,217.1 416.5,208.6 448.0,200.3 479.5,192.3 511.0,184.5 542.5,177.0 574.0,169.6 605.5,162.4 637.0,155.4 668.5,148.5 700.0,141.8 "/>
+<rect x="378" y="52" width="12" height="12" fill="#2ca02c"/><text x="396" y="63" fill="#222">rigid walls, model</text>
+</svg>
