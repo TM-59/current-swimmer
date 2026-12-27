@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="sans-serif" font-size="12">
-<rect width="720" height="400" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 424" width="720" height="424" font-family="sans-serif" font-size="12">
+<rect width="720" height="424" fill="#ffffff"/>
 <text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Throat pressure drop against throat area, Q = 1</text>
 <line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
 <line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
@@ -29,7 +29,7 @@
 <text x="385" y="388" text-anchor="middle" fill="#222">throat area a / A1</text>
 <text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">drop / (rho Q^2 / A1^2)</text>
 <polyline fill="none" stroke="#1f77b4" stroke-width="2" points="70.0,57.7 148.8,215.5 227.5,270.7 306.2,296.3 385.0,310.2 463.8,318.5 542.5,324.0 621.2,327.7 700.0,330.4 "/>
-<rect x="78" y="52" width="12" height="12" fill="#1f77b4"/><text x="96" y="63" fill="#222">venturi_pressure</text>
+<rect x="70" y="400" width="12" height="12" fill="#1f77b4"/><text x="88" y="411" fill="#222">venturi_pressure</text>
 <polyline fill="none" stroke="#d62728" stroke-width="2" points="70.0,57.6 148.8,215.5 227.5,270.7 306.2,296.3 385.0,310.2 463.8,318.5 542.5,324.0 621.2,327.7 700.0,330.4 "/>
-<rect x="228" y="52" width="12" height="12" fill="#d62728"/><text x="246" y="63" fill="#222">(1/a^2 - 1) / 2</text>
+<rect x="385" y="400" width="12" height="12" fill="#d62728"/><text x="403" y="411" fill="#222">(1/a^2 - 1) / 2</text>
 </svg>
