@@ -1,5 +1,5 @@
-/* Darcy's law (handbook S33). Expectations and tolerances are fixed before the model is written; every
- * comparison is written so that NaN fails. */
+/* Darcy's law (handbook S33). Expectations and tolerances are fixed before the model is written;
+ * every comparison is written so that NaN fails. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,7 +17,8 @@ static int failures;
 
 static Darcy bed;
 
-/* A column of 100 cells lying on its side, fed and drained through the ground above its two ends. */
+/* A column of 100 cells lying on its side, fed and drained through the ground above its two ends.
+ */
 static void test_flux_is_linear(void)
 {
     const double pairs[3][2] = {{1.0, 1.0}, {2e-3, 0.5}, {7.0, 30.0}};
@@ -42,8 +43,8 @@ static void test_flux_is_linear(void)
             CHECK(fabs(gradient * 100.0 * 0.02 / dp - 1.0) <= 1e-8);
         }
         double slope = gq / gg;
-        (void)printf("k = %g, mu = %g: slope %.9g, k/mu %.9g, worst point %.1e\n", k, mu, slope, k / mu,
-                     worst);
+        (void)printf("k = %g, mu = %g: slope %.9g, k/mu %.9g, worst point %.1e\n", k, mu, slope,
+                     k / mu, worst);
         CHECK(fabs(slope / (k / mu) - 1.0) <= 1e-8);
     }
 }
@@ -107,7 +108,8 @@ static void test_balance(void)
         }
     }
     CHECK(darcy_solve(&bed) > 0);
-    double in = darcy_flow(&bed, (DarcyRange){0, 40}), out = darcy_flow(&bed, (DarcyRange){80, 120});
+    double in = darcy_flow(&bed, (DarcyRange){0, 40}),
+           out = darcy_flow(&bed, (DarcyRange){80, 120});
     CHECK(in > 0.0);
     CHECK(fabs(in + out) <= 1e-8 * in);
 }
