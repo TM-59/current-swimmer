@@ -10,9 +10,13 @@ static int positive(double x) { return x > 0.0 && isfinite(x); }
 /* Vertical speed of the surface for a potential of height 1 whose second difference along the
  * channel is -bend: the water column is cut into layers and the balance of each cell is followed
  * from the bottom, keeping the ratio of the potentials of neighbouring levels. */
-static double surface_speed(double bend, double depth)
+typedef struct {
+    double bend, depth;
+} Column;
+
+static double surface_speed(Column column)
 {
-    double dz = depth / WAVES_LAYERS, s = bend * dz * dz;
+    double dz = column.depth / WAVES_LAYERS, s = column.bend * dz * dz;
     /* below / here, starting with the bottom cell, which is half as high and closed below */
     double ratio = 1.0 / (1.0 + 0.5 * s);
     for (int level = 1; level < WAVES_LAYERS; level++) {
@@ -34,7 +38,7 @@ int waves_init(Waves *w, WavesWater water)
     double fastest = 0.0;
     for (int m = 0; m < n; m++) {
         double bend = 2.0 * (1.0 - cos(turn * m / n)) / (w->dx * w->dx);
-        double speed = surface_speed(bend, water.depth);
+        double speed = surface_speed((Column){bend, water.depth});
         fastest = fmax(fastest, speed);
         for (int j = 0; j < n; j++) {
             int phase = (int)((long)m * j % n);

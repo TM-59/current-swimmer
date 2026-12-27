@@ -9,9 +9,11 @@
 #include <unistd.h>
 
 #include "benard.h"
+#include "darcy.h"
 #include "fluid.h"
 #include "gif.h"
 #include "pipe.h"
+#include "potential.h"
 #include "render.h"
 #include "shear.h"
 #include "stokes.h"
@@ -19,6 +21,7 @@
 #include "swimmer.h"
 #include "venturi.h"
 #include "wake.h"
+#include "waves.h"
 
 #define GRID 48
 #define VISC 0.0004f
@@ -969,6 +972,434 @@ static int run_billows(void)
     return 0;
 }
 
+/* Keys one by one, an empty screen, and a clean end on a signal. Returns 0, or -1. */
+static int raw_screen(void)
+{
+    tcgetattr(STDIN_FILENO, &saved_tty);
+    tty_saved = 1;
+    if (atexit(restore_tty) != 0) {
+        restore_tty();
+        return -1;
+    }
+    struct termios raw = saved_tty;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (signal(SIGINT, on_signal) == SIG_ERR || signal(SIGTERM, on_signal) == SIG_ERR) {
+        return -1;
+    }
+    (void)fputs("\x1b[2J\x1b[?25l", stdout);
+    return 0;
+}
+
+static void end_frame(void)
+{
+    (void)fflush(stdout);
+    struct timespec nap = {0, 50L * 1000L * 1000L};
+    nanosleep(&nap, NULL);
+}
+
+#define SEEP_COLS 80 /* the bed is 8 deep-units wide and 1 deep, 20 cells to the unit */
+#define SEEP_ROWS 10
+#define SEEP_DYE 24
+
+typedef struct {
+    Darcy bed;
+    double water, half; /* water level behind the dam, half the width of its base */
+    int clay;           /* 1: a wall of clay under the middle of the dam */
+    double dye[SEEP_DYE][2];
+} SeepView;
+
+static int seep_start(SeepView *view)
+{
+    if (darcy_init(&view->bed, (DarcyBed){160, 20, 0.05, 1.0, 1.0}) != 0) {
+        return -1;
+    }
+    int edge = (int)lround(view->half * 20.0);
+    for (int i = 0; i < 160; i++) {
+        if (i < 80 - edge) {
+            view->bed.ground[i] = view->water;
+        } else if (i >= 80 + edge) {
+            view->bed.ground[i] = 0.0;
+        }
+    }
+    for (int j = 0; j < 12 && view->clay; j++) {
+        view->bed.k[79 + (160 * j)] = view->bed.k[80 + (160 * j)] = 1e-3;
+    }
+    for (int k = 0; k < SEEP_DYE; k++) {
+        view->dye[k][0] = 4.0 - view->half - 0.05 - 0.06 * k;
+        view->dye[k][1] = 0.03;
+    }
+    return darcy_solve(&view->bed) > 0 ? 0 : -1;
+}
+
+/* Carries the dye with the flux for a short time; what has come up starts again. */
+static void seep_run(SeepView *view)
+{
+    const Darcy *bed = &view->bed;
+    for (int k = 0; k < SEEP_DYE; k++) {
+        double *at = view->dye[k];
+        for (int step = 0; step < 20; step++) {
+            int i = (int)(at[0] / 0.05), j = (int)(at[1] / 0.05);
+            i = i < 1 ? 1 : (i > 158 ? 158 : i);
+            j = j < 0 ? 0 : (j > 18 ? 18 : j);
+            int c = i + 160 * j;
+            double above = j > 0 ? bed->p[c - 160] : bed->ground[i];
+            if (isnan(above)) {
+                above = bed->p[c];
+            }
+            at[0] -= 0.02 * bed->k[c] * (bed->p[c + 1] - bed->p[c - 1]) / 0.1;
+            at[1] -= 0.02 * bed->k[c] * (bed->p[c + 160] - above) / 0.1;
+            at[1] = at[1] > 0.99 ? 0.99 : at[1];
+            if (at[1] < 0.0) {
+                at[0] = 4.0 - view->half - 0.05 - 0.06 * k;
+                at[1] = 0.03;
+            }
+        }
+    }
+}
+
+static void print_seep(const SeepView *view, const char *eol)
+{
+    char line[SEEP_COLS + 1];
+    line[SEEP_COLS] = '\0';
+    int edge = (int)lround(view->half * 10.0);
+    for (int r = 4; r >= 1; r--) {
+        for (int c = 0; c < SEEP_COLS; c++) {
+            int dam = c >= 40 - edge && c < 40 + edge;
+            line[c] = c < 40 - edge && view->water * 2.0 >= r - 0.5 ? '~' : ' ';
+            line[c] = dam ? '#' : line[c];
+        }
+        printf(" %s%s", line, eol);
+    }
+    /* Pressure in tenths of the water behind the dam. */
+    for (int j = 0; j < SEEP_ROWS; j++) {
+        for (int c = 0; c < SEEP_COLS; c++) {
+            double p = view->bed.p[(2 * c) + (320 * j)];
+            int tenth = view->water > 0.0 ? (int)(10.0 * p / view->water) : 0;
+            line[c] = (char)('0' + (tenth > 9 ? 9 : tenth));
+            line[c] = view->bed.k[(2 * c) + (320 * j)] < 0.1 ? 'H' : line[c];
+        }
+        for (int k = 0; k < SEEP_DYE; k++) {
+            int c = (int)(view->dye[k][0] * 10.0);
+            if ((int)(view->dye[k][1] * 10.0) == j && c >= 0 && c < SEEP_COLS) {
+                line[c] = '*';
+            }
+        }
+        printf(" %s%s", line, eol);
+    }
+    double flow = darcy_flow(&view->bed, (DarcyRange){0, 80});
+    printf("water %.2f   base %.1f   seepage %.4f%s", view->water, 2.0 * view->half, flow, eol);
+    printf("formula without a clay wall, k/mu = 1: %.4f%s",
+           view->water * darcy_dam_formula((DarcyDam){view->half, 1.0}), eol);
+}
+
+/* Darcy's law (handbook S33): the ground under a dam, its pressure in tenths and dye that seeps
+ * from the lake to the valley. Without a terminal it prints a dam with and without a clay wall. */
+static int run_seep(void)
+{
+    static SeepView view = {.water = 1.0, .half = 0.6};
+    if (seep_start(&view) != 0) {
+        return 1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        for (view.clay = 0; view.clay < 2; view.clay++) {
+            if (seep_start(&view) != 0) {
+                return 1;
+            }
+            for (int frame = 0; frame < 10; frame++) {
+                seep_run(&view);
+            }
+            print_seep(&view, "\n");
+        }
+        return 0;
+    }
+    if (raw_screen() != 0) {
+        return 1;
+    }
+    while (!stop_flag) {
+        char key;
+        int again = 0;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                stop_flag = 1;
+            }
+            if ((key == 'w' && view.water < 1.95) || (key == 's' && view.water > 0.05)) {
+                view.water += key == 'w' ? 0.1 : -0.1;
+                again = 1;
+            }
+            if ((key == 'd' && view.half < 1.95) || (key == 'a' && view.half > 0.25)) {
+                view.half += key == 'd' ? 0.1 : -0.1;
+                again = 1;
+            }
+            if (key == 'c') {
+                view.clay = !view.clay;
+                again = 1;
+            }
+        }
+        if (again && seep_start(&view) != 0) {
+            return 1;
+        }
+        seep_run(&view);
+        (void)fputs("\x1b[H", stdout);
+        print_seep(&view, "\x1b[K\n");
+        puts("[w/s] water level  [a/d] narrower / wider dam  [c] clay wall  [q] quit\x1b[K");
+        end_frame();
+    }
+    return 0;
+}
+
+#define SPLASH_COLS 80
+#define SPLASH_ROWS 15
+
+static int splash_start(Waves *w, double depth)
+{
+    if (waves_init(w, (WavesWater){40.0, depth, 9.81, 400}) != 0) {
+        return -1;
+    }
+    for (int j = 0; j < w->water.nodes; j++) {
+        double x = j * w->dx - 20.0;
+        w->height[j] = -0.05 * exp(-0.5 * x * x / 0.09);
+    }
+    return 0;
+}
+
+/* The surface, 0.5 to a column, each row 0.003, with ^ where sqrt(g d) t has come to. */
+static void print_splash(const Waves *w, const char *eol)
+{
+    char rows[SPLASH_ROWS + 1][SPLASH_COLS + 1];
+    memset(rows, ' ', sizeof rows);
+    for (int c = 0; c < SPLASH_COLS; c++) {
+        double h = 0.0;
+        for (int j = 5 * c; j < 5 * c + 5; j++) {
+            h = fabs(w->height[j]) > fabs(h) ? w->height[j] : h;
+        }
+        int r = SPLASH_ROWS / 2 - (int)lround(h / 0.003);
+        r = r < 0 ? 0 : (r >= SPLASH_ROWS ? SPLASH_ROWS - 1 : r);
+        rows[r][c] = '~';
+    }
+    double front = sqrt(w->water.gravity * w->water.depth);
+    for (int side = -1; side <= 1; side += 2) {
+        int c = (int)floor(2.0 * (20.0 + side * front * w->time));
+        if (c >= 0 && c < SPLASH_COLS) {
+            rows[SPLASH_ROWS][c] = '^';
+        }
+    }
+    for (int r = 0; r <= SPLASH_ROWS; r++) {
+        rows[r][SPLASH_COLS] = '\0';
+        printf(" %s%s", rows[r], eol);
+    }
+    WavesWater water = w->water;
+    printf("depth %.2f   t %.2f s   ^ sqrt(g d) = %.2f m/s   10 m waves %.2f m/s   1 m waves %.2f "
+           "m/s%s",
+           water.depth, w->time, front, waves_speed(&water, 4), waves_speed(&water, 40), eol);
+}
+
+/* Water waves (handbook S34): a stone drops into a channel 40 m long and the long waves run ahead.
+ * Without a terminal it prints t = 0, 2 and 5. */
+static int run_splash(void)
+{
+    static Waves w;
+    double depth = 1.0;
+    if (splash_start(&w, depth) != 0) {
+        return 1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        const double times[] = {0.0, 2.0, 5.0};
+        for (int k = 0; k < 3; k++) {
+            while (w.time < times[k]) {
+                waves_step(&w);
+            }
+            print_splash(&w, "\n");
+        }
+        return 0;
+    }
+    if (raw_screen() != 0) {
+        return 1;
+    }
+    int paused = 0;
+    while (!stop_flag) {
+        char key;
+        int again = 0;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                stop_flag = 1;
+            }
+            if (key == 'p') {
+                paused = !paused;
+            }
+            if ((key == 'w' && depth < 7.0) || (key == 's' && depth > 0.1)) {
+                depth *= key == 'w' ? 1.5 : 1.0 / 1.5;
+                again = 1;
+            }
+            again = again || key == ' ';
+        }
+        if (again && splash_start(&w, depth) != 0) {
+            return 1;
+        }
+        for (double until = w.time + 0.05; w.time < until && !paused;) {
+            waves_step(&w);
+        }
+        (void)fputs("\x1b[H", stdout);
+        print_splash(&w, "\x1b[K\n");
+        puts("[w/s] deeper / shallower  [space] another stone  [p] pause  [q] quit\x1b[K");
+        end_frame();
+    }
+    return 0;
+}
+
+#define PARADOX_COLS 38
+#define PARADOX_ROWS 15
+#define PARADOX_DYE 1400
+#define PARADOX_LINES 15
+
+/* Dye let into both flows from the same places. Positions in diameters from the middle of the
+ * cylinder. */
+typedef struct {
+    PotentialFlow perfect;
+    Wake wake;
+    double dye[2][PARADOX_DYE][2];
+    int used, next;
+    double released; /* time of the last release */
+} ParadoxView;
+
+static int paradox_start(ParadoxView *view, float reynolds)
+{
+    view->used = view->next = 0;
+    view->released = 0.0;
+    if (potential_solve(&view->perfect, (PotentialBody){64, 1.0, 0.0}) != 0) {
+        return -1;
+    }
+    return wake_init(&view->wake, 6, reynolds);
+}
+
+static void paradox_speed(ParadoxView *view, int side, const double at[2], double v[2])
+{
+    if (side == 0) {
+        const double place[2] = {2.0 * at[0], 2.0 * at[1]}; /* the panels have the radius 1 */
+        potential_velocity(&view->perfect, place, v);
+        return;
+    }
+    Vec2f u = wake_sample(&view->wake,
+                          (Vec2f){view->wake.cx + (float)at[0], view->wake.cy + (float)at[1]});
+    v[0] = u.x;
+    v[1] = u.y;
+}
+
+/* Steps both flows by the step of the wake and moves the dye with them. */
+static void paradox_run(ParadoxView *view, int steps)
+{
+    float dt = wake_dt(&view->wake);
+    for (int step = 0; step < steps; step++) {
+        wake_step(&view->wake, dt);
+        if (view->wake.t - view->released > 0.12) {
+            view->released = view->wake.t;
+            for (int k = 0; k < PARADOX_LINES; k++) {
+                int line = k - PARADOX_LINES / 2;
+                for (int side = 0; side < 2; side++) {
+                    view->dye[side][view->next][0] = -2.0;
+                    view->dye[side][view->next][1] = 0.3 * line + 0.02;
+                }
+                view->next = (view->next + 1) % PARADOX_DYE;
+                view->used = view->used < PARADOX_DYE ? view->used + 1 : PARADOX_DYE;
+            }
+        }
+        for (int side = 0; side < 2; side++) {
+            for (int k = 0; k < view->used; k++) {
+                double *at = view->dye[side][k], v[2];
+                if (at[0] < 6.0 && hypot(at[0], at[1]) > 0.5) {
+                    paradox_speed(view, side, at, v);
+                    at[0] += dt * v[0];
+                    at[1] += dt * v[1];
+                }
+            }
+        }
+    }
+}
+
+/* Left the perfect fluid, right the viscous one: 0.2 diameters to a column, 0.4 to a row. */
+static void print_paradox(ParadoxView *view, double viscous_drag, const char *eol)
+{
+    char rows[2][PARADOX_ROWS][PARADOX_COLS + 1];
+    memset(rows, ' ', sizeof rows);
+    for (int side = 0; side < 2; side++) {
+        for (int k = 0; k < view->used; k++) {
+            int c = (int)floor((view->dye[side][k][0] + 2.0) * 5.0);
+            int r = (int)floor(0.5 * PARADOX_ROWS - view->dye[side][k][1] * 2.5);
+            if (c >= 0 && c < PARADOX_COLS && r >= 0 && r < PARADOX_ROWS) {
+                rows[side][r][c] = '.';
+            }
+        }
+        for (int r = 0; r < PARADOX_ROWS; r++) {
+            for (int c = 0; c < PARADOX_COLS; c++) {
+                double x = 0.2 * (c + 0.5) - 2.0, y = 0.4 * (r + 0.5 - 0.5 * PARADOX_ROWS);
+                rows[side][r][c] = hypot(x, y) < 0.5 ? 'O' : rows[side][r][c];
+            }
+            rows[side][r][PARADOX_COLS] = '\0';
+        }
+    }
+    printf(" %-*s | %s%s", PARADOX_COLS, "no viscosity", "viscosity", eol);
+    for (int r = 0; r < PARADOX_ROWS; r++) {
+        printf(" %s | %s%s", rows[0][r], rows[1][r], eol);
+    }
+    char left[64];
+    (void)snprintf(left, sizeof left, "drag coefficient %.3f",
+                   fabs(potential_drag(&view->perfect)));
+    printf(" %-*s | drag coefficient %.2f   t %.0f%s", PARADOX_COLS, left, viscous_drag,
+           view->wake.t, eol);
+}
+
+/* d'Alembert's paradox (handbook S35): the same stream round the same cylinder without and with
+ * viscosity. Without a terminal it prints both after 40 diameters of flow at Re = 100. */
+static int run_paradox(void)
+{
+    static ParadoxView view;
+    const float numbers[] = {30.0f, 60.0f, 100.0f, 150.0f, 200.0f};
+    int chosen = 2;
+    if (paradox_start(&view, numbers[chosen]) != 0) {
+        return 1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        paradox_run(&view, (int)(40.0f / wake_dt(&view.wake)));
+        print_paradox(&view, wake_drag_coefficient(&view.wake), "\n");
+        wake_free(&view.wake);
+        return 0;
+    }
+    if (raw_screen() != 0) {
+        wake_free(&view.wake);
+        return 1;
+    }
+    double drag = 0.0;
+    while (!stop_flag) {
+        char key;
+        int before = chosen;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                stop_flag = 1;
+            }
+            if ((key == 'w' && chosen < 4) || (key == 's' && chosen > 0)) {
+                chosen += key == 'w' ? 1 : -1;
+            }
+        }
+        if (chosen != before) {
+            wake_free(&view.wake);
+            if (paradox_start(&view, numbers[chosen]) != 0) {
+                return 1;
+            }
+        }
+        paradox_run(&view, 2);
+        drag += 0.05 * (wake_drag_coefficient(&view.wake) - drag);
+        (void)fputs("\x1b[H", stdout);
+        print_paradox(&view, drag, "\x1b[K\n");
+        printf("Re %.0f on the right   [w/s] less / more viscous  [q] quit\x1b[K\n",
+               numbers[chosen]);
+        end_frame();
+    }
+    wake_free(&view.wake);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc >= 2 && !strcmp(argv[1], "--headless")) {
@@ -995,15 +1426,25 @@ int main(int argc, char **argv)
     if (argc >= 2 && !strcmp(argv[1], "--benard")) {
         return run_benard();
     }
+    if (argc >= 2 && !strcmp(argv[1], "--seep")) {
+        return run_seep();
+    }
+    if (argc >= 2 && !strcmp(argv[1], "--splash")) {
+        return run_splash();
+    }
+    if (argc >= 2 && !strcmp(argv[1], "--paradox")) {
+        return run_paradox();
+    }
     if (argc >= 2 && !strcmp(argv[1], "--billows")) {
         return run_billows();
     }
     if (argc == 1) {
         return run_interactive();
     }
-    (void)fprintf(stderr,
-                  "usage: %s [--headless [outdir] | --snapshot | --gif [file] | --karman [outdir] "
-                  "| --pipe | --venturi | --syrup | --benard | --billows]\n",
-                  argv[0]);
+    (void)fprintf(
+        stderr,
+        "usage: %s [--headless [outdir] | --snapshot | --gif [file] | --karman [outdir] "
+        "| --pipe | --venturi | --syrup | --benard | --billows | --seep | --splash | --paradox]\n",
+        argv[0]);
     return 2;
 }
