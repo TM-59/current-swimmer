@@ -31,5 +31,7 @@ raised node is stored once as a row of weights. The surface is then advanced in 
 **Tests.** `tests/test_waves.c`. `test_phase_speed`: for $kd$ = 0.1, 0.3, 1, 3 and 6 a standing wave swings with $\omega$ within 1 % of
 the relation, timed over ten zero crossings. `test_limits`: the same measured speeds are within 1 % of $\sqrt{gd}$ at $kd=0.1$ and of $\sqrt{g/k}$ at
 $kd=6$. `test_long_waves_lead`: after a splash the wave of a quarter of the wavenumber has the larger phase speed at all of
-four depths. `test_nothing_overtakes`: the disturbance ahead of $\sqrt{gd}\,t$ stays below 1 % of the splash. `test_conservation`: the volume holds within ${}10^{-12}$ and the energy within 1 % over 2000 steps.
+four depths. `test_nothing_overtakes`: the disturbance ahead of $\sqrt{gd}\,t$ stays below 1 % of the splash
+outside a margin of 1.5 for the splash itself and three widths of the front. The front is not sharp: near $k=0$ the relation is
+$\omega\approx\sqrt{gd}\,(k-d^2k^3/6)$, so it is an Airy function of the width $(\sqrt{gd}\,d^2t/2)^{1/3}$, which grows with the time. `test_conservation`: the volume holds within ${}10^{-12}$ and the energy within 1 % over 2000 steps.
 `test_invalid_waters` checks the refusals.

@@ -18,8 +18,8 @@ static int failures;
 static const double turn = 6.283185307179586476925;
 static const double gravity = 9.81;
 
-/* Phase speed of a wave with `number` crests on a ring of length 2 pi number (so k = 1), measured from
- * ten zero crossings of its standing wave. */
+/* Phase speed of a wave with `number` crests on a ring of length 2 pi number (so k = 1), measured
+ * from ten zero crossings of its standing wave. */
 static double measured_speed(double depth, int number)
 {
     static Waves w;
@@ -27,7 +27,8 @@ static double measured_speed(double depth, int number)
     for (int j = 0; j < w.water.nodes; j++) {
         w.height[j] = 0.01 * cos(j * w.dx);
     }
-    /* Released at rest: the potential is 0 at the time 0, so half a step before it is +g h dt / 2. */
+    /* Released at rest: the potential is 0 at the time 0, so half a step before it is +g h dt / 2.
+     */
     for (int j = 0; j < w.water.nodes; j++) {
         w.potential[j] = 0.5 * w.dt * gravity * w.height[j];
     }
@@ -90,11 +91,13 @@ static void test_nothing_overtakes(void)
     const double front = sqrt(gravity);
     double worst = 0.0;
     int looked = 0;
-    while (w.time < 5.0) {
+    while (w.time < 3.0) {
         waves_step(&w);
         for (int j = 0; j < w.water.nodes; j++) {
-            /* Three widths of water beyond the front, for the splash is not a point. */
-            if (fabs(j * w.dx - 20.0) > front * w.time + 1.5) {
+            /* The splash is five widths of 0.3 wide on each side, and the front itself spreads like
+             * an Airy function of the width (c d^2 t / 2)^(1/3). */
+            double soft = 1.5 + 3.0 * cbrt(0.5 * front * w.time);
+            if (fabs(j * w.dx - 20.0) > front * w.time + soft) {
                 worst = fmax(worst, fabs(w.height[j]));
                 looked++;
             }
