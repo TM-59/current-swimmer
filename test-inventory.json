@@ -18,7 +18,8 @@
         "REQ-stokes",
         "REQ-story",
         "REQ-venturi",
-        "REQ-wake"
+        "REQ-wake",
+        "REQ-waves"
       ],
       "description": "Only the unit testcases named with a [REQ-...] marker."
     },

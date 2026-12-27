@@ -19,6 +19,7 @@ Why the program is correct — and where it is deliberately only approximate —
 9. [Heated from below: Rayleigh–Bénard convection](09-benard.md) — the critical Rayleigh number of a layer between rigid or free walls from a banded eigenvalue problem, the marginal curve, the growth rate of rolls in a two-dimensional Boussinesq model, and the heat they carry
 10. [Two streams: the Kelvin–Helmholtz instability](10-shear.md) — the vortex-sheet growth rate kU and why it cannot be the whole story, Rayleigh's stability equation for the tanh layer, its fastest wave, and the early growth and roll-up in a two-dimensional vorticity model
 11. [Darcy's law: water seeping through a porous bed](11-darcy.md) — slow flow through sand in proportion to the pressure gradient, layers in a row, and the seepage under a dam
+12. [Water waves: long ones outrun short ones](12-water-waves.md) — the frequency of a wave on water of any depth, deep and shallow limits, and why a splash draws itself out into a train
 
 ## How the pieces depend on each other
 
@@ -73,6 +74,7 @@ flowchart TD
     S01 --> S31["S31 Rayleigh–Bénard onset"]
     S01 --> S32["S32 Kelvin–Helmholtz instability"]
     S27 --> S33["S33 Darcy law"]
+    S01 --> S34["S34 water waves"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -112,6 +114,7 @@ flowchart TD
 | S31 | Rayleigh–Bénard: rolls appear at $Ra_c$ (1707.762 rigid, $27\pi^4/4$ free) | [9](09-benard.md) | `figures/benard-marginal.svg`, `figures/benard-growth.svg`, `figures/benard-nusselt.svg` | `src/benard.c#benard_marginal`, `src/benard.c#benard_onset`, `src/benard.c#benard_init`, `src/benard.c#benard_seed`, `src/benard.c#benard_dt`, `src/benard.c#benard_step`, `src/benard.c#benard_mode`, `src/benard.c#benard_nusselt` | `tests/test_benard.c#test_rigid_walls_onset_at_1708`, `tests/test_benard.c#test_free_walls_follow_the_exact_curve`, `tests/test_benard.c#test_rolls_grow_at_the_linear_rate`, `tests/test_benard.c#test_rolls_appear_past_1708_between_rigid_walls`, `tests/test_benard.c#test_convection_carries_extra_heat`, `tests/test_benard.c#test_rejects_bad_input`, `tests/theory_figs.c#benard-rigid-ra` |
 | S32 | Kelvin–Helmholtz: a shear layer amplifies long waves, fastest at $0.1897\,U/\delta$ | [10](10-shear.md) | `figures/shear-growth.svg`, `figures/shear-sheet.svg`, `figures/shear-energy.svg` | `src/shear.c#shear_rayleigh`, `src/shear.c#shear_fastest`, `src/shear.c#shear_init`, `src/shear.c#shear_seed`, `src/shear.c#shear_dt`, `src/shear.c#shear_step`, `src/shear.c#shear_wave_energy`, `src/shear.c#shear_circulation` | `tests/test_shear.c#test_rayleigh_peak_matches_michalke`, `tests/test_shear.c#test_long_waves_follow_the_vortex_sheet`, `tests/test_shear.c#test_short_waves_do_not_grow`, `tests/test_shear.c#test_early_growth_matches_linear_theory`, `tests/test_shear.c#test_layer_rolls_up`, `tests/test_shear.c#test_rejects_bad_input`, `tests/theory_figs.c#shear-peak-rate` |
 | S33 | Darcy: $\mathbf q=-(k/\mu)\nabla p$, and the seepage under a dam $k\Delta p/\mu\cdot K(m')/2K(m)$ | [11](11-darcy.md) | `figures/darcy-flux.svg`, `figures/darcy-dam.svg` | `src/darcy.c#darcy_init`, `src/darcy.c#darcy_solve`, `src/darcy.c#darcy_flow`, `src/darcy.c#darcy_dam_formula` | `tests/test_darcy.c#test_flux_is_linear`, `tests/test_darcy.c#test_layers`, `tests/test_darcy.c#test_dam`, `tests/test_darcy.c#test_balance` |
+| S34 | Water waves: $\omega^2=gk\tanh(kd)$ | [12](12-water-waves.md) | `figures/waves-speed.svg`, `figures/waves-splash.svg` | `src/waves.c#waves_init`, `src/waves.c#waves_step`, `src/waves.c#waves_energy`, `src/waves.c#waves_mode`, `src/waves.c#waves_speed` | `tests/test_waves.c#test_phase_speed`, `tests/test_waves.c#test_limits`, `tests/test_waves.c#test_long_waves_lead`, `tests/test_waves.c#test_nothing_overtakes`, `tests/test_waves.c#test_conservation` |
 
 Tests named `tests/theory_figs.c#…` are measurements recorded in [figures/values.md](figures/values.md) by `make theory-figs`, not assertions of `make test`. S02, S03, S05, S06, S10, S11, S13 and S19 are covered only that way; turning them into assertions is a follow-up.
 
