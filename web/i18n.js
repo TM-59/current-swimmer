@@ -196,8 +196,8 @@ export const DICT = {
     'note.choice':
       'A choice. Nothing is picked for you and no answer is wrong; press the one you want.',
     // B4 #75: the how-to page
-    'howto.open': 'How to play',
-    'howto.title': 'How to play',
+    'help.open': 'How to play',
+    'howto.title': 'Step-by-step cards',
     'howto.first': 'The first swim',
     'howto.upstream': 'Swim upstream',
     'howto.readings': 'Reading the water',
@@ -466,8 +466,8 @@ export const DICT = {
       '息が戻った: 35 % を超えると、またかける。短くかいて間にすべると、計器が減りにくい。',
     'note.choice': '選ぶ場面。どちらも自動では決まらず、まちがいもない。進みたい方を押す。',
     // B4 #75: the how-to page
-    'howto.open': '遊び方',
-    'howto.title': '遊び方',
+    'help.open': '遊び方',
+    'howto.title': '手順の札',
     'howto.first': '最初の水',
     'howto.upstream': '川をのぼる',
     'howto.readings': '水の読み方',

@@ -1,4 +1,5 @@
 import { BgmPlayer, cue } from './bgm.js';
+import { icons, text } from './help_text.js';
 import { lang, onLang, pickLang, setLang, t, tf } from './i18n.js';
 
 // Words for "Upstream". The scenes open where the C journey (src/journey.c) says; the text lives here.
@@ -1257,6 +1258,37 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
       };
     },
   });
+  // How to play: help.js draws the page (a shared file, copied unchanged), help_text.js has its words. The
+  // water waits while the page is open and goes on afterwards.
+  let flowing = false;
+  const onScreen = (/** @type {string} */ id) => {
+    const r = $(id).getBoundingClientRect();
+    return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight;
+  };
+  const help = window.TmHelp.mount({
+    text,
+    icons,
+    lang,
+    setLang,
+    button: () => $(onScreen('help') ? 'help' : 'help-pool'),
+    pause: (on) => {
+      if (on) flowing = mode !== 'title' && !paused;
+      if (flowing) setPaused(on);
+    },
+    place: () => [mode, journeyState()[10], journeyState()[11], lang()],
+    clock: () => (mode === 'journey' ? journeyState()[13] : state()[9]),
+    play: () => {
+      begin('journey');
+      answer(0);
+    },
+    extra: [
+      {
+        text: { ja: '手順の札をもう一度見る', en: 'See the step-by-step cards again' },
+        run: () => $('howto-open').click(),
+      },
+    ],
+  });
+  for (const id of ['help', 'help-pool']) $(id).onclick = help.open;
   // Shared playability-gate hook (read-only): where things are on the canvas, in canvas pixels, and what the first goal is.
   /** @param {Element} el */
   const centreOf = (el) => {

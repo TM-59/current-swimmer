@@ -7,7 +7,7 @@ POSIX   := -D_POSIX_C_SOURCE=200809L
 SRC     := src/fluid.c src/swimmer.c src/svg.c src/render.c src/gif.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c src/darcy.c src/waves.c src/potential.c
 STORY   := src/fluid.c src/swimmer.c src/journey.c
 
-.PHONY: all test bench story story-check web smoke play plots karman clean theory-figs theory-check
+.PHONY: all test bench story story-check web smoke help-check play plots karman clean theory-figs theory-check
 all: current-swimmer
 
 current-swimmer: $(SRC) src/main.c
@@ -93,7 +93,11 @@ story-check: story_bench
 web:
 	bash scripts/build-web.sh
 
-smoke: web
+# Compares the how-to-play page's numbers and button names with the sources.
+help-check:
+	node scripts/help-check.mjs
+
+smoke: web help-check
 	node scripts/smoke.mjs
 
 play: web

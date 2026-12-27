@@ -1145,3 +1145,15 @@ a.nav:focus-visible {
 #coach.journey {
   max-width: calc(62% - 24px);
 }
+/* How to play: in the header, and above the pool for a swimmer who has scrolled down. */
+#help,
+#help-pool {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.pool-label {
+  align-items: center;
+}
