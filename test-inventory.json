@@ -10,14 +10,15 @@
     "trace": {
       "framework": "CTest",
       "requirements": [
-        "REQ-pool-physics",
-        "REQ-story",
-        "REQ-wake",
-        "REQ-pipe",
-        "REQ-venturi",
-        "REQ-stokes",
         "REQ-benard",
-        "REQ-shear"
+        "REQ-darcy",
+        "REQ-pipe",
+        "REQ-pool-physics",
+        "REQ-shear",
+        "REQ-stokes",
+        "REQ-story",
+        "REQ-venturi",
+        "REQ-wake"
       ],
       "description": "Only the unit testcases named with a [REQ-...] marker."
     },
