@@ -47,14 +47,14 @@ choice, does not get it again.
 
 No score, enemy or invented achievement is added to either measurement screen.
 
-## B4 #75: the how-to page, skip and practise again
+## B4 #75: the step-by-step cards page, skip and practise again
 
 | State | What happens |
 |---|---|
 | First time | B1 runs on the first swim; B2/B3 notes follow the first time each thing appears |
 | Read | a finished lesson or note does not come back in this page load (a reset or a new journey does not repeat it) |
 | Skip | Skip the lesson ends B1; Got it ends the open note |
-| How to play (toolbar, 44 px) | a modal that pauses the water and lists every B1 step, B2 note and B3 reading in the current language; closing it resumes |
+| Step-by-step cards (toolbar, 44 px) | a modal that pauses the water and lists every B1 step, B2 note and B3 reading in the current language; closing it resumes |
 | Practise the first swim again | restarts B1 in free swimming (`begin('swim')`). From a journey it says that it leaves the journey; Swim upstream then starts again from the outlet. Practice never runs inside the journey, so its strokes never reach the story or `jw_state` |
 
 Nothing is stored: `localStorage` and `sessionStorage` stay empty (checked by `node scripts/smoke.mjs`).
