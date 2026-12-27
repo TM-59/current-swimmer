@@ -316,7 +316,17 @@ try {
   assert.equal(await page.locator('#coach').isHidden(), true);
   assert.equal(await page.locator('.readings.coach-target').count(), 0);
   checks.push('free swimming notes the measured values and their units once (ja), with no score');
-  // #75 (B4): the how-to page re-reads every lesson, pauses the water, and practising again restarts the
+  // How to play stops the water and gives it back when the page closes.
+  await page.locator('#help').click();
+  assert.equal(await page.locator('#tmhelp').isVisible(), true);
+  assert.equal(await page.locator('#tmhelp svg').count(), 5);
+  assert.equal((await inspect(page)).paused, true);
+  await page.waitForTimeout(400); // the page ignores a close within 0.3 s of opening
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#tmhelp').isHidden(), true);
+  assert.equal((await inspect(page)).paused, false);
+  checks.push('How to play stops the water, shows a picture per step and gives the water back');
+  // #75 (B4): the step-by-step cards page re-reads every lesson, pauses the water, and practising again restarts the
   // first-swim lesson in free swimming only (it leaves a journey instead of feeding it).
   await page.locator('#howto-open').click();
   assert.equal(await page.locator('#howto').isVisible(), true);
