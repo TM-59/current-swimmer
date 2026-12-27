@@ -16,6 +16,9 @@ test_venturi
 test_stokes
 test_benard
 test_shear
+test_darcy
+test_waves
+test_potential
 wake-wall-study
 test-results/
 .tm-ctest/
