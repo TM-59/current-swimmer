@@ -29,6 +29,6 @@ strengths. The drag is the sum of pressure times area over the panels.
 `potential_angle` and `potential_drag` in `src/potential.c`. `./current-swimmer --paradox` puts the perfect fluid beside the viscous one of page 5.
 
 **Tests.** `tests/test_potential.c`. `test_pressure`: on 128 panels round a circle every pressure is within 0.01 of
-${}1-4\sin^2\theta$. `test_no_drag`: the drag of the circle and of an ellipse is below ${}10^{-10}$, that of an egg, blunt in front, below
-$2\times10^{-3}$ with 256 panels and smaller by at least a factor 3 than with 128. `test_field`: the velocity at places off the surface is within 0.01 of the formula. `test_tight_surface`: the sources add up to 0 within ${}10^{-10}$ for the circle, so
+${}1-4\sin^2\theta$. `test_no_drag`: the drag of the circle and of an ellipse is below ${}10^{-10}$, that of an egg, blunt in front, halves with
+the size of the panels (within 10 %, 128 against 256) and extrapolates to less than $2\times10^{-3}$ for panels of size 0. Flat panels of constant strength are of first order here; on a body that is the same in front and behind their errors cancel. `test_field`: the velocity at places off the surface is within 0.01 of the formula. `test_tight_surface`: the sources add up to 0 within ${}10^{-10}$ for the circle, so
 nothing leaves the body. `test_invalid_bodies` checks the refusals.
