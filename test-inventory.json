@@ -14,6 +14,7 @@
         "REQ-darcy",
         "REQ-pipe",
         "REQ-pool-physics",
+        "REQ-potential",
         "REQ-shear",
         "REQ-stokes",
         "REQ-story",

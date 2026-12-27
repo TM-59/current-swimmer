@@ -4,7 +4,7 @@ LDLIBS  += -lm
 # The terminal mode of src/main.c is POSIX; the feature macro is set here because a name starting
 # with an underscore and a capital letter is reserved inside the program.
 POSIX   := -D_POSIX_C_SOURCE=200809L
-SRC     := src/fluid.c src/swimmer.c src/svg.c src/render.c src/gif.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c src/darcy.c src/waves.c
+SRC     := src/fluid.c src/swimmer.c src/svg.c src/render.c src/gif.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c src/darcy.c src/waves.c src/potential.c
 STORY   := src/fluid.c src/swimmer.c src/journey.c
 
 .PHONY: all test bench story story-check web smoke play plots karman clean theory-figs theory-check
@@ -46,6 +46,9 @@ test_darcy: src/darcy.c tests/test_darcy.c src/darcy.h
 test_waves: src/waves.c tests/test_waves.c src/waves.h
 	$(CC) $(CFLAGS) -o $@ src/waves.c tests/test_waves.c $(LDLIBS)
 
+test_potential: src/potential.c tests/test_potential.c src/potential.h
+	$(CC) $(CFLAGS) -o $@ src/potential.c tests/test_potential.c $(LDLIBS)
+
 test_story: $(STORY) tests/test_story.c tests/story_run.h tests/story_policy.h src/journey.h
 	$(CC) $(CFLAGS) -o $@ $(STORY) tests/test_story.c $(LDLIBS)
 
@@ -54,7 +57,7 @@ story_bench: $(STORY) tests/story_bench.c tests/story_run.h tests/story_policy.h
 
 # The story rows are compared byte for byte; generate and check them with the
 # Debian 13 toolchain of the Dockerfile so libm rounding is the same everywhere.
-test: test_fluid test_gif test_view test_story story_bench test_wake test_pipe test_venturi test_stokes test_benard test_shear test_darcy test_waves
+test: test_fluid test_gif test_view test_story story_bench test_wake test_pipe test_venturi test_stokes test_benard test_shear test_darcy test_waves test_potential
 	./test_fluid
 	./test_gif
 	./test_view
@@ -67,6 +70,7 @@ test: test_fluid test_gif test_view test_story story_bench test_wake test_pipe t
 	./test_shear
 	./test_darcy
 	./test_waves
+	./test_potential
 	./story_bench --check docs/narrative
 
 bench: current-swimmer
@@ -107,8 +111,8 @@ karman: current-swimmer
 	./current-swimmer --karman docs
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
-theory_figs: $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c src/darcy.c src/waves.c tests/theory_figs.c tests/story_run.h tests/story_policy.h src/journey.h src/view.h src/svg.h src/render.h src/wake.h
-	$(CC) $(CFLAGS) $(POSIX) -o $@ $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c src/darcy.c src/waves.c tests/theory_figs.c $(LDLIBS)
+theory_figs: $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c src/darcy.c src/waves.c src/potential.c tests/theory_figs.c tests/story_run.h tests/story_policy.h src/journey.h src/view.h src/svg.h src/render.h src/wake.h
+	$(CC) $(CFLAGS) $(POSIX) -o $@ $(STORY) src/view.c src/svg.c src/render.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c src/darcy.c src/waves.c src/potential.c tests/theory_figs.c $(LDLIBS)
 
 theory-figs: theory_figs
 	mkdir -p docs/theory/figures
@@ -119,7 +123,7 @@ theory-check:
 	python3 scripts/theory_check.py
 
 clean:
-	rm -f current-swimmer test_fluid test_gif test_view test_story story_bench theory_figs test_wake test_pipe test_venturi test_stokes test_benard test_shear test_darcy test_waves
+	rm -f current-swimmer test_fluid test_gif test_view test_story story_bench theory_figs test_wake test_pipe test_venturi test_stokes test_benard test_shear test_darcy test_waves test_potential
 	rm -rf dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----
@@ -129,7 +133,7 @@ TM_TEST_PYTHON ?= python3.14
 TM_TEST_CMAKE ?= cmake
 TM_TEST_CTEST ?= ctest
 TM_TEST_NPM_CACHE ?= $(HOME)/.npm
-TM_UNIT_BINS := test_fluid test_gif test_view test_story story_bench test_wake test_pipe test_venturi test_stokes test_benard test_shear test_darcy test_waves current-swimmer
+TM_UNIT_BINS := test_fluid test_gif test_view test_story story_bench test_wake test_pipe test_venturi test_stokes test_benard test_shear test_darcy test_waves test_potential current-swimmer
 
 .PHONY: test-unit check test-trace test-perf test-e2e tm-ctest tm-deps test-tm-unit test-tm-trace test-tm-perf test-tm-e2e
 test-unit:

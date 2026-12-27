@@ -88,3 +88,7 @@ Covered by: `test_darcy`.
 ### REQ-waves
 In the surface-wave model (`src/waves.c`), standing waves at five depths swing with the frequency of ω² = gk tanh(kd) within 1 %, the speeds reach √(gd) and √(g/k) in the limits, long waves lead a splash, nothing overtakes √(gd) by more than 1 % of it, and volume and energy are kept.
 Covered by: `test_waves`.
+
+### REQ-potential
+In the potential-flow model (`src/potential.c`), the pressures round a circle are within 0.01 of 1 − 4 sin²θ, the drag of a circle and an ellipse is below 1e-10, that of an egg goes to 0 with the size of the panels, and the sources of a circle add up to 0.
+Covered by: `test_potential`.
