@@ -3,9 +3,11 @@
  * same fluid solver (src/fluid.c), disc model (src/swimmer.c), browser adapter (src/view.c) and
  * story layer (src/journey.c) the program uses; nothing here changes them. */
 #include "../src/benard.h"
+#include "../src/darcy.h"
 #include "../src/fluid.h"
 #include "../src/journey.h"
 #include "../src/pipe.h"
+#include "../src/potential.h"
 #include "../src/render.h"
 #include "../src/shear.h"
 #include "../src/stokes.h"
@@ -14,6 +16,7 @@
 #include "../src/venturi.h"
 #include "../src/view.h"
 #include "../src/wake.h"
+#include "../src/waves.h"
 #include "story_run.h"
 
 #include <math.h>
@@ -1269,7 +1272,7 @@ static void fig_wake(void)
         yb[k] = outs[k].lr;
     }
     Series regimes[] = {{"C_L amplitude", ya, "#2471a3"},
-                        {"eddy length L/D at t = 100 (a snapshot when shedding)", yb, "#7d3c98"}};
+                        {"eddy length L/D at t = 100 (when shedding)", yb, "#7d3c98"}};
     plot("wake-regimes.svg", "Steady below Re 47, shedding above (8 cells per D, t = 100 D/U)",
          "Re = U D / nu", "C_L amplitude, L/D", NRE, regimes, 2);
     value("wake-clamp-30", "C_L amplitude at Re 30 (theory 0: steady)", outs[1].s.cl_amp, 0.0);
@@ -2012,6 +2015,185 @@ static void fig_shear(void)
     free(flow);
 }
 
+/* Seepage under a dam of half width `half` on a bed of depth 1 and width 8, in k dp / mu. */
+static double seepage(Darcy *bed, double half, int cells)
+{
+    must(darcy_init(bed, (DarcyBed){8 * cells, cells, 1.0 / cells, 1.0, 1.0}) != 0);
+    int edge = (int)lround(half * cells);
+    for (int i = 0; i < bed->nx; i++) {
+        if (i < 4 * cells - edge) {
+            bed->ground[i] = 1.0;
+        } else if (i >= 4 * cells + edge) {
+            bed->ground[i] = 0.0;
+        }
+    }
+    must(darcy_solve(bed) < 0);
+    return darcy_flow(bed, (DarcyRange){0, 4 * cells});
+}
+
+static void fig_darcy(void)
+{
+    static Darcy bed;
+    static float open[11], half[11], tight[11];
+    float *const lines[] = {open, half, tight};
+    const double permeability[] = {1.0, 0.5, 0.2};
+    double gg = 0.0, gq = 0.0;
+    for (int i = 0; i < 3; i++) {
+        for (int n = 0; n <= 10; n++) {
+            must(darcy_init(&bed, (DarcyBed){100, 1, 0.02, permeability[i], 1.0}) != 0);
+            bed.ground[0] = 0.2 * n;
+            bed.ground[99] = 0.0;
+            must(darcy_solve(&bed) < 0);
+            double gradient = (bed.p[0] - bed.p[99]) / (99.0 * 0.02);
+            double flux = darcy_flow(&bed, (DarcyRange){0, 50}) / 0.02;
+            xs[n] = (float)(0.1 * n);
+            lines[i][n] = (float)flux;
+            if (i == 1) {
+                gg += gradient * gradient;
+                gq += gradient * flux;
+            }
+        }
+    }
+    Series fluxes[] = {{"k/mu = 1", open, "#1f77b4"},
+                       {"k/mu = 0.5", half, "#2ca02c"},
+                       {"k/mu = 0.2", tight, "#d62728"}};
+    plot("darcy-flux.svg", "Flux through a column against the pressure gradient",
+         "pressure gradient", "flux", 11, fluxes, 3);
+    value("darcy-slope", "slope of the flux against the gradient (theory k/mu)", gq / gg, 0.5);
+
+    static float cells20[20], cells40[20], formula[20];
+    for (int n = 0; n < 20; n++) {
+        double b = 0.1 * (n + 1);
+        xs[n] = (float)b;
+        cells20[n] = (float)seepage(&bed, b, 20);
+        cells40[n] = (float)seepage(&bed, b, 40);
+        formula[n] = (float)darcy_dam_formula((DarcyDam){b, 1.0});
+    }
+    Series dams[] = {{"20 cells per depth", cells20, "#d62728"},
+                     {"40 cells per depth", cells40, "#1f77b4"},
+                     {"elliptic integrals", formula, "#7f7f7f"}};
+    plot("darcy-dam.svg", "Seepage under a dam against the half width of its base",
+         "half width over the depth of the bed", "seepage in k dp / mu", 20, dams, 3);
+    value("darcy-dam", "seepage under a dam with b/T = 0.5, 80 cells per depth",
+          seepage(&bed, 0.5, 80), darcy_dam_formula((DarcyDam){0.5, 1.0}));
+}
+
+/* Speed of a standing wave with four crests on a ring of length 8 pi (k = 1), from ten zero
+ * crossings. */
+static double timed_speed(Waves *w, double depth)
+{
+    must(waves_init(w, (WavesWater){8.0 * PI, depth, 9.81, 256}) != 0);
+    for (int j = 0; j < w->water.nodes; j++) {
+        w->height[j] = 0.01 * cos(j * w->dx);
+        w->potential[j] = 0.5 * w->dt * 9.81 * w->height[j];
+    }
+    double last = waves_mode(w, 4), at = 0.0;
+    for (int crossings = 0; crossings < 10;) {
+        waves_step(w);
+        double now = waves_mode(w, 4);
+        if (now * last < 0.0) {
+            crossings++;
+            at = w->time - w->dt * now / (now - last);
+        }
+        last = now;
+    }
+    return 9.5 * PI / at;
+}
+
+static void fig_waves(void)
+{
+    static Waves w;
+    static float timed[25], relation[25], shallow[25], deep[25];
+    for (int n = 0; n < 25; n++) {
+        double kd = 0.05 + 0.15 * n;
+        xs[n] = (float)kd;
+        timed[n] = (float)(timed_speed(&w, kd) / sqrt(9.81));
+        relation[n] = (float)sqrt(tanh(kd));
+        shallow[n] = (float)fmin(sqrt(kd), 1.3);
+        deep[n] = 1.0F;
+    }
+    Series speeds[] = {{"timed in the model", timed, "#1f77b4"},
+                       {"sqrt(tanh(k d))", relation, "#d62728"},
+                       {"shallow water, sqrt(k d), cut at 1.3", shallow, "#2ca02c"},
+                       {"deep water", deep, "#7f7f7f"}};
+    plot("waves-speed.svg", "Speed of a wave against the depth of the water", "k d",
+         "speed over sqrt(g / k)", 25, speeds, 4);
+    const double depths[] = {0.1, 1.0, 6.0};
+    for (int i = 0; i < 3; i++) {
+        char id[32], what[64];
+        (void)snprintf(id, sizeof id, "waves-speed-%.1f", depths[i]);
+        (void)snprintf(what, sizeof what, "phase speed at k d = %.1f, k = 1, g = 9.81", depths[i]);
+        value(id, what, timed_speed(&w, depths[i]), sqrt(9.81 * tanh(depths[i])));
+    }
+
+    static float early[512], late[512];
+    must(waves_init(&w, (WavesWater){40.0, 1.0, 9.81, 512}) != 0);
+    for (int j = 0; j < 512; j++) {
+        double x = j * w.dx - 20.0;
+        w.height[j] = 0.05 * exp(-0.5 * x * x / 0.09);
+        xs[j] = (float)x;
+    }
+    while (w.time < 2.0) {
+        waves_step(&w);
+    }
+    for (int j = 0; j < 512; j++) {
+        early[j] = (float)(1000.0 * w.height[j]);
+    }
+    while (w.time < 4.0) {
+        waves_step(&w);
+    }
+    for (int j = 0; j < 512; j++) {
+        late[j] = (float)(1000.0 * w.height[j]);
+    }
+    Series splash[] = {{"after 2 s, front at 6.3 m", early, "#7f7f7f"},
+                       {"after 4 s, front at 12.5 m", late, "#1f77b4"}};
+    plot("waves-splash.svg", "A splash of 50 mm on water 1 m deep draws itself out", "place [m]",
+         "height [mm]", 512, splash, 2);
+}
+
+static void fig_potential(void)
+{
+    static PotentialFlow flow;
+    static float panels[128], formula[128], egg[128];
+    must(potential_solve(&flow, (PotentialBody){128, 0.8, 0.25}) != 0);
+    for (int i = 0; i < 128; i++) {
+        egg[i] = (float)flow.cp[i];
+    }
+    must(potential_solve(&flow, (PotentialBody){128, 1.0, 0.0}) != 0);
+    double worst = 0.0;
+    for (int i = 0; i < 128; i++) {
+        double angle = potential_angle(&flow, i), s = sin(angle);
+        xs[i] = (float)((angle < 0.0 ? angle + 2.0 * PI : angle) * 180.0 / PI);
+        panels[i] = (float)flow.cp[i];
+        formula[i] = (float)(1.0 - 4.0 * s * s);
+        worst = fmax(worst, fabs(flow.cp[i] - (1.0 - 4.0 * s * s)));
+    }
+    Series pressures[] = {{"circle, 128 panels", panels, "#1f77b4"},
+                          {"1 - 4 sin^2", formula, "#d62728"},
+                          {"egg, blunt in front", egg, "#7f7f7f"}};
+    plot("potential-pressure.svg",
+         "Pressure round a body in a perfect fluid (front at 180 degrees)",
+         "angle from the rear [degrees]", "pressure coefficient", 128, pressures, 3);
+    value("potential-pressure", "largest error of the pressure of the circle, 128 panels", worst,
+          0.0);
+    value("potential-drag-circle", "drag coefficient of the circle", 0.5 * potential_drag(&flow),
+          0.0);
+
+    static float drags[15], none[15];
+    for (int n = 0; n < 15; n++) {
+        int count = 32 + 16 * n;
+        must(potential_solve(&flow, (PotentialBody){count, 0.8, 0.25}) != 0);
+        xs[n] = 1.0F / (float)count;
+        drags[n] = (float)fabs(potential_drag(&flow));
+        none[n] = 0.0F;
+    }
+    Series eggs[] = {{"egg", drags, "#1f77b4"}, {"d'Alembert", none, "#d62728"}};
+    plot("potential-drag.svg", "The false drag of the egg goes to 0 with the panels",
+         "one over the number of panels", "size of the drag", 15, eggs, 2);
+    value("potential-drag-egg", "drag of the egg extrapolated from 128 and 256 panels",
+          2.0 * drags[14] - drags[6], 0.0);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -2049,6 +2231,9 @@ int main(int argc, char **argv)
     fig_scallop();
     fig_benard();
     fig_shear();
+    fig_darcy();
+    fig_waves();
+    fig_potential();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;

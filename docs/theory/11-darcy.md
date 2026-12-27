@@ -30,6 +30,10 @@ ground lies outside $\pm m$; a second map to a rectangle turns the flow into a u
 sides gives $K(m')/2K(m)$. The code does not use the map: it balances the fluxes of square cells, with the
 harmonic mean of the permeabilities on a face, and solves the balance by conjugate gradients.
 
+![Flux against the pressure gradient for three permeabilities: straight lines of the slope k/μ](figures/darcy-flux.svg)
+
+![Seepage under a dam against the half width of its base: 20 and 40 cells per depth approach the elliptic integrals from below](figures/darcy-dam.svg)
+
 **Code.** `darcy_init`, `darcy_solve` and `darcy_flow` (the cells) and `darcy_dam_formula` (the elliptic integrals by the
 arithmetic–geometric mean) in `src/darcy.c`. `./current-swimmer --seep` shows the ground under a dam.
 
@@ -38,4 +42,4 @@ the fitted slope of flux against gradient is $k/\mu$ within ${}10^{-8}$ and ever
 `test_layers`: three layers of permeability 1, 0.1 and 5 pass the flux of the summed resistances within ${}10^{-8}$.
 `test_dam`: for $b/T$ = 0.25, 0.5 and 1, 40 cells per depth, the seepage is within 2 % of the formula, and
 half the cell size reduces the error by at least a factor 1.6. `test_balance`: what enters leaves within ${}10^{-8}$, also with patches of clay in the bed.
-`test_invalid_beds` checks the refusals.
+`test_invalid_beds` checks the refusals. Measured: `darcy-slope` and `darcy-dam`.

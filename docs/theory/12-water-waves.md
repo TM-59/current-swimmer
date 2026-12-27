@@ -25,6 +25,10 @@ The code does not contain the tanh. It balances the flow of a grid of cells from
 which gives the vertical speed of the surface that belongs to a given $\varphi$ on it; the answer to a single
 raised node is stored once as a row of weights. The surface is then advanced in time by turns, first $\varphi$, then $\eta$.
 
+![Speed against kd: the timed waves lie on the square root of tanh, between the shallow and the deep limit](figures/waves-speed.svg)
+
+![A splash after 2 and 4 seconds: a long low wave in front, shorter and higher ones behind](figures/waves-splash.svg)
+
 **Code.** `waves_init` (the weights), `waves_step`, `waves_energy` and `waves_mode` (the share of one wave) in `src/waves.c`, with
 `waves_speed` for the formula. `./current-swimmer --splash` drops a stone.
 
@@ -34,4 +38,4 @@ $kd=6$. `test_long_waves_lead`: after a splash the wave of a quarter of the wave
 four depths. `test_nothing_overtakes`: the disturbance ahead of $\sqrt{gd}\,t$ stays below 1 % of the splash
 outside a margin of 1.5 for the splash itself and three widths of the front. The front is not sharp: near $k=0$ the relation is
 $\omega\approx\sqrt{gd}\,(k-d^2k^3/6)$, so it is an Airy function of the width $(\sqrt{gd}\,d^2t/2)^{1/3}$, which grows with the time. `test_conservation`: the volume holds within ${}10^{-12}$ and the energy within 1 % over 2000 steps.
-`test_invalid_waters` checks the refusals.
+`test_invalid_waters` checks the refusals. Measured: `waves-speed-0.1`, `waves-speed-1.0` and `waves-speed-6.0`.

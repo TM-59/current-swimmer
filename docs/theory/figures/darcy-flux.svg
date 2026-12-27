@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 442" width="720" height="442" font-family="sans-serif" font-size="12">
+<rect width="720" height="442" fill="#ffffff"/>
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Flux through a column against the pressure gradient</text>
+<line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
+<text x="70.0" y="362" text-anchor="middle" fill="#444">0</text>
+<text x="62" y="348.0" text-anchor="end" fill="#444">-0.05</text>
+<line x1="196.0" y1="44" x2="196.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="284.0" x2="700" y2="284.0" stroke="#e3e3e3"/>
+<text x="196.0" y="362" text-anchor="middle" fill="#444">0.2</text>
+<text x="62" y="288.0" text-anchor="end" fill="#444">0.17</text>
+<line x1="322.0" y1="44" x2="322.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="224.0" x2="700" y2="224.0" stroke="#e3e3e3"/>
+<text x="322.0" y="362" text-anchor="middle" fill="#444">0.4</text>
+<text x="62" y="228.0" text-anchor="end" fill="#444">0.39</text>
+<line x1="448.0" y1="44" x2="448.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="164.0" x2="700" y2="164.0" stroke="#e3e3e3"/>
+<text x="448.0" y="362" text-anchor="middle" fill="#444">0.6</text>
+<text x="62" y="168.0" text-anchor="end" fill="#444">0.61</text>
+<line x1="574.0" y1="44" x2="574.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="104.0" x2="700" y2="104.0" stroke="#e3e3e3"/>
+<text x="574.0" y="362" text-anchor="middle" fill="#444">0.8</text>
+<text x="62" y="108.0" text-anchor="end" fill="#444">0.83</text>
+<line x1="700.0" y1="44" x2="700.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="44.0" x2="700" y2="44.0" stroke="#e3e3e3"/>
+<text x="700.0" y="362" text-anchor="middle" fill="#444">1</text>
+<text x="62" y="48.0" text-anchor="end" fill="#444">1.05</text>
+<rect x="70" y="44" width="630" height="300" fill="none" stroke="#888"/>
+<text x="385" y="388" text-anchor="middle" fill="#222">pressure gradient</text>
+<text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">flux</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="70.0,330.4 133.0,303.1 196.0,275.8 259.0,248.5 322.0,221.3 385.0,194.0 448.0,166.7 511.0,139.5 574.0,112.2 637.0,84.9 700.0,57.6 "/>
+<rect x="70" y="400" width="12" height="12" fill="#1f77b4"/><text x="88" y="411" fill="#222">k/mu = 1</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2" points="70.0,330.4 133.0,316.7 196.0,303.1 259.0,289.5 322.0,275.8 385.0,262.2 448.0,248.5 511.0,234.9 574.0,221.3 637.0,207.6 700.0,194.0 "/>
+<rect x="385" y="400" width="12" height="12" fill="#2ca02c"/><text x="403" y="411" fill="#222">k/mu = 0.5</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2" points="70.0,330.4 133.0,324.9 196.0,319.5 259.0,314.0 322.0,308.5 385.0,303.1 448.0,297.6 511.0,292.2 574.0,286.7 637.0,281.3 700.0,275.8 "/>
+<rect x="70" y="418" width="12" height="12" fill="#d62728"/><text x="88" y="429" fill="#222">k/mu = 0.2</text>
+</svg>
