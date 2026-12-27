@@ -7,6 +7,7 @@ function / test token is still in the source, and every public function is liste
 Run: make theory-check   (standard library only)
 """
 
+import html
 import re
 import sys
 from pathlib import Path
@@ -136,6 +137,25 @@ for header in sorted((ROOT / "src").glob("*.h")):
             fail(
                 f"{header.name}: public function {fn} is in neither table of docs/theory/README.md"
             )
+
+# 5. legends: outside the plot frame, where they cannot hide a curve, and clear of each other
+for figure in sorted((THEORY / "figures").glob("*.svg")):
+    svg = figure.read_text(encoding="utf-8")
+    if "<polyline" not in svg:
+        continue  # drawn point by point, without a legend
+    frame = re.search(r'<rect x="\d+" y="(\d+)" width="\d+" height="(\d+)" fill="none"', svg)
+    keys = re.findall(r'<rect x="(\d+)" y="(\d+)" width="12"[^>]*/><text[^>]*>([^<]*)</text>', svg)
+    if frame is None or not keys:
+        fail(f"figures/{figure.name}: no plot frame or no legend")
+        continue
+    if min(int(y) for _, y, _ in keys) < int(frame[1]) + int(frame[2]):
+        fail(f"figures/{figure.name}: the legend is drawn over the plot")
+    for x, y, name in keys:
+        # 12-pixel sans-serif text is at most about 7 pixels a character.
+        end = int(x) + 18 + 7 * len(html.unescape(name))
+        limit = min([int(k[0]) for k in keys if k[1] == y and int(k[0]) > int(x)] + [720])
+        if end > limit:
+            fail(f"figures/{figure.name}: the legend entry {name!r} runs into the next one")
 
 if errors:
     sys.stdout.write("\n".join(errors) + "\n")

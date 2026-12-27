@@ -80,3 +80,15 @@ Covered by: `test_benard`.
 ### REQ-shear
 In the shear-layer model (`src/shear.c`), the fastest-growing wave of the tanh layer from Rayleigh's equation grows at a rate within 1e-3 of 0.1897 U/δ at a wavenumber within 2e-3 of 0.4446/δ, long waves follow the vortex-sheet rate kU within 1 % at kδ = 0.002, waves with kδ ≥ 1 do not grow, the early growth rate in the time-stepping model is within 5 % of Rayleigh's equation at three wavenumbers, and the roll-up saturates and leaves the circulation 2U unchanged within 1e-6.
 Covered by: `test_shear`.
+
+### REQ-darcy
+In the seepage model (`src/darcy.c`), the flux of a column is k/μ times the pressure gradient within 1e-8 for three pairs of k and μ, layers in a row add their resistances within 1e-8, the seepage under a dam is within 2 % of the elliptic-integral formula for three base widths, and what enters the bed leaves it within 1e-8.
+Covered by: `test_darcy`.
+
+### REQ-waves
+In the surface-wave model (`src/waves.c`), standing waves at five depths swing with the frequency of ω² = gk tanh(kd) within 1 %, the speeds reach √(gd) and √(g/k) in the limits, long waves lead a splash, nothing overtakes √(gd) by more than 1 % of it, and volume and energy are kept.
+Covered by: `test_waves`.
+
+### REQ-potential
+In the potential-flow model (`src/potential.c`), the pressures round a circle are within 0.01 of 1 − 4 sin²θ, the drag of a circle and an ellipse is below 1e-10, that of an egg goes to 0 with the size of the panels, and the sources of a circle add up to 0.
+Covered by: `test_potential`.

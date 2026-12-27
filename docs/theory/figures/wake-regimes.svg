@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="sans-serif" font-size="12">
-<rect width="720" height="400" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 424" width="720" height="424" font-family="sans-serif" font-size="12">
+<rect width="720" height="424" fill="#ffffff"/>
 <text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Steady below Re 47, shedding above (8 cells per D, t = 100 D/U)</text>
 <line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
 <line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
@@ -29,7 +29,7 @@
 <text x="385" y="388" text-anchor="middle" fill="#222">Re = U D / nu</text>
 <text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">C_L amplitude, L/D</text>
 <polyline fill="none" stroke="#2471a3" stroke-width="2" points="70.0,330.4 105.0,330.4 140.0,330.2 175.0,327.6 210.0,317.8 280.0,306.2 350.0,298.9 525.0,287.6 700.0,280.7 "/>
-<rect x="78" y="52" width="12" height="12" fill="#2471a3"/><text x="96" y="63" fill="#222">C_L amplitude</text>
+<rect x="70" y="400" width="12" height="12" fill="#2471a3"/><text x="88" y="411" fill="#222">C_L amplitude</text>
 <polyline fill="none" stroke="#7d3c98" stroke-width="2" points="70.0,250.8 105.0,186.4 140.0,118.2 175.0,57.6 210.0,84.2 280.0,144.8 350.0,110.7 525.0,197.8 700.0,201.6 "/>
-<rect x="228" y="52" width="12" height="12" fill="#7d3c98"/><text x="246" y="63" fill="#222">eddy length L/D at t = 100 (a snapshot when shedding)</text>
+<rect x="385" y="400" width="12" height="12" fill="#7d3c98"/><text x="403" y="411" fill="#222">eddy length L/D at t = 100 (when shedding)</text>
 </svg>

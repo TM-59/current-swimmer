@@ -190,3 +190,11 @@ Units: the pond is the unit square (lengths in domain widths), times in seconds,
 | `shear-march-short` | early growth rate at k = 1.2, 24 x 96 (theory: no growth) | -0.111534 | 0 | 1.12e-01 |
 | `shear-saturation` | wave energy at t = 60 over its value at t = 30, displacement 0.05, viscosity 0.002, 32 x 64 (limits 1/3 and 1.5) | 0.873653 | 1 | 1.26e-01 |
 | `shear-circulation` | circulation per unit length after the roll-up (theory 2 U) | 2 | 2 | 4.48e-07 |
+| `darcy-slope` | slope of the flux against the gradient (theory k/mu) | 0.5 | 0.5 | 2.34e-14 |
+| `darcy-dam` | seepage under a dam with b/T = 0.5, 80 cells per depth | 0.530612 | 0.53318 | 4.82e-03 |
+| `waves-speed-0.1` | phase speed at k d = 0.1, k = 1, g = 9.81 | 0.988547 | 0.988809 | 2.65e-04 |
+| `waves-speed-1.0` | phase speed at k d = 1.0, k = 1, g = 9.81 | 2.73523 | 2.73336 | 6.87e-04 |
+| `waves-speed-6.0` | phase speed at k d = 6.0, k = 1, g = 9.81 | 3.13614 | 3.13207 | 1.30e-03 |
+| `potential-pressure` | largest error of the pressure of the circle, 128 panels | 7.54952e-15 | 0 | 7.55e-15 |
+| `potential-drag-circle` | drag coefficient of the circle | 2.72352e-16 | 0 | 2.72e-16 |
+| `potential-drag-egg` | drag of the egg extrapolated from 128 and 256 panels | -0.00015719 | 0 | 1.57e-04 |

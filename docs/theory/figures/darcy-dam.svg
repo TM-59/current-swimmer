@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 442" width="720" height="442" font-family="sans-serif" font-size="12">
+<rect width="720" height="442" fill="#ffffff"/>
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Seepage under a dam against the half width of its base</text>
+<line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
+<text x="70.0" y="362" text-anchor="middle" fill="#444">0.1</text>
+<text x="62" y="348.0" text-anchor="end" fill="#444">0.162</text>
+<line x1="196.0" y1="44" x2="196.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="284.0" x2="700" y2="284.0" stroke="#e3e3e3"/>
+<text x="196.0" y="362" text-anchor="middle" fill="#444">0.48</text>
+<text x="62" y="288.0" text-anchor="end" fill="#444">0.344</text>
+<line x1="322.0" y1="44" x2="322.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="224.0" x2="700" y2="224.0" stroke="#e3e3e3"/>
+<text x="322.0" y="362" text-anchor="middle" fill="#444">0.86</text>
+<text x="62" y="228.0" text-anchor="end" fill="#444">0.526</text>
+<line x1="448.0" y1="44" x2="448.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="164.0" x2="700" y2="164.0" stroke="#e3e3e3"/>
+<text x="448.0" y="362" text-anchor="middle" fill="#444">1.24</text>
+<text x="62" y="168.0" text-anchor="end" fill="#444">0.708</text>
+<line x1="574.0" y1="44" x2="574.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="104.0" x2="700" y2="104.0" stroke="#e3e3e3"/>
+<text x="574.0" y="362" text-anchor="middle" fill="#444">1.62</text>
+<text x="62" y="108.0" text-anchor="end" fill="#444">0.89</text>
+<line x1="700.0" y1="44" x2="700.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="44.0" x2="700" y2="44.0" stroke="#e3e3e3"/>
+<text x="700.0" y="362" text-anchor="middle" fill="#444">2</text>
+<text x="62" y="48.0" text-anchor="end" fill="#444">1.07</text>
+<rect x="70" y="44" width="630" height="300" fill="none" stroke="#888"/>
+<text x="385" y="388" text-anchor="middle" fill="#222">half width over the depth of the bed</text>
+<text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">seepage in k dp / mu</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2" points="70.0,74.9 103.2,138.5 136.3,177.0 169.5,204.3 202.6,225.0 235.8,241.5 268.9,255.1 302.1,266.4 335.3,276.1 368.4,284.4 401.6,291.7 434.7,298.0 467.9,303.7 501.1,308.7 534.2,313.2 567.4,317.3 600.5,321.0 633.7,324.4 666.8,327.5 700.0,330.4 "/>
+<rect x="70" y="400" width="12" height="12" fill="#d62728"/><text x="88" y="411" fill="#222">20 cells per depth</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="70.0,66.5 103.2,134.2 136.3,174.1 169.5,202.1 202.6,223.4 235.8,240.2 268.9,254.0 302.1,265.5 335.3,275.3 368.4,283.7 401.6,291.1 434.7,297.5 467.9,303.2 501.1,308.3 534.2,312.9 567.4,317.0 600.5,320.7 633.7,324.1 666.8,327.3 700.0,330.1 "/>
+<rect x="385" y="400" width="12" height="12" fill="#1f77b4"/><text x="403" y="411" fill="#222">40 cells per depth</text>
+<polyline fill="none" stroke="#7f7f7f" stroke-width="2" points="70.0,57.6 103.2,129.7 136.3,171.2 169.5,200.0 202.6,221.7 235.8,238.8 268.9,252.9 302.1,264.6 335.3,274.5 368.4,283.0 401.6,290.4 434.7,297.0 467.9,302.7 501.1,307.9 534.2,312.5 567.4,316.6 600.5,320.4 633.7,323.8 666.8,327.0 700.0,329.8 "/>
+<rect x="70" y="418" width="12" height="12" fill="#7f7f7f"/><text x="88" y="429" fill="#222">elliptic integrals</text>
+</svg>

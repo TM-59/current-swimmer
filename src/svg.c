@@ -59,12 +59,13 @@ int svg_plot(const char *path, const Chart *chart, const float *x, int count, co
     y1 += pad;
 
     float pw = W - ML - MR, ph = H - MT - MB;
+    int height = H + (nseries + 1) / 2 * 18 + 6; /* two legend entries a row below the plot */
     (void)fprintf(fp,
                   "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 %d %d\" width=\"%d\" "
                   "height=\"%d\" "
                   "font-family=\"sans-serif\" font-size=\"12\">\n",
-                  W, H, W, H);
-    (void)fprintf(fp, "<rect width=\"%d\" height=\"%d\" fill=\"#ffffff\"/>\n", W, H);
+                  W, height, W, height);
+    (void)fprintf(fp, "<rect width=\"%d\" height=\"%d\" fill=\"#ffffff\"/>\n", W, height);
     (void)fprintf(
         fp,
         "<text x=\"%d\" y=\"26\" font-size=\"16\" font-weight=\"bold\" fill=\"#222\">%s</text>\n",
@@ -103,11 +104,12 @@ int svg_plot(const char *path, const Chart *chart, const float *x, int count, co
                           MT + ph - (series[s].y[i] - y0) / (y1 - y0) * ph);
         }
         (void)fprintf(fp, "\"/>\n");
+        int kx = ML + s % 2 * (int)pw / 2, ky = H + s / 2 * 18;
         (void)fprintf(
             fp,
             "<rect x=\"%d\" y=\"%d\" width=\"12\" height=\"12\" fill=\"%s\"/><text x=\"%d\" "
             "y=\"%d\" fill=\"#222\">%s</text>\n",
-            ML + 8 + s * 150, MT + 8, series[s].color, ML + 26 + s * 150, MT + 19, series[s].name);
+            kx, ky, series[s].color, kx + 18, ky + 11, series[s].name);
     }
     (void)fprintf(fp, "</svg>\n");
     return fclose(fp) == 0 ? 0 : -1;

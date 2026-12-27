@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="sans-serif" font-size="12">
-<rect width="720" height="400" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 442" width="720" height="442" font-family="sans-serif" font-size="12">
+<rect width="720" height="442" fill="#ffffff"/>
 <text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Mean drag coefficient against Re (8 cells per D)</text>
 <line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
 <line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
@@ -29,9 +29,9 @@
 <text x="385" y="388" text-anchor="middle" fill="#222">Re</text>
 <text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">C_D</text>
 <polyline fill="none" stroke="#c0392b" stroke-width="2" points="70.0,57.6 385.0,112.9 700.0,138.0 "/>
-<rect x="78" y="52" width="12" height="12" fill="#c0392b"/><text x="96" y="63" fill="#222">measured, default channel 16 x 8 D</text>
+<rect x="70" y="400" width="12" height="12" fill="#c0392b"/><text x="88" y="411" fill="#222">measured, default channel 16 x 8 D</text>
 <polyline fill="none" stroke="#e67e22" stroke-width="2" points="70.0,284.6 385.0,313.6 700.0,324.4 "/>
-<rect x="228" y="52" width="12" height="12" fill="#e67e22"/><text x="246" y="63" fill="#222">measured, channel 32 x 24 D</text>
+<rect x="385" y="400" width="12" height="12" fill="#e67e22"/><text x="403" y="411" fill="#222">measured, channel 32 x 24 D</text>
 <polyline fill="none" stroke="#888888" stroke-width="2" points="70.0,316.6 385.0,330.4 700.0,317.8 "/>
-<rect x="378" y="52" width="12" height="12" fill="#888888"/><text x="396" y="63" fill="#222">open water, Qu et al. 2013</text>
+<rect x="70" y="418" width="12" height="12" fill="#888888"/><text x="88" y="429" fill="#222">open water, Qu et al. 2013</text>
 </svg>
