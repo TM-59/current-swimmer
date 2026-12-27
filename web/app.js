@@ -1275,7 +1275,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
       if (on) flowing = mode !== 'title' && !paused;
       if (flowing) setPaused(on);
     },
-    place: () => [mode, paused, journeyState()[10], journeyState()[11], lang()],
+    place: () => [mode, journeyState()[10], journeyState()[11], lang()],
     clock: () => (mode === 'journey' ? journeyState()[13] : state()[9]),
     play: () => {
       begin('journey');
