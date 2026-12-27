@@ -52,6 +52,12 @@
 - Tracks are original ACE-Step 1.5 (MIT) renders, generated from `docs/bgm/plan.json` and gated by `scripts/bgm_bake.py` without loosening the gates (`docs/bgm.md`). No third-party audio. Nothing is fetched before the first press.
 - Mute (♪, 44 px, and `M`) also cuts the master output, so a track fading out in a crossfade is silenced. `node scripts/bgm-smoke.mjs` (local only) checks it.
 
+## How to play
+
+- How to play is in the header and above the pool. `web/help.js` draws the page: it is a copy of the shared file, so do not edit it. The words and pictures are in `web/help_text.js` (Japanese and English). The water waits while the page is open.
+- `make help-check` compares the page's numbers and button names with `src/journey.c` and `web/i18n.js`. When a control, a rule or a label changes, change the page in the same PR.
+- The dialog "Step-by-step cards" (`#howto`) lists the onboarding cards and also opens from the bottom of the page.
+
 ## Screen words in English and Japanese (#36, #68)
 
 - `web/i18n.js` holds the en/ja tables; `t(key)` falls back to English, then to the key. The language comes from `?lang=`, then the browser, and the 44 px header button switches it for the tab only (no storage). `docs/i18n.md` lists where every screen's words are and which child of #36 moves them. New words go through `t()` with both languages filled.
