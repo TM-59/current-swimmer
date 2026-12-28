@@ -183,8 +183,7 @@
         const row = el('div', undefined, 'row');
         row.appendChild(
           button(x.text[lang], () => {
-            close();
-            x.run();
+            if (close()) x.run();
           }),
         );
         box.appendChild(row);
@@ -200,11 +199,14 @@
       root.scrollTop = 0;
       openedAt = performance.now();
     }
+    /** @returns {boolean} whether the page is closed now */
     function close() {
       // Ignore the same finger movement that opened the page
-      if (root.hidden || performance.now() - openedAt < 300) return;
+      if (!root.hidden && performance.now() - openedAt < 300) return false;
+      if (root.hidden) return true;
       root.hidden = true;
       o.pause(false);
+      return true;
     }
     window.addEventListener(
       'keydown',
