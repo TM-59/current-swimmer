@@ -1,7 +1,7 @@
 {
   "version": 1,
   "arc": "Man in a hole: a run upstream with an old fish as the pond starts to drain (-1), a false spring (+2) that turns out to be a greenhouse drain (-1), the old fish stops in the reeds (-3, the bottom at 0.71), the home pond is drained away (-2), the cold spring (+2).",
-  "note": "Scenes open in src/journey.c at fixed progress points (a reach starts, a reach is cleared, the halfway mark of the last reach); the words are in web/app.js. The physics in fluid.c and swimmer.c is unchanged; story beats change only the sluice jet strength and the stamina budget. The actual order per seed is in play-order.json, story numbers on/off and per choice path in ablation.json, per-reach crises and sweeps in tension.json, all written by make story. tests/test_story.c checks the order, every [mech] number and the [quiet] heavy scenes; make test re-runs bench rows and requires them verbatim. Emotion values were re-scored by an independent reviewer (claude-reviewer, 2026-11-02) from the scene text in web/app.js and the effects in src/journey.c.",
+  "note": "Scenes open in src/journey.c at fixed progress points (a reach starts, a reach is cleared, the halfway mark of the last reach); the words are in web/story.js. The physics in fluid.c and swimmer.c is unchanged; story beats change only the sluice jet strength and the stamina budget. The actual order per seed is in play-order.json, story numbers on/off and per choice path in ablation.json, per-reach crises and sweeps in tension.json, all written by make story. tests/test_story.c checks the order, every [mech] number and the [quiet] heavy scenes; make test re-runs bench rows and requires them verbatim. Emotion values were re-scored by an independent reviewer (claude-reviewer, 2026-11-02) from the scene text in web/story.js and the effects in src/journey.c.",
   "characters": [
     {
       "id": "copperfin",
@@ -138,7 +138,7 @@
       "text": [
         "Copperfin pushes once, then lets go, and the spring carries it the last length.",
         "Silt's gills were moving slow and even.",
-        "Now it waits at the mouth of the spring, pushing when the water pushes, resting when it rests, for whatever small thing comes up the pipe next."
+        "Now it waits at the mouth of the spring for whatever small thing comes up the pipe next. It pushes when the water pushes, and rests when it rests."
       ]
     },
     {
