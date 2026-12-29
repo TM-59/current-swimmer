@@ -671,7 +671,6 @@ export function onLang(f) {
  * @property {string} title
  * @property {string} close
  * @property {Record<'story' | 'pool', string>} shelves
- * @property {string[]} stages
  * @property {Record<string, RecordCopy>} items
  */
 /** @type {Record<Lang, RecordsLocale>} */
@@ -684,13 +683,6 @@ export const RECORDS_I18N = {
       story: 'Upstream',
       pool: 'Fluid Pool & Wake',
     },
-    stages: [
-      'Stage 1/5 · Midnight Pond',
-      'Stage 2/5 · Cold Spring Ripples',
-      'Stage 3/5 · Dappled Morning',
-      'Stage 4/5 · Golden Caustics',
-      'Stage 5/5 · Sunlit Spring',
-    ],
     items: {
       'reach-1': {
         title: 'Outlet Cleared',
@@ -777,13 +769,6 @@ export const RECORDS_I18N = {
       story: '物語「上流へ」',
       pool: '水池と後流',
     },
-    stages: [
-      '段階 1/5 · 真夜中の池',
-      '段階 2/5 · 冷たい湧水の波紋',
-      '段階 3/5 · 木漏れ日の朝',
-      '段階 4/5 · 金色の揺らめき',
-      '段階 5/5 · 光満ちる湧き水',
-    ],
     items: {
       'reach-1': {
         title: '水門の池を抜けた',

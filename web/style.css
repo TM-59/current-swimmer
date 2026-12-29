@@ -1206,12 +1206,6 @@ a.nav:focus-visible {
   flex-wrap: wrap;
   gap: 8px;
 }
-.welcome-stage-note {
-  display: block;
-  margin-top: 8px;
-  font-size: 14px;
-  color: #d8ece0;
-}
 @media (max-width: 520px) {
   #records {
     display: none;
@@ -1274,8 +1268,7 @@ a.nav:focus-visible {
   color: var(--mint);
   font-variant-numeric: tabular-nums;
 }
-.csrec-count,
-.csrec-stage {
+.csrec-count {
   font-size: 14px;
   color: #c8ded8;
 }
@@ -1386,9 +1379,6 @@ a.nav:focus-visible {
   }
   .csrec-pct {
     font-size: 16px;
-  }
-  .csrec-stage {
-    display: none;
   }
   .csrec-body {
     padding: 10px 12px 12px;

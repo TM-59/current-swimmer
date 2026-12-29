@@ -153,7 +153,6 @@ interface Window {
     stage: number;
     stageCount: number;
     stageSrc: string;
-    stageLabel: string;
     open: boolean;
     previewStage(idx: number | null): void;
   };

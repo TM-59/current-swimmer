@@ -1212,7 +1212,6 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     welcomeEl: $('welcome'),
     artEl: $('welcome-art'),
     artNextEl: $('welcome-art-next'),
-    stageNoteEl: $('welcome-stage-note'),
     buttons: [$as('records', HTMLButtonElement), $as('records-welcome', HTMLButtonElement)],
   });
   Object.defineProperty(window, 'recordsView', { get: () => records.view() });
