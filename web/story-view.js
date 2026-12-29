@@ -67,16 +67,32 @@ export function createStoryView({ box, label, name, face }) {
     element.addEventListener('click', press);
     return element;
   };
+  /** @type {Map<string, HTMLImageElement>} */
+  const portraits = new Map();
+  /**
+   * The portrait of a speaker: one element for all of their pages, so that it does not blink when a page turns.
+   * @param {string} who
+   */
+  function portrait(who) {
+    const kept = portraits.get(who);
+    if (kept) return kept;
+    const head = document.createElement('img');
+    head.className = 'voice-face';
+    head.alt = '';
+    head.src = face(who);
+    head.addEventListener('error', () => {
+      head.remove();
+      portraits.delete(who);
+    });
+    portraits.set(who, head);
+    return head;
+  }
   /** @param {Page} page */
   function voice(page) {
     const frame = make('div', `sheet ${page.kind}`);
     if (page.side) frame.dataset.side = page.side;
     if (page.who) {
-      const head = document.createElement('img');
-      head.className = 'voice-face';
-      head.alt = '';
-      head.src = face(page.who);
-      head.addEventListener('error', () => head.remove());
+      const head = portrait(page.who);
       const tag = make('p', 'voice-name');
       tag.append(make('b', '', name(page.who)));
       if (page.who !== lastWho) tag.classList.add('turned');
@@ -162,8 +178,7 @@ export function createStoryView({ box, label, name, face }) {
       at = 0;
       lastWho = '';
       // The portraits of this scene are asked for now, so that a face is there when its page comes.
-      for (const who of new Set(scene.pages.map((page) => page.who)))
-        if (who) new Image().src = face(who);
+      for (const who of new Set(scene.pages.map((page) => page.who))) if (who) portrait(who);
       draw();
     },
     /**

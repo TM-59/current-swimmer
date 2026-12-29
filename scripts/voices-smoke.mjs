@@ -138,6 +138,12 @@ async function read(lang, [screen, width, height], pictures) {
       if (shots) await page.waitForTimeout(150);
     }
     for (;;) {
+      if (pictures)
+        await page.waitForFunction(() =>
+          [...document.querySelectorAll('.voice-face')].every(
+            (el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0,
+          ),
+        );
       const seen = await page.evaluate(() => {
         const height = innerHeight,
           stage = document.getElementById('scene')?.getBoundingClientRect(),
