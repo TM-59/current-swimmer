@@ -100,3 +100,10 @@ Each picture was opened at full size before it was taken: hands, faces, stray le
 
 None of them is part of the first load. A scene asks for its picture when it opens, the picture fades in when it has arrived, and the words never wait for it.
 With the pictures blocked, the scene reads on the plain panel (`make voices-smoke` reads a run that way too).
+
+## Cards of the records page (#130)
+
+`assets/collection.webp` holds one picture per record on a transparent ground: 6 columns by 3 rows of 176 by 132 pixels, in the order of `CATALOG` in `web/records.js`, then one closed book.
+The figures are cut out of art that is already in this game: Copperfin (`scene-outlet.jpg`, `scene-warm.jpg`, `scene-spring.jpg`), Silt with Copperfin (`scene-reeds.jpg`) and the swimmer of the pool (`hero-fish.png`). The other cards are vector drawings made by hand for this sheet. No model run and no third-party picture was added.
+A locked card is the same cell painted black by the style sheet, on light ground. The two endings show the closed book until they are open, because their shape would tell the ending.
+The sheet loads when the page opens, not at the start. The markup of a locked card names no file, no record and no title.

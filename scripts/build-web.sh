@@ -20,7 +20,7 @@ emcc src/fluid.c src/swimmer.c src/view.c src/journey.c src/journey_web.c src/wa
 cp web/index.html web/wake.html web/style.css web/app.js web/bgm.js web/i18n.js web/help.js web/help_text.js web/wake.js web/records.js web/story.js web/story-view.js web/voices.js dist/
 mkdir -p dist/bgm
 cp web/bgm/* dist/bgm/
-cp assets/hero-fish.png assets/pond.jpg assets/title-stage-*.jpg assets/scene-*.jpg assets/face-*.jpg dist/assets/
+cp assets/hero-fish.png assets/pond.jpg assets/title-stage-*.jpg assets/scene-*.jpg assets/face-*.jpg assets/collection.webp dist/assets/
 python3 - <<'PY'
 from pathlib import Path
 files = sorted(p for p in Path('dist').rglob('*') if p.is_file())

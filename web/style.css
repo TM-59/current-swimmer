@@ -1234,7 +1234,7 @@ a.nav:focus-visible {
 }
 .csrec-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 10px;
 }
 .csrec-item {
@@ -1251,10 +1251,33 @@ a.nav:focus-visible {
   background: #0b1f27;
   color: #a9c2c0;
 }
-.csrec-icon {
+/* A card's picture stands on light ground, so that the black shape of a locked one reads. */
+.csrec-art {
+  position: relative;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 100px;
+  height: 78px;
+  padding: 6px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 42%, #dfe9ea, #a9bfc6);
+}
+.csrec-shape {
+  display: block;
+  width: 88px;
+  height: 66px;
+  background: url("./assets/collection.webp") 0 0 / 600% 300%;
+}
+.csrec-item.locked .csrec-shape {
+  filter: brightness(0);
+}
+.csrec-art svg {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 2px;
+  border-radius: 5px;
+  color: #f4f7f5;
+  background: #22343ccc;
 }
 .csrec-copy {
   min-width: 0;

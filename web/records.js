@@ -10,7 +10,7 @@ export const STORAGE_KEY = 'current-swimmer.records.v1';
  * @typedef {object} RecordDef
  * @property {string} id
  * @property {ShelfId} shelf
- * @property {string} icon
+ * @property {boolean} [sealed] its shape would tell how the story ends
  */
 
 /** @type {readonly { id: ShelfId }[]} */
@@ -18,21 +18,21 @@ export const SHELVES = [{ id: 'story' }, { id: 'pool' }];
 
 /** @type {readonly RecordDef[]} */
 export const CATALOG = [
-  { id: 'reach-1', shelf: 'story', icon: 'outlet' },
-  { id: 'reach-2', shelf: 'story', icon: 'culvert' },
-  { id: 'reach-3', shelf: 'story', icon: 'eddy' },
-  { id: 'reach-4', shelf: 'story', icon: 'warm' },
-  { id: 'reach-5', shelf: 'story', icon: 'spring' },
-  { id: 'choice-pipe', shelf: 'story', icon: 'pipe' },
-  { id: 'choice-ditch', shelf: 'story', icon: 'ditch' },
-  { id: 'ending-stay', shelf: 'story', icon: 'reeds' },
-  { id: 'ending-left', shelf: 'story', icon: 'surge' },
-  { id: 'clean-upstream', shelf: 'story', icon: 'seal' },
-  { id: 'swim-stroke', shelf: 'pool', icon: 'ripple' },
-  { id: 'swim-coast', shelf: 'pool', icon: 'glide' },
-  { id: 'swim-re', shelf: 'pool', icon: 'reynolds' },
-  { id: 'demo-watch', shelf: 'pool', icon: 'demo' },
-  { id: 'wake-karman', shelf: 'pool', icon: 'karman' },
+  { id: 'reach-1', shelf: 'story' },
+  { id: 'reach-2', shelf: 'story' },
+  { id: 'reach-3', shelf: 'story' },
+  { id: 'reach-4', shelf: 'story' },
+  { id: 'reach-5', shelf: 'story' },
+  { id: 'choice-pipe', shelf: 'story' },
+  { id: 'choice-ditch', shelf: 'story' },
+  { id: 'ending-stay', shelf: 'story', sealed: true },
+  { id: 'ending-left', shelf: 'story', sealed: true },
+  { id: 'clean-upstream', shelf: 'story' },
+  { id: 'swim-stroke', shelf: 'pool' },
+  { id: 'swim-coast', shelf: 'pool' },
+  { id: 'swim-re', shelf: 'pool' },
+  { id: 'demo-watch', shelf: 'pool' },
+  { id: 'wake-karman', shelf: 'pool' },
 ];
 
 const KNOWN_IDS = new Set(CATALOG.map((item) => item.id));
@@ -108,37 +108,30 @@ export function serializeStored(ids) {
   return JSON.stringify({ version: 1, unlocked: [...ids] });
 }
 
+/** The sheet of card pictures: one cell per record in the order of CATALOG, then the closed book that sealed cards share. */
+const SHEET = { columns: 6, rows: 3 };
+export const SEALED_CELL = CATALOG.length;
+
 /**
- * Pure geometric inline SVG glyph (no emoji, no external fonts).
- * @param {string} kind
- * @param {boolean} locked
+ * Which cell of the sheet a card shows. A locked card shows the same cell painted black, and a card whose
+ * shape would give the ending away shows the closed book until it is open.
+ * @param {string} id
+ * @param {boolean} unlocked
  */
-export function iconSvg(kind, locked) {
-  const stroke = locked ? '#8ca8aa' : '#b4e2c3';
-  const accent = locked ? '#5c777c' : '#edb16e';
-  if (locked) {
-    return `<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="7" fill="#0b2028" stroke="#2c4952" stroke-width="1.5"/><path d="M13 17v-3.5a5 5 0 0 1 10 0V17" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><rect x="10.5" y="16.5" width="15" height="11" rx="2.5" fill="#13313b" stroke="${stroke}" stroke-width="1.8"/><circle cx="18" cy="21.5" r="1.6" fill="${accent}"/><path d="M18 23v2.4" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-  }
-  /** @type {Record<string, string>} */
-  const shapes = {
-    outlet: `<path d="M9 13h18M9 23h18" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><path d="M13 18h10M20 15l3 3-3 3" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
-    culvert: `<path d="M10 24a8 8 0 0 1 16 0" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/><path d="M8 24h20" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>`,
-    eddy: `<path d="M23 14a7 7 0 1 0 1 8 4.5 4.5 0 1 1-4-6" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="18" r="2" fill="${accent}"/>`,
-    warm: `<path d="M10 22c3-3 5-3 8 0s5 3 8 0M10 15c3-3 5-3 8 0s5 3 8 0" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>`,
-    spring: `<circle cx="18" cy="21" r="4" fill="none" stroke="${stroke}" stroke-width="2"/><circle cx="18" cy="21" r="8" fill="none" stroke="${stroke}" stroke-width="1.4" stroke-dasharray="3 3"/><path d="M18 10v6" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/>`,
-    pipe: `<rect x="9" y="13" width="18" height="10" rx="3" fill="none" stroke="${stroke}" stroke-width="2"/><path d="M13 18h10" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/>`,
-    ditch: `<path d="M9 22c4 0 5-8 9-8s5 8 9 8" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="14" r="2.2" fill="${accent}"/>`,
-    reeds: `<path d="M13 26V12M18 26V10M23 26V14" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="10" r="2" fill="${accent}"/>`,
-    surge: `<path d="M8 22c4-6 8-6 12-2s5 2 8-4" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/><path d="M8 15c4-4 8-4 12 0" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`,
-    seal: `<circle cx="18" cy="18" r="8.5" fill="none" stroke="${accent}" stroke-width="2"/><path d="M14 18.5l2.8 2.8L22.5 15" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
-    ripple: `<circle cx="18" cy="18" r="3" fill="${accent}"/><circle cx="18" cy="18" r="7" fill="none" stroke="${stroke}" stroke-width="1.8"/><circle cx="18" cy="18" r="10.5" fill="none" stroke="${stroke}" stroke-width="1.2" opacity="0.65"/>`,
-    glide: `<path d="M10 18h14M20 14l4 4-4 4" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 13h5M9 23h5" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>`,
-    reynolds: `<path d="M9 22c3-7 6-7 9 0s6 7 9 0" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="14" r="2" fill="${accent}"/><circle cx="22" cy="22" r="2" fill="${accent}"/>`,
-    demo: `<polygon points="14,12 25,18 14,24" fill="${accent}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>`,
-    karman: `<circle cx="12" cy="18" r="3" fill="${stroke}"/><circle cx="20" cy="13" r="2.5" fill="none" stroke="${accent}" stroke-width="2"/><circle cx="25" cy="22" r="2.5" fill="none" stroke="${stroke}" stroke-width="2"/>`,
-  };
-  return `<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="7" fill="#12323d" stroke="#3c6670" stroke-width="1.5"/>${shapes[kind] ?? shapes.seal}</svg>`;
+export function cardCell(id, unlocked) {
+  const at = CATALOG.findIndex((item) => item.id === id);
+  return !unlocked && CATALOG[at].sealed ? SEALED_CELL : at;
 }
+
+/** @param {number} cell */
+function cardArt(cell) {
+  const x = ((cell % SHEET.columns) * 100) / (SHEET.columns - 1);
+  const y = (Math.floor(cell / SHEET.columns) * 100) / (SHEET.rows - 1);
+  return `<i class="csrec-shape" style="background-position:${x}% ${y}%"></i>`;
+}
+
+const PADLOCK =
+  '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="9" width="12" height="8" rx="2" fill="currentColor"/></svg>';
 
 /**
  * Pure records store (works in Node tests and browser).
@@ -237,7 +230,7 @@ export function createRecordsStore(storage) {
         const text = dict.items[item.id];
         return {
           id: item.id,
-          icon: item.icon,
+          cell: cardCell(item.id, unlocked),
           unlocked,
           title: unlocked ? text.title : '???',
           body: unlocked ? text.desc : text.hint,
@@ -378,7 +371,7 @@ export function mountRecords(options) {
                   .map(
                     (item) => `
                   <article class="csrec-item ${item.unlocked ? 'unlocked' : 'locked'}">
-                    <div class="csrec-icon">${iconSvg(item.icon, !item.unlocked)}</div>
+                    <div class="csrec-art" aria-hidden="true">${cardArt(item.cell)}${item.unlocked ? '' : PADLOCK}</div>
                     <div class="csrec-copy">
                       <h4 class="csrec-item-title">${item.title}</h4>
                       <p class="csrec-item-desc">${item.body}</p>

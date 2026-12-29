@@ -161,6 +161,9 @@ export function createStoryView({ box, label, name, face }) {
       shown = scene;
       at = 0;
       lastWho = '';
+      // The portraits of this scene are asked for now, so that a face is there when its page comes.
+      for (const who of new Set(scene.pages.map((page) => page.who)))
+        if (who) new Image().src = face(who);
       draw();
     },
     /**
