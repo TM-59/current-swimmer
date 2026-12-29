@@ -1,6 +1,7 @@
 // Behind a post (M2). Every number on this page is read from the C wake (src/wake.c via src/wake_web.c).
 // Words come from web/i18n.js (#80, C5 of #36): ?lang= or the browser, and the header button for this tab.
 import { lang, onLang, pickLang, setLang, t, tf } from './i18n.js';
+import { recordWakePeriods } from './records.js';
 
 (async () => {
   /** @param {string} id */
@@ -268,6 +269,7 @@ import { lang, onLang, pickLang, setLang, t, tf } from './i18n.js';
       }
     }
     const s = state();
+    if (s.periods >= 1) recordWakePeriods(s.periods);
     drawWater(s);
     drawForces();
     readouts(s);

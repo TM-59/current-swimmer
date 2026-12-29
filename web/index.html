@@ -14,19 +14,22 @@
 <body>
 <header>
   <div class="brand"><span class="mark" aria-hidden="true">≈</span><span><span data-i18n="brand.name">CURRENT SWIMMER</span><small data-i18n="brand.tag">A SMALL STUDY OF MOTION</small></span></div>
-  <span class="header-end"><span id="status" role="status" data-i18n="status.loading">LOADING WATER…</span><button type="button" id="help" data-i18n="help.open">How to play</button><button type="button" id="lang" data-i18n="lang.switch" data-i18n-label="lang.switchLabel" aria-label="Show the words in Japanese" title="Show the words in Japanese" lang="ja">日本語</button><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
+  <span class="header-end"><span id="status" role="status" data-i18n="status.loading">LOADING WATER…</span><button type="button" id="records" data-i18n="records.open">Records</button><button type="button" id="help" data-i18n="help.open">How to play</button><button type="button" id="lang" data-i18n="lang.switch" data-i18n-label="lang.switchLabel" aria-label="Show the words in Japanese" title="Show the words in Japanese" lang="ja">日本語</button><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
 </header>
 <main>
   <section class="water-panel" aria-label="Swimming pool" data-i18n-label="pool.label">
     <div class="pool-label"><span data-i18n="pool.title">01 / THE POOL</span><button type="button" id="help-pool" data-i18n="help.open">How to play</button><span id="clock">0.00 s</span></div>
     <div class="pool">
       <canvas id="water" width="720" height="720" aria-label="Top view of the swimmer and the measured water flow" data-i18n-label="pool.canvas"></canvas>
-      <div id="welcome">
+      <div id="welcome" data-stage="0">
+        <div id="welcome-art" class="welcome-art" aria-hidden="true"></div>
+        <div id="welcome-art-next" class="welcome-art welcome-art-next" aria-hidden="true"></div>
         <p class="eyebrow" data-i18n="title.eyebrow">LEAVE SOMETHING IN YOUR WAKE</p>
         <h1><span data-i18n="title.head1">A stroke</span><br><span data-i18n="title.head2">leaves a trace.</span></h1>
         <p><span data-i18n="title.lead1">Push the water. Let go.</span><br><span data-i18n="title.lead2">Watch the water push back.</span></p>
-        <div><button type="button" id="start" disabled><span data-i18n="title.enter">Enter the water</span> <span>↗</span></button><button type="button" id="demo" class="quiet" disabled data-i18n="title.demo">Watch a swim</button></div>
+        <div class="welcome-actions"><button type="button" id="start" disabled><span data-i18n="title.enter">Enter the water</span> <span>↗</span></button><button type="button" id="demo" class="quiet" disabled data-i18n="title.demo">Watch a swim</button><button type="button" id="records-welcome" class="quiet" data-i18n="records.open">Records</button></div>
         <div class="story-start"><button type="button" id="upstream" disabled><span data-i18n="title.upstream">Swim upstream</span> <span data-i18n="title.upstreamNote">· a story in five reaches</span></button></div>
+        <small id="welcome-stage-note" class="welcome-stage-note"></small>
         <small data-i18n="title.foot">Tap the water to swim there · no score, no timer to beat</small>
       </div>
       <div id="banner" role="status" hidden></div>

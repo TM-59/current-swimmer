@@ -146,6 +146,17 @@ interface Window {
   /** The shared how-to-play page (web/help.js). */
   readonly TmHelp: { mount(options: HelpOptions): { open(): void; close(): void } };
   readonly swimmerView?: SwimmerView;
+  readonly recordsView?: {
+    unlocked: number;
+    total: number;
+    percent: number;
+    stage: number;
+    stageCount: number;
+    stageSrc: string;
+    stageLabel: string;
+    open: boolean;
+    previewStage(idx: number | null): void;
+  };
   wakeView?: WakeView;
   __tmGate?: TmGate;
   /** The interval of the in-page pilot of scripts/smoke.mjs. */
