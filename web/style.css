@@ -1157,3 +1157,240 @@ a.nav:focus-visible {
 .pool-label {
   align-items: center;
 }
+
+/* Records archive modal & 5-stage progress-evolving title backdrop */
+#records {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+  border-color: #b4e2c377;
+  color: #e5eee8;
+}
+#welcome {
+  isolation: isolate;
+}
+#welcome > *:not(.welcome-art) {
+  position: relative;
+  z-index: 1;
+}
+.welcome-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+}
+.welcome-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(7, 28, 41, 0.82), rgba(7, 28, 41, 0.28));
+}
+.welcome-art-next {
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+.welcome-art-next.fade-in {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-art-next {
+    transition: none;
+  }
+}
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.welcome-stage-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: #d8ece0;
+}
+@media (max-width: 520px) {
+  #records {
+    display: none;
+  }
+}
+.csrec-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(4, 15, 21, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-x: hidden;
+}
+.csrec-overlay[hidden] {
+  display: none;
+}
+.csrec-card {
+  width: min(860px, 100%);
+  max-height: calc(100dvh - 28px);
+  display: flex;
+  flex-direction: column;
+  background: #0d242d;
+  border: 1px solid #3c6670;
+  border-radius: 12px;
+  overflow: hidden;
+  color: var(--ink);
+}
+.csrec-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 10px;
+  background: #12313b;
+  border-bottom: 1px solid var(--line);
+}
+.csrec-title-wrap {
+  min-width: 0;
+}
+.csrec-heading {
+  margin: 0;
+  font:
+    400 22px / 1.2 Georgia,
+    serif;
+}
+.csrec-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.csrec-pct {
+  font-size: 20px;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+.csrec-count,
+.csrec-stage {
+  font-size: 14px;
+  color: #c8ded8;
+}
+.csrec-close {
+  flex: none;
+  min-height: 46px;
+  min-width: 78px;
+  font-size: 14px;
+  border-color: #b4e2c388;
+  background: #1a444f;
+  color: #e5eee8;
+}
+.csrec-bar {
+  flex: none;
+  height: 5px;
+  background: #1d3c45;
+}
+.csrec-bar-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b4e2c3, #edb16e);
+}
+.csrec-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 18px 18px;
+}
+.csrec-shelf + .csrec-shelf {
+  margin-top: 18px;
+}
+.csrec-shelf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 5px;
+}
+.csrec-shelf-title {
+  margin: 0;
+  font-size: 16px;
+  color: var(--copper);
+}
+.csrec-shelf-count {
+  font-size: 14px;
+  color: #c8ded8;
+}
+.csrec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.csrec-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #355a64;
+  background: #14333d;
+}
+.csrec-item.locked {
+  border-color: #244049;
+  background: #0b1f27;
+  color: #a9c2c0;
+}
+.csrec-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.csrec-copy {
+  min-width: 0;
+}
+.csrec-item-title {
+  margin: 0 0 3px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.csrec-item.locked .csrec-item-title {
+  color: #9ab4b2;
+  letter-spacing: 0.08em;
+}
+.csrec-item-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #c6dbd5;
+}
+@media (max-height: 440px) {
+  .csrec-overlay {
+    padding: 6px;
+  }
+  .csrec-card {
+    max-height: calc(100dvh - 12px);
+  }
+  .csrec-head {
+    padding: 8px 12px;
+  }
+  .csrec-heading {
+    font-size: 17px;
+  }
+  .csrec-meta {
+    margin-top: 2px;
+    gap: 6px 10px;
+  }
+  .csrec-pct {
+    font-size: 16px;
+  }
+  .csrec-stage {
+    display: none;
+  }
+  .csrec-body {
+    padding: 10px 12px 12px;
+  }
+}

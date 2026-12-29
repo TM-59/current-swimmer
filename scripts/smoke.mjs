@@ -166,7 +166,9 @@ try {
       html: document.documentElement.lang,
       gate: window.__tmGate?.lang(),
       button: document.getElementById('lang')?.textContent,
-      stored: localStorage.length + sessionStorage.length,
+      stored:
+        Object.keys(localStorage).filter((k) => k !== 'current-swimmer.records.v1').length +
+        sessionStorage.length,
     }));
   assert.deepEqual(await langOf(), { html: 'ja', gate: 'ja', button: 'EN', stored: 0 });
   await page.locator('#lang').click();
@@ -235,7 +237,14 @@ try {
   assert.equal(await page.locator('#coach').isHidden(), true);
   await page.locator('#reset').click();
   assert.equal(await page.locator('#coach').isHidden(), true, 'read for this page load');
-  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  assert.equal(
+    await page.evaluate(
+      () =>
+        Object.keys(localStorage).filter((k) => k !== 'current-swimmer.records.v1').length +
+        sessionStorage.length,
+    ),
+    0,
+  );
   checks.push(
     'the first swim teaches left, right, stroke and a tap with real input, once per page load',
   );
@@ -296,7 +305,14 @@ try {
   await page.keyboard.up('w');
   await page.locator('#coach-skip').click();
   assert.equal(await page.locator('#coach').isHidden(), true);
-  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  assert.equal(
+    await page.evaluate(
+      () =>
+        Object.keys(localStorage).filter((k) => k !== 'current-swimmer.records.v1').length +
+        sessionStorage.length,
+    ),
+    0,
+  );
   checks.push(
     'Upstream notes the ring, winded and breath back once each, ended by the state or a stroke; nothing stored',
   );
@@ -351,7 +367,14 @@ try {
   s = await inspect(page);
   assert.equal(s.journey.scene, 'outlet');
   assert.equal(s.journey.time, 0);
-  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  assert.equal(
+    await page.evaluate(
+      () =>
+        Object.keys(localStorage).filter((k) => k !== 'current-swimmer.records.v1').length +
+        sessionStorage.length,
+    ),
+    0,
+  );
   checks.push(
     'how-to page: re-read in a modal that pauses; practise restarts the lesson in free swimming, leaving a journey',
   );
@@ -841,7 +864,14 @@ try {
     assert.match((await p.locator('#wk-re-help').textContent()) ?? '', /Moving the slider/);
     assert.match((await p.locator('.wk-guide').textContent()) ?? '', /A separate solver/);
     assert.equal(await p.locator('#wk-back').getAttribute('href'), 'index.html?lang=en');
-    assert.equal(await p.evaluate(() => localStorage.length + sessionStorage.length), 0);
+    assert.equal(
+      await p.evaluate(
+        () =>
+          Object.keys(localStorage).filter((k) => k !== 'current-swimmer.records.v1').length +
+          sessionStorage.length,
+      ),
+      0,
+    );
     checks.push(
       'wake.html: opens in the pool page language, switches with its own button, reads as a separate solver; nothing is stored',
     );

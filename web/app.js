@@ -1,6 +1,7 @@
 import { BgmPlayer, cue } from './bgm.js';
 import { icons, text } from './help_text.js';
 import { lang, onLang, pickLang, setLang, t, tf } from './i18n.js';
+import { mountRecords } from './records.js';
 
 // Words for "Upstream". The scenes open where the C journey (src/journey.c) says; the text lives here.
 /**
@@ -1204,7 +1205,30 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
       heavyLog.length = logged;
     }
     $('pause').textContent = paused ? `▶ ${t('tool.resume')}` : `‖ ${t('tool.pause')}`;
+    records.refresh();
   });
+  const records = mountRecords({
+    getLang: () => lang(),
+    welcomeEl: $('welcome'),
+    artEl: $('welcome-art'),
+    artNextEl: $('welcome-art-next'),
+    stageNoteEl: $('welcome-stage-note'),
+    buttons: [$as('records', HTMLButtonElement), $as('records-welcome', HTMLButtonElement)],
+  });
+  Object.defineProperty(window, 'recordsView', { get: () => records.view() });
+  function syncRecords() {
+    const s = state();
+    const j = journeyState();
+    records.sync({
+      mode,
+      pool:
+        mode === 'swim' || mode === 'demo'
+          ? { time: s[9], speed: s[3], re: s[4], thrust: s[5], vort: s[11] }
+          : null,
+      journey:
+        mode === 'journey' ? { reach: j[10], route: j[18], ending: j[22], sweeps: j[15] } : null,
+    });
+  }
   langButton.onclick = () => setLang(lang() === 'ja' ? 'en' : 'ja');
   setLang(pickLang(location.search, navigator.languages ?? [navigator.language]));
   window.addEventListener('pointerdown', () => music.unlock(), true);
@@ -1379,6 +1403,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
       }
     }
     music.set(musicCue(), muted);
+    syncRecords();
     draw();
     requestAnimationFrame(frame);
   }
