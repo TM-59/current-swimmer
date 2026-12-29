@@ -64,10 +64,25 @@ interface SwimmerView {
     /** 1 while winded (jw_state[21]): strokes do nothing until the stamina is back past 35 %. */
     winded: number;
     heavy: HeavyEntry[];
-    sceneText: string | null;
+    /** the words of every page of the open scene */
+    sceneText: string;
+    /** the page of the open scene (web/story-view.js view()), null when no scene is open */
+    story: StoryShown | null;
   };
   /** The music player (web/bgm.js) for scripts/bgm-smoke.mjs. */
   music: BgmView;
+}
+
+/** What the reading panel shows (web/story-view.js). */
+interface StoryShown {
+  page: number;
+  pages: number;
+  kind: string | null;
+  who: string;
+  /** the words of every page of the scene, one page a line */
+  all: string;
+  /** address of the picture on screen, '' while there is none */
+  art: string;
 }
 
 /** What the music player asks for and what it plays (web/bgm.js). */
