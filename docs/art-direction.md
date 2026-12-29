@@ -77,3 +77,26 @@ real screens of this WASM app running in a local Chromium; none of them presents
 as a play screen. All 5 are inspected visually.
 The correctness of the physics numbers and the loading of the artwork can be checked automatically, but the art score is a proxy metric for the materials,
 not an evaluation of the look. A person's first play, touch on real devices and long sessions are unverified.
+
+## Upstream: scene pictures and portraits (#130)
+
+5 key scenes have a picture of their own; the culvert and the eddy keep the pond (`assets/pond.jpg`), and the two speakers have portraits. All are original designs made for this game with the open model FLUX.2 [klein] 4B
+(Apache-2.0) from the prompts below. There is no reference image, no third-party material and no named style or work.
+Scenes 1152 × 656, portraits 768 × 768, 4 steps. The outer 3 % was cut off, the scenes were saved as progressive JPEG and the portraits are 256 × 256 crops.
+
+Every scene prompt starts with "Painterly gouache concept art illustration," and ends with "Main subject in the centre of the frame, wide cinematic composition, dark calm lower edge. No text, no letters, no logo, no border." The portrait prompts end with "Head and shoulders portrait, centred, face fills the frame, plain dark teal background, painterly gouache illustration, original character design. No text, no letters, no logo, no border."
+
+| File in `assets/` | Shown in | Prompt (the part of its own) | Seed |
+| --- | --- | --- | --- |
+| `scene-outlet.jpg` | The board at the outlet | underwater view in a deep green pond, a heavy wooden sluice board is lifting and pale light pours in through the gap below it, a small young fish with a deep teal body, one ivory stripe along its back and copper-orange fins beside a large old grey-brown fish with worn pale fins and a scarred side, both facing the gap | 52 |
+| `scene-warm.jpg` | Warm water, What Silt tastes | underwater view, hazy golden warm water under the glowing glass panes of a greenhouse, warm water pouring from a drain outlet, a small young fish with a deep teal body, one ivory stripe along its back and copper-orange fins turning a happy circle, bubbles | 52 |
+| `scene-reeds.jpg` | Among the reeds | sad quiet scene, very shallow drying ditch under a grey sky, a large old grey-brown fish with worn pale fins and a scarred side lies still among tall reed stems in the last dim water, a small young fish with a deep teal body, one ivory stripe along its back and copper-orange fins waits close beside it | 41 |
+| `scene-surge.jpg` | The last board | bleak scene, an emptied pond, wide cracked mud under a heavy grey sky, a broken open wooden sluice gate with a brown flood rushing out through it, no fish | 41 |
+| `scene-spring.jpg` | The mouth of the spring | underwater view, a clear cold blue spring welling up from a dark round opening between white stones, strong rays of light from above, a small young fish with a deep teal body, one ivory stripe along its back and copper-orange fins alone small in the light | 41 |
+| `face-copperfin.jpg` | Copperfin | side view portrait of a small young fish with a deep teal body, one ivory stripe along its back and copper-orange fins, bright curious eye, head large in the frame | 41 |
+| `face-silt.jpg` | Silt | a crop of `scene-outlet.jpg` | 52 |
+
+Each picture was opened at full size before it was taken: hands, faces, stray letters and broken shapes. Not used: the outlet with seed 41 (the fish float above the water), warm water with seed 41 (a second eye on the fish's back), the reeds with seed 52 (the fish overlap at the mouth), a separate portrait of Silt with seed 41 (two eyes on one side), and a picture of the culvert (the scene reads well over the pond). A mark like a signature in the lower right of the reeds was painted over with the water beside it.
+
+None of them is part of the first load. A scene asks for its picture when it opens, the picture fades in when it has arrived, and the words never wait for it.
+With the pictures blocked, the scene reads on the plain panel (`make voices-smoke` reads a run that way too).
