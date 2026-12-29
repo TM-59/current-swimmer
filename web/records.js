@@ -258,7 +258,6 @@ export function createRecordsStore(storage) {
       stage,
       stageCount: TITLE_STAGES.length,
       stageSrc: stageMeta.src,
-      stageLabel: dict.stages[stage] ?? '',
       shelves,
     };
   }
@@ -297,7 +296,6 @@ export function recordWakePeriods(periods) {
  *   welcomeEl: HTMLElement,
  *   artEl: HTMLElement,
  *   artNextEl: HTMLElement,
- *   stageNoteEl: HTMLElement,
  *   buttons: HTMLButtonElement[],
  * }} options
  */
@@ -330,8 +328,6 @@ export function mountRecords(options) {
     const clamped = Math.max(0, Math.min(TITLE_STAGES.length - 1, idx));
     const src = TITLE_STAGES[clamped].src;
     options.welcomeEl.dataset.stage = String(clamped);
-    const dict = RECORDS_I18N[options.getLang()] ?? RECORDS_I18N.en;
-    options.stageNoteEl.textContent = dict.stages[clamped] ?? '';
     if (clamped === activeStage) return;
     if (!animate || activeStage < 0) {
       options.artEl.style.backgroundImage = `url("./${src}")`;
@@ -363,7 +359,6 @@ export function mountRecords(options) {
             <div class="csrec-meta">
               <strong class="csrec-pct">${vm.percent}%</strong>
               <span class="csrec-count">${vm.unlocked} / ${vm.total}</span>
-              <span class="csrec-stage">${vm.stageLabel}</span>
             </div>
           </div>
           <button type="button" class="csrec-close">${dict.close}</button>

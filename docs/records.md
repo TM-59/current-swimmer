@@ -45,7 +45,8 @@ traces.
 ## Evolving Title Screen Stages
 
 The welcome screen (`#welcome`) lazily loads only the single active image for the player's
-current completion percentage:
+current completion percentage. Progression is conveyed implicitly through the backdrop artwork
+alone; no stage number or stage name text is rendered on screen, in `aria-label`, or in `title`.
 
 | Stage | Threshold | Image | Mood |
 | --- | --- | --- | --- |

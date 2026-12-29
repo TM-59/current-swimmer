@@ -95,6 +95,77 @@ const boxOf = async (locator) => {
 const shot = (page, name) =>
   page.screenshot({ path: `${images}/${name}.jpg`, type: 'jpeg', quality: 86, fullPage: true });
 try {
+  // Verify zero stage numbers or stage names in visible text, aria-label, or title across all 6
+  // views (EN/JA x desktop 1280x720, portrait 390x844, landscape 812x375) on both title and Records modal.
+  {
+    const STAGE_RE =
+      /(?:stage\s*\d|\u6bb5\u968e\s*\d|midnight\s+pond|cold\s+spring\s+ripples|dappled\s+morning|golden\s+caustics|sunlit\s+spring|\u771f\u591c\u4e2d\u306e\u6c60|\u51b7\u305f\u3044\u6e67\u6c34\u306e\u6ce2\u7d0b|\u6728\u6f0f\u308c\u65e5\u306e\u671d|\u91d1\u8272\u306e\u63fa\u3089\u3081\u304d|\u5149\u6e80\u3061\u308b\u6e67\u304d\u6c34)/i;
+    /** @type {readonly [string, number, number, boolean][]} */
+    const views = [
+      ['pc', 1280, 720, false],
+      ['portrait', 390, 844, true],
+      ['landscape', 812, 375, true],
+    ];
+    for (const [label, width, height, isMobile] of views) {
+      const ctx = await browser.newContext({
+        viewport: { width, height },
+        deviceScaleFactor: 1,
+        isMobile,
+        hasTouch: isMobile,
+      });
+      const pg = await ctx.newPage();
+      track(pg);
+      for (const lang of ['en', 'ja']) {
+        await pg.goto(`${url}?lang=${lang}`);
+        await pg.waitForFunction(() => window.swimmerView);
+        const inspectStage = async (/** @type {string} */ phase) => {
+          const res = await pg.evaluate(() => {
+            const attrs = [];
+            for (const el of document.querySelectorAll('[aria-label], [title]')) {
+              const al = el.getAttribute('aria-label');
+              const ti = el.getAttribute('title');
+              if (al) attrs.push(`aria-label=${al}`);
+              if (ti) attrs.push(`title=${ti}`);
+            }
+            const recBtn =
+              document.getElementById('records-welcome')?.textContent?.trim() ??
+              document.getElementById('records')?.textContent?.trim() ??
+              '';
+            return {
+              text: document.body.textContent ?? '',
+              attrs,
+              recBtn,
+              stageAttr: document.getElementById('welcome')?.dataset.stage ?? '',
+            };
+          });
+          const textMatch = res.text.match(STAGE_RE);
+          const attrMatch = res.attrs.find((a) => STAGE_RE.test(a)) ?? null;
+          assert.ok(
+            !textMatch && !attrMatch,
+            `${label} ${lang} (${phase}): no stage number/name in text/aria/title (text=${textMatch?.[0] ?? 'none'}, attr=${attrMatch ?? 'none'})`,
+          );
+          assert.match(
+            res.recBtn,
+            /\(\d+%\)/,
+            `${label} ${lang} (${phase}): Records button keeps percentage (${res.recBtn})`,
+          );
+          assert.equal(
+            res.stageAttr,
+            '0',
+            `${label} ${lang} (${phase}): welcome stage attribute remains active`,
+          );
+        };
+        await inspectStage('title');
+        await pg.locator('#records-welcome').click();
+        await pg.locator('#cs-records').waitFor({ state: 'visible' });
+        await inspectStage('records-modal');
+        await pg.locator('#cs-records .csrec-close').click();
+        await pg.locator('#cs-records').waitFor({ state: 'hidden' });
+      }
+      await ctx.close();
+    }
+    checks.push('all 6 views (EN/JA x PC/portrait/landscape) hide stage text on title and Records');
+  }
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   track(page);
   /** @type {string[]} */
