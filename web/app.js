@@ -1232,14 +1232,15 @@ import { pagesOf } from './voices.js';
       const s = state();
       return { x: PX(s[0]), y: PY(s[1]) };
     },
-    // Where a player who reads the screen would tap next: the story button, the scene's first answer, or the dashed ring.
+    // Where a player who reads the screen would tap next: the story button, the way to the scene's first answer, or the dashed ring.
     hint: () => {
       if (mode === 'title') return centreOf($('upstream'));
       if (mode !== 'journey') return centreOf($('story'));
       const j = journeyState();
       if (j[11] >= 0) {
-        const first = $('scene-options').firstElementChild;
-        return first ? centreOf(first) : null;
+        const options = $('scene-options'),
+          next = options.querySelector('.skip') ?? options.firstElementChild;
+        return next ? centreOf(next) : null;
       }
       if (paused) return { x: W / 2, y: H / 2 };
       return { x: PX(j[16]), y: PY(j[17]) };

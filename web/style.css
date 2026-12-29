@@ -1356,19 +1356,24 @@ body:has(#scene:not([hidden])) header {
   align-items: center;
   gap: 12px;
 }
+/* On a dark plate, so that a name over a bright picture still reads. */
 #scene-title {
-  font-size: 18px;
   margin: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #0b1420b3;
+  font-size: 18px;
   font-weight: 600;
-  text-shadow: 0 1px 6px #000;
 }
 #scene-count {
   margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #0b1420b3;
   font-size: 14px;
-  color: #c5d2dc;
+  color: #dfe8ee;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  text-shadow: 0 1px 6px #000;
 }
 #scene-log {
   min-height: 44px;
@@ -1573,6 +1578,10 @@ body:has(#scene:not([hidden])) header {
 #scene.heavy .voice-words {
   border-color: #8fa0ac;
 }
+/* The portrait goes quiet with the scene. */
+#scene.heavy .voice-face {
+  filter: saturate(0.3) brightness(0.8);
+}
 #scene.heavy .voice-name {
   background: #c9d2d9;
 }
@@ -1597,6 +1606,7 @@ body:has(#scene:not([hidden])) header {
 #scene-options button {
   min-height: 48px;
   font-size: 15px;
+  text-align: center;
 }
 #scene-options .primary {
   background: #d2af83;
@@ -1673,5 +1683,17 @@ body:has(#scene:not([hidden])) header {
 @media (max-width: 760px) {
   body:has(#scene:not([hidden])) .brand > span:last-child {
     display: none;
+  }
+}
+@media (orientation: portrait) {
+  /* Held upright, the picture is cut to its middle: keep what matters in it. */
+  #scene-art img[src*="scene-reeds"] {
+    object-position: 24% 30%;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  /* On a phone held sideways the words cover the lower half: move the middle of the picture above them. */
+  #scene-art img {
+    object-position: 50% 88%;
   }
 }

@@ -822,7 +822,7 @@ try {
     };
     await tapHint();
     await p.waitForFunction(() => window.__tmGate?.scene() === 'scene:outlet');
-    // The hint goes from page to page of the scene and ends on its first answer (#130).
+    // The hint skips to the scene's last page and then takes its first answer (#130).
     while ((await p.evaluate(() => window.__tmGate?.scene())) === 'scene:outlet') await tapHint();
     await p.waitForFunction(() => window.__tmGate?.scene() === 'play');
     m = await measure();
