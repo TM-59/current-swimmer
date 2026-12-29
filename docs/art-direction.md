@@ -37,6 +37,24 @@ Use case: stylized-concept. Asset type: game character sprite for current-swimme
 Use case: stylized-concept. Asset type: environment artwork used directly under a scientific 2D swimming simulation and on its title screen. Create original painterly gouache illustration, strict overhead view looking straight down through clear deep blue-green pond water. Underwater rounded slate pebbles, delicate submerged aquatic plants and reeds ONLY at the outer edges and corners, dappled sunlight concentrated at upper left edge; the entire central 75 percent is spacious calm deep petrol water with very subtle soft natural tonal variation. Refined natural-history field journal atmosphere, tranquil exploration. Muted midnight teal, pale mint glints, small warm copper leaves. Extremely low contrast center so colored vorticity heatmap and readable white UI can overlay it. No fish, no animals, no people, no manmade objects, no writing, no letters, no numbers, no grid, no UI, no logo, no border, no perspective horizon. Square 1024 by 1024, edge detail and deliberately empty center.
 ```
 
+## Evolving title-screen stages (`assets/title-stage-0.jpg` – `title-stage-4.jpg`)
+
+Derived locally via Pillow relighting from the accepted overhead gouache pond artwork
+`assets/pond.jpg` (no external assets, no API keys, no paid services). All five images preserve
+the exact stone composition, submerged aquatic plants, copper leaves, and tranquil open center
+while advancing the lighting across five cumulative Records milestones:
+
+| Stage | Threshold | File | Visual mood |
+| --- | --- | --- | --- |
+| 0 | 0% | `assets/title-stage-0.jpg` | Midnight pond: deep moonless navy-petrol water and shadowed corner pebbles. |
+| 1 | 20% | `assets/title-stage-1.jpg` | Cold spring ripples: cool aquamarine glints waking over the stones and reeds. |
+| 2 | 45% | `assets/title-stage-2.jpg` | Dappled morning pond: clear emerald-teal basin with sunlit corner stones and copper leaves. |
+| 3 | 75% | `assets/title-stage-3.jpg` | Golden caustics: warm amber sunlight streaming diagonally across turquoise water. |
+| 4 | 100% | `assets/title-stage-4.jpg` | Full sunlit spring: radiant golden-mint light flooding the entire spring basin. |
+
+Only the single active stage image for the player's current completion ratio is fetched on startup;
+later stages load lazily when unlocked.
+
 ## Measurement display
 
 Warm colours are counter-clockwise (positive), blue is clockwise (negative). Besides colour, each extreme carries + / −.
