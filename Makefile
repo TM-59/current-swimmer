@@ -7,7 +7,7 @@ POSIX   := -D_POSIX_C_SOURCE=200809L
 SRC     := src/fluid.c src/swimmer.c src/svg.c src/render.c src/gif.c src/wake.c src/pipe.c src/venturi.c src/stokes.c src/benard.c src/shear.c src/darcy.c src/waves.c src/potential.c
 STORY   := src/fluid.c src/swimmer.c src/journey.c
 
-.PHONY: all test bench story story-check web smoke help-check play plots karman clean theory-figs theory-check
+.PHONY: all test bench story story-check web smoke help-check voices-check play plots karman clean theory-figs theory-check
 all: current-swimmer
 
 current-swimmer: $(SRC) src/main.c
@@ -97,7 +97,11 @@ web:
 help-check:
 	node scripts/help-check.mjs
 
-smoke: web help-check
+# One voice a page in every scene, branch and ending, in both languages (no browser).
+voices-check:
+	node scripts/voices-test.mjs
+
+smoke: web help-check voices-check
 	node scripts/smoke.mjs
 
 play: web
