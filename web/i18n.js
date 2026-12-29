@@ -52,6 +52,7 @@ export const DICT = {
     'title.demo': 'Watch a swim',
     'title.upstream': 'Swim upstream',
     'title.upstreamNote': '· a story in five reaches',
+    'records.open': 'Records',
     'title.foot': 'Tap the water to swim there · no score, no timer to beat',
     'swim.hint':
       'Tap the water to swim there. Hold to keep swimming. The dashed ring is the next mark.',
@@ -328,6 +329,7 @@ export const DICT = {
     'title.demo': 'お手本を見る',
     'title.upstream': '川をのぼる',
     'title.upstreamNote': '・5 つの区間の物語',
+    'records.open': '記録',
     'title.foot': '水をタップするとそこへ泳ぐ・点数も制限時間もない',
     'swim.hint': '水をタップするとそこへ泳ぐ。押し続けると泳ぎ続ける。点線の輪が次の目印。',
     'touch.label': '押して向きを変え、ひとかきする',
@@ -656,3 +658,208 @@ export function setLang(next) {
 export function onLang(f) {
   listeners.add(f);
 }
+
+/**
+ * @typedef {object} RecordCopy
+ * @property {string} title
+ * @property {string} desc
+ * @property {string} hint
+ */
+/**
+ * @typedef {object} RecordsLocale
+ * @property {string} button
+ * @property {string} title
+ * @property {string} close
+ * @property {Record<'story' | 'pool', string>} shelves
+ * @property {string[]} stages
+ * @property {Record<string, RecordCopy>} items
+ */
+/** @type {Record<Lang, RecordsLocale>} */
+export const RECORDS_I18N = {
+  en: {
+    button: 'Records',
+    title: 'Waterside Records',
+    close: 'Close',
+    shelves: {
+      story: 'Upstream',
+      pool: 'Fluid Pool & Wake',
+    },
+    stages: [
+      'Stage 1/5 · Midnight Pond',
+      'Stage 2/5 · Cold Spring Ripples',
+      'Stage 3/5 · Dappled Morning',
+      'Stage 4/5 · Golden Caustics',
+      'Stage 5/5 · Sunlit Spring',
+    ],
+    items: {
+      'reach-1': {
+        title: 'Outlet Cleared',
+        desc: 'Swam out of the draining outlet pool alongside Silt.',
+        hint: 'Finish the first reach of the upstream story.',
+      },
+      'reach-2': {
+        title: 'Past the Culvert',
+        desc: 'Crossed below the road through either the pipe or the flooded ditch.',
+        hint: 'Finish the second reach below the road.',
+      },
+      'reach-3': {
+        title: 'Rested in the Eddy',
+        desc: 'Cleared the third reach after catching your breath behind the stone.',
+        hint: 'Finish the third reach past the resting stone.',
+      },
+      'reach-4': {
+        title: 'Through the Warm Drain',
+        desc: 'Pushed past the greenhouse runoff despite slow stamina recovery.',
+        hint: 'Finish the fourth reach through slow-recovering water.',
+      },
+      'reach-5': {
+        title: 'Cold Spring Reached',
+        desc: 'Made it through the surge of the fifth reach into fresh spring water.',
+        hint: 'Finish the fifth and final reach upstream.',
+      },
+      'choice-pipe': {
+        title: 'Narrow Pipe',
+        desc: 'Braved the stronger jet inside the culvert pipe below the road.',
+        hint: 'Choose the direct narrow path at the first branch.',
+      },
+      'choice-ditch': {
+        title: 'Flooded Ditch',
+        desc: 'Took the slack outer ditch and held steady at the weir.',
+        hint: 'Choose the slower side path at the first branch.',
+      },
+      'ending-stay': {
+        title: 'Beside Silt',
+        desc: 'Held in the reeds until Silt caught his breath before reaching the spring.',
+        hint: 'Reach the end after choosing to wait in the reeds.',
+      },
+      'ending-left': {
+        title: 'Alone to the Spring',
+        desc: 'Left the reeds early to beat the second sluice board to the spring.',
+        hint: 'Reach the end after leaving the reeds right away.',
+      },
+      'clean-upstream': {
+        title: 'Never Swept Back',
+        desc: 'Completed all five reaches without being swept back once.',
+        hint: 'Finish all five reaches with zero pushbacks.',
+      },
+      'swim-stroke': {
+        title: 'First Trace',
+        desc: 'Drove a visible vorticity wake in free-swim water.',
+        hint: 'Enter free water and beat the tail to spin up eddies.',
+      },
+      'swim-coast': {
+        title: 'Gliding in Wake',
+        desc: 'Released the tail and coasted forward through your own flow.',
+        hint: 'Stop stroking in free water while carrying forward speed.',
+      },
+      'swim-re': {
+        title: 'Swirling Reynolds',
+        desc: 'Built enough speed in the pool to reach Reynolds number 15 or higher.',
+        hint: 'Build strong speed in free water until Re climbs past 15.',
+      },
+      'demo-watch': {
+        title: 'Observed Swim',
+        desc: 'Watched the scripted demonstration carve alternating wakes in the pool.',
+        hint: 'Watch the preset swim demonstration run for a few seconds.',
+      },
+      'wake-karman': {
+        title: 'Vortex Street',
+        desc: 'Measured a full alternating shedding period behind the cylinder post.',
+        hint: 'Open the Karman street page and wait for one full lift cycle.',
+      },
+    },
+  },
+  ja: {
+    button: '記録',
+    title: '水辺の記録',
+    close: '閉じる',
+    shelves: {
+      story: '物語「上流へ」',
+      pool: '水池と後流',
+    },
+    stages: [
+      '段階 1/5 · 真夜中の池',
+      '段階 2/5 · 冷たい湧水の波紋',
+      '段階 3/5 · 木漏れ日の朝',
+      '段階 4/5 · 金色の揺らめき',
+      '段階 5/5 · 光満ちる湧き水',
+    ],
+    items: {
+      'reach-1': {
+        title: '水門の池を抜けた',
+        desc: 'シルトと歩調を合わせ、最初の区間を泳ぎ切った。',
+        hint: '物語の第 1 区間を泳ぎ切る。',
+      },
+      'reach-2': {
+        title: '道の下を越えた',
+        desc: '土管か溝のいずれかを選び、第 2 区間を抜けた。',
+        hint: '道の下を通る第 2 区間を泳ぎ切る。',
+      },
+      'reach-3': {
+        title: 'よどみで息を整えた',
+        desc: '石のうしろのよどみで休み、第 3 区間を泳ぎ切った。',
+        hint: '石の裏を越えて第 3 区間を泳ぎ切る。',
+      },
+      'reach-4': {
+        title: 'ぬるい排水を越えた',
+        desc: '回復の遅いぬるい水をしのぎ、第 4 区間を抜けた。',
+        hint: '体力の戻りが鈍い第 4 区間を泳ぎ切る。',
+      },
+      'reach-5': {
+        title: '冷たい湧き水へ',
+        desc: '二枚目の板が抜けた激流を越え、五つ目の区間を終えた。',
+        hint: '最後の第 5 区間を泳ぎ切る。',
+      },
+      'choice-pipe': {
+        title: '狭い土管',
+        desc: '流れの速い土管を真っ直ぐ突っ切る道を選んだ。',
+        hint: '最初の分岐で流れの強い真っ直ぐな道を選ぶ。',
+      },
+      'choice-ditch': {
+        title: '水浸しの溝',
+        desc: '流れの緩い溝へ回り、堰の前でこらえ切った。',
+        hint: '最初の分岐で流れの緩い回り道を選ぶ。',
+      },
+      'ending-stay': {
+        title: 'シルトのそばで',
+        desc: '葦のあいだでシルトと寄り添ってから湧き水へたどり着いた。',
+        hint: '葦で待ってから結末を迎える。',
+      },
+      'ending-left': {
+        title: 'ひとりで湧き水へ',
+        desc: '葦を早く発ち、二枚目の板より先に湧き水へたどり着いた。',
+        hint: '葦をすぐ発って結末を迎える。',
+      },
+      'clean-upstream': {
+        title: '押し戻しなし',
+        desc: '五つの区間すべてを、一度も押し戻されずに泳ぎ切った。',
+        hint: '押し戻しゼロで全五区間を終える。',
+      },
+      'swim-stroke': {
+        title: '最初の渦の跡',
+        desc: '自由な池で尾を振り、確かな渦度を残した。',
+        hint: '自由な池に入り、尾を振って渦を起こす。',
+      },
+      'swim-coast': {
+        title: '後流を滑る',
+        desc: '尾を止めたまま、自分の起こした流れの中を前へ滑った。',
+        hint: '自由な池で速度を乗せたまま尾を止めて滑る。',
+      },
+      'swim-re': {
+        title: '高まるレイノルズ数',
+        desc: '池で勢いを乗せ、レイノルズ数 15 以上に達した。',
+        hint: '自由な池で速度を上げ、Re を 15 以上にする。',
+      },
+      'demo-watch': {
+        title: '泳ぎを眺めた',
+        desc: '見本の泳ぎが左右の渦を刻む様子を見届けた。',
+        hint: '見本の泳ぎを数秒あいだ眺める。',
+      },
+      'wake-karman': {
+        title: 'カルマン渦列',
+        desc: '杭のうしろで交互に渦が剥がれる一周期以上を測った。',
+        hint: '杭のうしろの頁を開き、揚力の振動が 1 周期進むまで待つ。',
+      },
+    },
+  },
+};
