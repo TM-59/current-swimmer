@@ -39,7 +39,7 @@ assert.equal(new Set(CATALOG.map((c) => c.id)).size, CATALOG.length, 'duplicate 
 assert.equal(TITLE_STAGES.length, 5, 'expected 5 evolving title stages');
 for (const lang of /** @type {const} */ (['en', 'ja'])) {
   const dict = RECORDS_I18N[lang];
-  assert.equal(dict.stages.length, TITLE_STAGES.length, `${lang}: stage labels count`);
+  assert(!('stages' in dict), `${lang}: unused stage text dictionary must be absent`);
   for (const item of CATALOG) {
     const copy = dict.items[item.id];
     assert(copy?.title && copy.desc && copy.hint, `${lang}: missing copy for ${item.id}`);
@@ -72,7 +72,14 @@ assert.equal(computeTitleStage(CATALOG.length, CATALOG.length), TITLE_STAGES.len
     assert.equal(vm.percent, 0);
     assert.equal(vm.unlocked, 0);
     assert.equal(vm.stage, 0);
+    assert(!('stageLabel' in vm), `${lang}: viewModel must not expose stage label text`);
     const serialized = JSON.stringify(vm);
+    assert(
+      !/(?:stage\s*\d|\u6bb5\u968e\s*\d|midnight pond|cold spring ripples|dappled morning|golden caustics|sunlit spring)/i.test(
+        serialized,
+      ),
+      `${lang}: viewModel must not contain stage numbers or names`,
+    );
     for (const item of CATALOG) {
       const copy = RECORDS_I18N[lang].items[item.id];
       assert(!serialized.includes(copy.title), `${lang}: locked viewModel leaked title ${item.id}`);
