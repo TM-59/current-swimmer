@@ -141,7 +141,8 @@ try {
   await page.waitForFunction(() => window.swimmerView?.journey.scene === 'outlet');
   const s0 = await audible('story');
   assert.equal(s0.cue.gain, STORY_GAIN);
-  await page.click('#scene-options button');
+  await page.click('#scene-options .skip');
+  await page.click('#scene-options .answer');
   await page.waitForFunction(() => window.swimmerView?.journey.scene === null);
   await page.waitForFunction(() => window.swimmerView?.music.playing === 'upstream', null, {
     timeout: 60000,

@@ -13,6 +13,7 @@ The structure as derived from the current code. Unverified points are collected 
 | `src/journey_web.c` | passes the Upstream state to the browser as 33 floats (`_jw_state`) |
 | `src/main.c`, `render.c`, `svg.c`, `gif.c` | terminal display, CSV/SVG, GIF |
 | `web/app.js` | lines, drawing (canvas 2D), input (keys, buttons, touches on the water), `window.swimmerView` and `window.__tmGate` |
+| `web/story.js`, `web/voices.js`, `web/story-view.js` | the scenes and who speaks; lines cut into pages of one voice; the reading panel (#130) |
 | `web/index.html`, `style.css` | screen layout (PC, portrait, landscape) |
 | `tests/story_policy.h` / `story_run.h` / `story_bench.c` / `test_story.c` | a human-like automatic swimmer, the bench JSON, the story checks |
 

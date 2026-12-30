@@ -11,9 +11,10 @@ traces.
 - Shared across `index.html` (pool & Upstream) and `wake.html` (Karman vortex street).
 - Corrupt or unavailable `localStorage` falls back cleanly to an empty in-memory record set.
 - Unknown record IDs are preserved untouched on save and do not inflate completion counts.
-- Locked entries render pure geometric inline SVG padlock silhouettes with `???` and a
+- Every card has a picture (`collection.webp`, see `docs/art-direction.md`). A locked card shows the same picture as a solid
+  black shape on light ground, with a small padlock, `???` and a
   non-spoiler hint; real titles and descriptions are excluded from the view model and DOM until
-  unlocked.
+  unlocked. The two endings share a closed book as their shape until they are open.
 
 ## Shelves (15 Records)
 

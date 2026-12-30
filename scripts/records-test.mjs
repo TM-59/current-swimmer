@@ -9,11 +9,12 @@ import { fileURLToPath } from 'node:url';
 import { RECORDS_I18N } from '../web/i18n.js';
 import {
   CATALOG,
+  cardCell,
   computePercent,
   computeTitleStage,
   createRecordsStore,
-  iconSvg,
   parseStored,
+  SEALED_CELL,
   STORAGE_KEY,
   TITLE_STAGES,
 } from '../web/records.js';
@@ -64,7 +65,7 @@ for (let k = 0; k <= CATALOG.length; k += 1) {
 assert.equal(computeTitleStage(0, CATALOG.length), 0);
 assert.equal(computeTitleStage(CATALOG.length, CATALOG.length), TITLE_STAGES.length - 1);
 
-// 3. Strict locked redaction & pure geometric SVG (no emoji)
+// 3. Strict locked redaction & the shape of a locked card
 {
   const fresh = createRecordsStore(makeMemoryStorage());
   for (const lang of /** @type {const} */ (['en', 'ja'])) {
@@ -84,10 +85,13 @@ assert.equal(computeTitleStage(CATALOG.length, CATALOG.length), TITLE_STAGES.len
       const copy = RECORDS_I18N[lang].items[item.id];
       assert(!serialized.includes(copy.title), `${lang}: locked viewModel leaked title ${item.id}`);
       assert(!serialized.includes(copy.desc), `${lang}: locked viewModel leaked desc ${item.id}`);
-      const lockedSvg = iconSvg(item.icon, true);
-      const openSvg = iconSvg(item.icon, false);
-      assert(lockedSvg.startsWith('<svg ') && openSvg.startsWith('<svg '));
-      assert(!/[\u{1F300}-\u{1FAFF}]/u.test(lockedSvg + openSvg), 'no emoji in SVG icons');
+      const at = CATALOG.indexOf(item);
+      assert.equal(cardCell(item.id, true), at, `${item.id}: an open card shows its own picture`);
+      assert.equal(
+        cardCell(item.id, false),
+        item.id.startsWith('ending-') ? SEALED_CELL : at,
+        `${item.id}: the shape of a locked card, and no shape for an ending`,
+      );
     }
   }
 }

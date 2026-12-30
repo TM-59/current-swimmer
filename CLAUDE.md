@@ -35,7 +35,8 @@
 
 - `src/journey.c` is a game layer over the unchanged fluid and disc model. Story beats open
   at fixed progress points and change only the sluice jet strength and the stamina budget,
-  each behind one `JE_*` bit so the bench can remove it. Scene words live in `web/app.js`.
+  each behind one `JE_*` bit so the bench can remove it. Scene words live in `web/story.js`
+  (Japanese: `story.*` in `web/i18n.js`).
 - `make story` rewrites `docs/narrative/{play-order,ablation,tension}.json` (about 320 journeys,
   `STORY_JOBS` processes; CPU heavy). Never edit those files by hand.
   `make test` re-runs 8 rows and requires them verbatim; `make story-check` compares all rows.
@@ -65,6 +66,9 @@
 ## Achievement on screen (#36 A)
 
 - `docs/celebration.md` lists the moments and the child that shows each. Only Upstream reach marks reported by C are celebrated (canvas layer, journey clock, no random numbers); heavy scenes, the ending, free swimming and the wake page show none.
+- One page carries one voice (#130). `web/voices.js` cuts the lines into pages (`say`, `narrate`, `system`, `result`) and `web/story-view.js` draws them.
+  Write a speaker as the first item of the line, never inside the words, and keep speech out of narration: `make voices-check` fails on both.
+  `make voices-smoke` (local) reads every page on a desktop and on a phone held both ways; add a new scene to its list.
 
 ## Original artwork exception (M4)
 
@@ -75,6 +79,9 @@ model API keys, or paid generation services are permitted. Keep prompts, adoptio
 decisions, provenance, and visual limitations in `docs/art-direction.md`. Keep the
 whole browser distribution below 10 MB. Inspect every generated image and every
 README screenshot. Failed image loads must leave a readable physics view.
+
+The scene pictures and portraits of Upstream (`assets/scene-*.jpg`, `assets/face-*.jpg`, #130) are original too, made with an open
+model on our own session. They load when their scene opens, never at the start, and the scene reads on without them.
 
 ## Branches
 

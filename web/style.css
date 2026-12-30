@@ -203,9 +203,6 @@ h1 {
   color: #d8e6df;
   margin: 8px 0;
 }
-#scene p {
-  margin: 0 0 9px;
-}
 #welcome p:not(.eyebrow) {
   font-size: 15px;
   color: #d8e6df;
@@ -472,75 +469,6 @@ footer {
   letter-spacing: 0.5px;
 }
 
-#scene {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-height: 100%;
-  overflow: auto;
-  padding: 18px 20px 0;
-  background: linear-gradient(0deg, #061820f2 70%, #06182000);
-  font-size: 15px;
-  line-height: 1.45;
-  /* #79: a long word or value wraps inside the box (inherited by the lines and the summary). */
-  overflow-wrap: anywhere;
-}
-#scene b {
-  color: var(--mint);
-  font-weight: 650;
-}
-#scene .narration {
-  color: #c9d8d2;
-  font-style: italic;
-}
-#scene-options {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-  padding: 6px 0 16px;
-  background: #061820f2;
-}
-#scene-options button {
-  font-size: 15px;
-  flex: 1 1 220px;
-  background: #18363e;
-  border-color: var(--copper);
-}
-#scene.heavy {
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: #03090ce8;
-}
-#scene.heavy b {
-  color: #c9d8d2;
-}
-#scene.heavy #scene-options {
-  background: #03090c;
-}
-#scene.heavy #scene-options button {
-  border-color: #577179;
-  background: #0b1d22;
-}
-#scene.ending {
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: linear-gradient(180deg, #0b2a36ee, #06182cf5);
-}
-#scene.ending .narration {
-  font-style: normal;
-  color: #e5eee8;
-}
-#scene.ending #scene-options {
-  background: #06182c;
-}
 #banner {
   position: absolute;
   top: 14px;
@@ -976,9 +904,11 @@ a.nav:focus-visible {
 /* #71 (A3): the ending's summary of the way up. Quiet: no motion, the same colours as the scene text. */
 #scene .summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 6px 14px;
-  margin: 12px 0 14px;
+  max-width: 760px;
+  margin: 0 auto;
+  background: #061820e6;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1004,14 +934,6 @@ a.nav:focus-visible {
   text-align: right;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-}
-/* #79 (C4): the reading surface in Japanese. Longer lines need more leading and strict line breaks. */
-:lang(ja) #scene {
-  line-height: 1.75;
-  line-break: strict;
-}
-:lang(ja) #scene .summary dt {
-  white-space: nowrap;
 }
 /* #72 (B1): the first-swim lesson. A corner of the pool, never over the swimmer's centre; only Skip takes a press,
    so taps on the water go through. The control being taught is outlined. */
@@ -1061,13 +983,6 @@ a.nav:focus-visible {
   outline: 3px solid var(--copper);
   outline-offset: 2px;
   border-radius: 6px;
-}
-.scene-tip {
-  margin: 10px 0 0;
-  padding: 6px 10px;
-  border-left: 3px solid var(--copper);
-  color: var(--ink);
-  font-size: 15px;
 }
 .readings.coach-target {
   outline: 3px solid var(--copper);
@@ -1319,7 +1234,7 @@ a.nav:focus-visible {
 }
 .csrec-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 10px;
 }
 .csrec-item {
@@ -1336,10 +1251,33 @@ a.nav:focus-visible {
   background: #0b1f27;
   color: #a9c2c0;
 }
-.csrec-icon {
+/* A card's picture stands on light ground, so that the black shape of a locked one reads. */
+.csrec-art {
+  position: relative;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 100px;
+  height: 78px;
+  padding: 6px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 42%, #dfe9ea, #a9bfc6);
+}
+.csrec-shape {
+  display: block;
+  width: 88px;
+  height: 66px;
+  background: url("./assets/collection.webp") 0 0 / 600% 300%;
+}
+.csrec-item.locked .csrec-shape {
+  filter: brightness(0);
+}
+.csrec-art svg {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 2px;
+  border-radius: 5px;
+  color: #f4f7f5;
+  background: #22343ccc;
 }
 .csrec-copy {
   min-width: 0;
@@ -1382,5 +1320,403 @@ a.nav:focus-visible {
   }
   .csrec-body {
     padding: 10px 12px 12px;
+  }
+}
+/* The reading panel (#130): the picture fills the panel, the words sit on it at the bottom, and one page
+   carries one voice. Speech has a frame, a portrait and a name; narration has none of the three. */
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 84px max(18px, calc(50vw - 520px)) 20px;
+  background: #0c1720;
+}
+#scene[hidden],
+#scene-history[hidden] {
+  display: none;
+}
+/* The language and the music stay in reach above an open scene. Sticky keeps the bar's place in the page, so the
+   chart does not move when the scene closes. */
+body:has(#scene:not([hidden])) header {
+  position: sticky;
+  top: 0;
+  z-index: 41;
+  background: #0a1118e0;
+  /* The bar's colour reaches both edges of the screen. */
+  box-shadow: 0 0 0 100vmax #0a1118e0;
+  clip-path: inset(0 -100vmax);
+}
+#scene-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+}
+#scene-art.ready {
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+#scene-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+#scene-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #060f1ab0, #060f1a00 22%, #060f1a00 45%, #060f1ae6 88%);
+}
+#scene-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* On a dark plate, so that a name over a bright picture still reads. */
+#scene-title {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #0b1420b3;
+  font-size: 18px;
+  font-weight: 600;
+}
+#scene-count {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #0b1420b3;
+  font-size: 14px;
+  color: #dfe8ee;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#scene-log {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#scene-text {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin-top: auto;
+}
+.sheet {
+  display: grid;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.voice-words {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.sheet.say,
+.sheet.voice {
+  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 22px;
+  align-items: start;
+}
+.sheet[data-side="right"] {
+  grid-template-columns: minmax(0, 1fr) 104px;
+}
+.voice-face {
+  grid-row: 1 / 3;
+  grid-column: 1;
+  width: 104px;
+  height: 104px;
+  border-radius: 12px;
+  border: 2px solid var(--mint);
+  object-fit: cover;
+  background: #14222d;
+}
+.sheet[data-side="right"] .voice-face {
+  grid-column: 2;
+}
+.voice-name {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: start;
+  z-index: 1;
+  margin: 0 0 -12px 14px;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: var(--mint);
+  color: #07131e;
+  font-size: 15px;
+}
+.sheet[data-side="right"] .voice-name {
+  grid-column: 1;
+  justify-self: end;
+  margin: 0 14px -12px 0;
+}
+.voice-from {
+  font-size: 14px;
+}
+.voice-from::before {
+  content: "⌁ ";
+}
+.sheet.say .voice-words,
+.sheet.voice .voice-words {
+  position: relative;
+  grid-row: 2;
+  grid-column: 2;
+  min-height: 74px;
+  padding: 20px 18px 12px;
+  border: 2px solid var(--mint);
+  border-radius: 12px;
+  background: #14222df5;
+}
+.sheet[data-side="right"] .voice-words {
+  grid-column: 1;
+}
+/* Somebody only heard: a dashed frame. */
+.sheet.voice .voice-words,
+.sheet.voice .voice-face {
+  border-style: dashed;
+}
+/* The tail points at the speaker. */
+.sheet.say .voice-words::before,
+.sheet.voice .voice-words::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: -13px;
+  border: 7px solid transparent;
+  border-left: 0;
+  border-right: 11px solid var(--mint);
+}
+.sheet[data-side="right"] .voice-words::before {
+  left: auto;
+  right: -13px;
+  border-right: 0;
+  border-left: 11px solid var(--mint);
+}
+.sheet.narrate {
+  padding: 14px 20px;
+  background: linear-gradient(90deg, #060f1a00, #060f1ab8 14% 86%, #060f1a00);
+  text-align: center;
+}
+.sheet.narrate .voice-words {
+  font-family: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  font-size: 19px;
+  line-height: 1.85;
+  letter-spacing: 0.03em;
+  color: #f1ede2;
+  text-shadow:
+    0 0 8px #04090f,
+    0 1px 3px #04090f;
+}
+.sheet.system {
+  padding: 10px 14px;
+  border-left: 4px solid var(--copper);
+  background: #1f1a10f0;
+}
+.voice-label {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--copper);
+}
+.sheet.system .voice-words {
+  font-size: 16px;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voice-name.turned {
+    animation: name-turn 0.15s ease-out;
+  }
+}
+@keyframes name-turn {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene-art.ready {
+    transition: none;
+  }
+}
+#scene-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+#scene-options[data-kind="reading"] {
+  flex-direction: row;
+}
+#scene-options .next {
+  flex: 1;
+  text-align: center;
+}
+#scene-options .skip {
+  text-align: center;
+}
+#scene-history {
+  position: absolute;
+  inset: 138px max(0px, calc(50vw - 520px)) 0;
+  z-index: 2;
+  overflow: auto;
+  padding: 12px 18px 18px;
+  background: #0c1720fa;
+}
+#scene-history .row {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #243848;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#scene-history b {
+  color: var(--mint);
+}
+#scene-history .row p {
+  margin: 0;
+}
+#scene-history .narrate p {
+  padding-left: 1.5em;
+  color: #d8d2c2;
+}
+#scene.heavy {
+  background: #03060a;
+}
+#scene.heavy .voice-face,
+#scene.heavy .voice-words {
+  border-color: #8fa0ac;
+}
+/* The portrait goes quiet with the scene. */
+#scene.heavy .voice-face {
+  filter: saturate(0.3) brightness(0.8);
+}
+#scene.heavy .voice-name {
+  background: #c9d2d9;
+}
+#scene.heavy .voice-words::before {
+  border-right-color: #8fa0ac;
+  border-left-color: #8fa0ac;
+}
+#scene.heavy #scene-options button.primary {
+  background: #2a3640;
+  border-color: #8fa0ac;
+  color: #e6edf2;
+}
+#scene.ending {
+  background: #0a1218;
+}
+#scene.heavy #scene-title {
+  color: #dbe3e9;
+}
+#scene-options .answer {
+  text-align: left;
+}
+#scene-options button {
+  min-height: 48px;
+  font-size: 15px;
+  text-align: center;
+}
+#scene-options .primary {
+  background: #d2af83;
+  border-color: #d2af83;
+  color: #111b23;
+  font-weight: 650;
+}
+.scene-hint {
+  max-width: 760px;
+  margin: 10px auto 0;
+  padding-left: 10px;
+  border-left: 2px solid #ffe27a;
+  font-size: 15px;
+  color: #ffe27a;
+}
+@media (max-width: 720px) {
+  #scene {
+    padding: 72px 14px 14px;
+  }
+  #scene-history {
+    inset: 126px 0 0;
+  }
+  .sheet.say,
+  .sheet.voice {
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 18px;
+  }
+  .sheet[data-side="right"] {
+    grid-template-columns: minmax(0, 1fr) 72px;
+  }
+  .voice-face {
+    width: 72px;
+    height: 72px;
+  }
+  .voice-words,
+  .sheet.narrate .voice-words {
+    font-size: 17px;
+  }
+  .sheet.narrate {
+    padding: 10px 6px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #scene {
+    padding: 58px 16px 10px;
+    gap: 6px;
+  }
+  #scene-history {
+    inset: 108px 0 0;
+  }
+  .voice-words,
+  .sheet.narrate .voice-words {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .sheet.system .voice-words {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .sheet.system {
+    padding: 6px 12px;
+  }
+  #scene .scene-hint {
+    margin: 6px auto 0;
+    line-height: 1.35;
+  }
+}
+/* On a phone the bar over an open scene is one row: the mark and the buttons. */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 520px) {
+  body:has(#scene:not([hidden])) :is(.brand small, #status, #records) {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  body:has(#scene:not([hidden])) .brand > span:last-child {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  /* Held upright, the picture is cut to its middle: keep what matters in it. */
+  #scene-art img[src*="scene-reeds"] {
+    object-position: 24% 30%;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  /* On a phone held sideways the words cover the lower half: move the middle of the picture above them. */
+  #scene-art img {
+    object-position: 50% 88%;
   }
 }
