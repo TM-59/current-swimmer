@@ -1,118 +1,10 @@
 import { BgmPlayer, cue } from './bgm.js';
 import { icons, text } from './help_text.js';
 import { lang, onLang, pickLang, setLang, t, tf } from './i18n.js';
-
-// Words for "Upstream". The scenes open where the C journey (src/journey.c) says; the text lives here.
-/**
- * A line of a scene: who speaks (a name key of web/i18n.js, '' for narration) and the words' table key, or a
- * function of the two choices that returns the key.
- * @typedef {[string, string | ((route: number, stay: number) => string)]} Line
- */
-/**
- * @typedef {object} Story
- * @property {Line[]} [lines]
- * @property {Line[][]} [endings]
- * @property {string[]} options
- * @property {boolean} [heavy]
- */
-/** @type {Record<string, Story>} */
-const STORY = {
-  outlet: {
-    lines: [
-      ['', 'story.outlet.0'],
-      ['name.silt', 'story.outlet.1'],
-      ['name.silt', 'story.outlet.2'],
-      ['name.copperfin', 'story.outlet.3'],
-      ['', 'story.outlet.4'],
-    ],
-    options: ['story.outlet.opt0'],
-  },
-  culvert: {
-    lines: [
-      ['', 'story.culvert.0'],
-      ['name.silt', 'story.culvert.1'],
-      ['name.silt', 'story.culvert.2'],
-      ['name.copperfin', 'story.culvert.3'],
-    ],
-    options: ['story.culvert.opt0', 'story.culvert.opt1'],
-  },
-  eddy: {
-    lines: [
-      [
-        '',
-        /** @param {number} route */
-        (route) => (route === 1 ? 'story.eddy.0ditch' : 'story.eddy.0pipe'),
-      ],
-      ['', 'story.eddy.1'],
-      ['name.silt', 'story.eddy.2'],
-      ['name.copperfin', 'story.eddy.3'],
-    ],
-    options: ['story.eddy.opt0'],
-  },
-  warm: {
-    lines: [
-      ['name.copperfin', 'story.warm.0'],
-      ['', 'story.warm.1'],
-    ],
-    options: ['story.warm.opt0'],
-  },
-  taste: {
-    lines: [
-      ['name.silt', 'story.taste.0'],
-      ['name.silt', 'story.taste.1'],
-      ['name.silt', 'story.taste.2'],
-      ['name.copperfin', 'story.taste.3'],
-      ['name.silt', 'story.taste.4'],
-    ],
-    options: ['story.taste.opt0'],
-  },
-  reeds: {
-    heavy: true,
-    lines: [
-      ['', 'story.reeds.0'],
-      ['name.silt', 'story.reeds.1'],
-      ['name.silt', 'story.reeds.2'],
-      ['name.copperfin', 'story.reeds.3'],
-      ['name.silt', 'story.reeds.4'],
-    ],
-    options: ['story.reeds.opt0', 'story.reeds.opt1'],
-  },
-  surge: {
-    heavy: true,
-    lines: [
-      ['', 'story.surge.0'],
-      ['', 'story.surge.1'],
-      ['name.copperfin', 'story.surge.2'],
-      [
-        '',
-        /**
-         * @param {number} _route
-         * @param {number} stay
-         */
-        (_route, stay) => (stay === 1 ? 'story.surge.3left' : 'story.surge.3stayed'),
-      ],
-    ],
-    options: ['story.surge.opt0'],
-  },
-  spring: {
-    endings: [
-      [
-        ['', 'story.spring.cold'],
-        ['', 'story.spring.stay1'],
-        ['', 'story.spring.stay2'],
-        ['', 'story.spring.stay3'],
-      ],
-      [
-        ['', 'story.spring.cold'],
-        ['', 'story.spring.left1'],
-        ['', 'story.spring.left2'],
-        ['', 'story.spring.left3'],
-      ],
-    ],
-    options: ['story.spring.opt0'],
-  },
-};
-const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 'spring'];
+import { mountRecords } from './records.js';
+import { CAST, linesOf, SCENES, STORY } from './story.js';
+import { createStoryView } from './story-view.js';
+import { pagesOf } from './voices.js';
 
 (async () => {
   /** @param {string} id */
@@ -426,6 +318,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
   /** @param {string} next */
   function begin(next) {
     mode = next;
+    story.forget();
     if (next === 'journey') mod._jw_init();
     else mod._view_init();
     setPaused(false);
@@ -469,65 +362,64 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
 
   // ---------------------------------------------------------------- scenes
   const sceneBox = $('scene');
-  function showScene() {
+  /** The pictures of the key scenes; the others are read over the pond of the title. @type {Record<string, string>} */
+  const SCENE_ART = {
+    outlet: 'scene-outlet',
+    warm: 'scene-warm',
+    taste: 'scene-warm',
+    reeds: 'scene-reeds',
+    surge: 'scene-surge',
+    spring: 'scene-spring',
+  };
+  const story = createStoryView({
+    box: sceneBox,
+    label: t,
+    name: t,
+    face: (who) => `assets/face-${who.replace('name.', '')}.jpg`,
+  });
+  /** @param {boolean} [reworded] the open scene again in the other language, on the line it was on */
+  function showScene(reworded = false) {
     const j = journeyState(),
       index = mode === 'journey' ? j[11] : -1;
-    if (index === shownScene) return;
+    if (index === shownScene && !reworded) return;
     shownScene = index;
     if (index < 0) {
       sceneBox.hidden = true;
+      story.picture('');
       paintCoach();
       return;
     }
     const id = SCENES[index],
       s = STORY[id],
-      route = j[18],
-      stay = j[19];
-    const lines = s.endings ? s.endings[j[22] === 1 ? 1 : 0] : s.lines;
+      journey = { route: j[18], stay: j[19], ending: j[22] };
     clearInput();
     sceneBox.hidden = false;
     paintCoach();
-    sceneBox.className = s.heavy ? 'heavy' : s.endings ? 'ending' : '';
     sceneBox.dataset.scene = id;
-    if (s.heavy) heavyLog.push({ id, banner: j[12], loud: j[24] });
-    const text = $('scene-text');
-    text.replaceChildren(
-      ...(lines ?? []).map(([who, words]) => {
-        const p = document.createElement('p');
-        // Lines and names are table keys (story.*, name.*); t() gives a line without a key back as it is.
-        const said = t(typeof words === 'function' ? words(route, stay) : words);
-        if (who) {
-          const b = document.createElement('b');
-          b.textContent = t(who);
-          p.append(b, ' ', said);
-        } else {
-          p.className = 'narration';
-          p.textContent = said;
-        }
-        return p;
-      }),
-    );
-    if (s.endings) text.append(summary(j));
-    // #73 (B2): the first two-way choice of this page load says that nothing is picked for the player.
-    if (s.options.length > 1 && !note.read.has('choice')) {
-      const tip = document.createElement('p');
-      tip.className = 'scene-tip';
-      tip.textContent = t('note.choice');
-      text.append(tip);
+    if (s.heavy && !reworded) heavyLog.push({ id, banner: j[12], loud: j[24] });
+    const lines = () => linesOf(s, journey).map(([who, key]) => [who, t(key)]);
+    const scene = {
+      title: t(`story.${id}.title`),
+      tone: s.heavy ? 'heavy' : s.endings ? 'ending' : '',
+      pages: pagesOf(
+        { id, lines: lines(), note: s.note && t(s.note), result: Boolean(s.endings) },
+        CAST,
+        lang() === 'ja' ? 'ja' : 'en',
+      ),
+      // #73 (B2): the first two-way choice of this page load says that nothing is picked for the player.
+      hint: s.options.length > 1 && !note.read.has('choice') ? t('note.choice') : '',
+      options: s.options.map(t),
+      result: s.endings ? summary(j) : null,
+      answer,
+      // The journey is over and this panel covers the buttons of the pool, so the last page has a way out.
+      leave: s.endings ? () => begin('swim') : null,
+      lines,
+    };
+    if (reworded) story.reword(scene);
+    else {
+      story.picture(`assets/${SCENE_ART[id] ?? 'pond'}.jpg`);
+      story.open(scene);
     }
-    const choices = $('scene-options');
-    choices.replaceChildren(
-      ...s.options.map((label, option) => {
-        const b = document.createElement('button');
-        b.textContent = t(label);
-        b.dataset.option = String(option);
-        b.onclick = () => answer(option);
-        return b;
-      }),
-    );
-    sceneBox.scrollTop = 0;
-    const first = choices.firstElementChild;
-    if (first instanceof HTMLElement) first.focus({ preventScroll: true });
   }
   /**
    * #71 (A3): the ending's quiet summary of the way up, read from the C journey: reaches, time on the journey
@@ -1196,15 +1088,31 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
     setMuted(muted);
     paintCoach();
     if (howto.open) paintHowto();
-    if (!sceneBox.hidden) {
-      // Repaint the open scene in the new language without logging it again as a newly opened scene.
-      const logged = heavyLog.length;
-      shownScene = -2;
-      showScene();
-      heavyLog.length = logged;
-    }
+    if (!sceneBox.hidden) showScene(true);
     $('pause').textContent = paused ? `▶ ${t('tool.resume')}` : `‖ ${t('tool.pause')}`;
+    records.refresh();
   });
+  const records = mountRecords({
+    getLang: () => lang(),
+    welcomeEl: $('welcome'),
+    artEl: $('welcome-art'),
+    artNextEl: $('welcome-art-next'),
+    buttons: [$as('records', HTMLButtonElement), $as('records-welcome', HTMLButtonElement)],
+  });
+  Object.defineProperty(window, 'recordsView', { get: () => records.view() });
+  function syncRecords() {
+    const s = state();
+    const j = journeyState();
+    records.sync({
+      mode,
+      pool:
+        mode === 'swim' || mode === 'demo'
+          ? { time: s[9], speed: s[3], re: s[4], thrust: s[5], vort: s[11] }
+          : null,
+      journey:
+        mode === 'journey' ? { reach: j[10], route: j[18], ending: j[22], sweeps: j[15] } : null,
+    });
+  }
   langButton.onclick = () => setLang(lang() === 'ja' ? 'en' : 'ja');
   setLang(pickLang(location.search, navigator.languages ?? [navigator.language]));
   window.addEventListener('pointerdown', () => music.unlock(), true);
@@ -1252,7 +1160,8 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
           hold: [j[30], j[31]],
           winded: j[21],
           heavy: heavyLog.map((h) => ({ ...h })),
-          sceneText: sceneBox.hidden ? '' : $('scene-text').textContent,
+          sceneText: sceneBox.hidden ? '' : story.view().all,
+          story: sceneBox.hidden ? null : story.view(),
         },
         music: { cue: musicCue(), ...music.state() },
       };
@@ -1323,14 +1232,15 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
       const s = state();
       return { x: PX(s[0]), y: PY(s[1]) };
     },
-    // Where a player who reads the screen would tap next: the story button, the scene's first answer, or the dashed ring.
+    // Where a player who reads the screen would tap next: the story button, the way to the scene's first answer, or the dashed ring.
     hint: () => {
       if (mode === 'title') return centreOf($('upstream'));
       if (mode !== 'journey') return centreOf($('story'));
       const j = journeyState();
       if (j[11] >= 0) {
-        const first = $('scene-options').firstElementChild;
-        return first ? centreOf(first) : null;
+        const options = $('scene-options'),
+          next = options.querySelector('.skip') ?? options.firstElementChild;
+        return next ? centreOf(next) : null;
       }
       if (paused) return { x: W / 2, y: H / 2 };
       return { x: PX(j[16]), y: PY(j[17]) };
@@ -1379,6 +1289,7 @@ const SCENES = ['outlet', 'culvert', 'eddy', 'warm', 'taste', 'reeds', 'surge', 
       }
     }
     music.set(musicCue(), muted);
+    syncRecords();
     draw();
     requestAnimationFrame(frame);
   }

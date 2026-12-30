@@ -7,7 +7,7 @@
 `src/journey.c` was added on top of the fluid (`fluid.c`) and the disc (`swimmer.c`). The physics equations and constants are unchanged.
 The story moves only the strength of the sluice jet at the right wall and the stamina budget spent on strokes, and each effect
 can be removed with one `JE_*` bit. Scenes open at "the start of a reach, passing a reach, the midpoint of the last reach";
-no condition that splits the order by play style, such as the number of deaths, is used. The lines are in `web/app.js`.
+no condition that splits the order by play style, such as the number of deaths, is used. The lines are in `web/story.js`.
 
 | Scene | Numbers |
 |---|---|
@@ -80,6 +80,8 @@ all 128 runs finished, 3/128 never swept back.
   Tapping and holding on the water swims (`docs/design.md`). `window.__tmGate` was added.
   `make smoke` got 2 items at 375×812 and 812×375 (DPR 3, touch only) that check text, tap targets, the canvas share
   and leaving the first reach with taps alone.
+- #130: `make voices-check` holds every page of Upstream to one voice, in both languages and on every path; `make voices-smoke` (local) reads
+  all of them in Chromium at 1280×720, 390×844 and 812×375 (words and the button to go on are on screen without scrolling), then again with the pictures blocked.
 - Real iPhones, Safari and a person's first play are unverified.
 
 ## Limits

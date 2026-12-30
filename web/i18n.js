@@ -52,6 +52,7 @@ export const DICT = {
     'title.demo': 'Watch a swim',
     'title.upstream': 'Swim upstream',
     'title.upstreamNote': '· a story in five reaches',
+    'records.open': 'Records',
     'title.foot': 'Tap the water to swim there · no score, no timer to beat',
     'swim.hint':
       'Tap the water to swim there. Hold to keep swimming. The dashed ring is the next mark.',
@@ -127,13 +128,28 @@ export const DICT = {
     'tool.restartJourney': 'Start the journey again',
     'tool.confirmRestart': 'Tap again to restart',
     // C3 #78: Upstream scene lines and choices (the ending is C4 #79)
+    // #130: the reading panel of a scene
+    'sc-next': 'Next',
+    'sc-skip': 'Skip to the end',
+    'sc-leave': 'Leave for a free swim',
+    'sc-log': 'Log',
+    'sc-log-close': 'Close the log',
+    'sc-note': 'How to swim',
+    'story.outlet.title': 'The board at the outlet',
+    'story.culvert.title': 'Two ways under the road',
+    'story.eddy.title': 'Behind the stone',
+    'story.warm.title': 'Warm water',
+    'story.taste.title': 'What Silt tastes',
+    'story.reeds.title': 'Among the reeds',
+    'story.surge.title': 'The last board',
+    'story.spring.title': 'The mouth of the spring',
     'name.silt': 'Silt',
     'story.outlet.0': 'The board at the outlet lifts with a groan. The pond begins to leave.',
     'story.outlet.1': "The spring's up past the culvert. Cold water. Colder than your fins.",
     'story.outlet.2': "Push when I push. Rest when I rest. Don't race me.",
     'story.outlet.3': 'I can keep up. Watch.',
     'story.outlet.4':
-      'How to swim: tap the water and Copperfin swims there; hold to keep swimming. Reach the dashed ring to clear each of the five reaches.',
+      'Tap the water and Copperfin swims there; hold to keep swimming. Reach the dashed ring to clear each of the five reaches.',
     'story.outlet.opt0': 'Follow Silt',
     'story.culvert.0': 'Below the road the stream splits in two.',
     'story.culvert.1': "Pipe's short. It squeezes the water, and the water squeezes you.",
@@ -221,7 +237,7 @@ export const DICT = {
       'Copperfin pushes once, then lets go, and the spring carries it the last length.',
     'story.spring.stay2': "When it left the reeds, Silt's gills were moving slow and even.",
     'story.spring.stay3':
-      'Now it waits at the mouth of the spring, pushing when the water pushes, resting when it rests, for whatever small thing comes up the pipe next.',
+      'Now it waits at the mouth of the spring for whatever small thing comes up the pipe next. It pushes when the water pushes, and rests when it rests.',
     'story.spring.left1': 'Copperfin pushes, then lets go, and the spring takes the last length.',
     'story.spring.left2':
       "It never looked back to see whether Silt's gills were still moving. The light held. That was the trade.",
@@ -328,6 +344,7 @@ export const DICT = {
     'title.demo': 'お手本を見る',
     'title.upstream': '川をのぼる',
     'title.upstreamNote': '・5 つの区間の物語',
+    'records.open': '記録',
     'title.foot': '水をタップするとそこへ泳ぐ・点数も制限時間もない',
     'swim.hint': '水をタップするとそこへ泳ぐ。押し続けると泳ぎ続ける。点線の輪が次の目印。',
     'touch.label': '押して向きを変え、ひとかきする',
@@ -400,49 +417,65 @@ export const DICT = {
     'tool.restartJourney': '旅を最初から',
     'tool.confirmRestart': 'もう一度押すと最初から',
     // C3 #78: Upstream scene lines and choices (the ending is C4 #79)
+    // #130: the reading panel of a scene
+    'sc-next': '次へ',
+    'sc-skip': '最後まで飛ばす',
+    'sc-leave': '終えて自由に泳ぐ',
+    'sc-log': '履歴',
+    'sc-log-close': '履歴を閉じる',
+    'sc-note': '泳ぎ方',
+    'story.outlet.title': '出口の板',
+    'story.culvert.title': '道の下の分かれ道',
+    'story.eddy.title': '石のうしろ',
+    'story.warm.title': 'あたたかい水',
+    'story.taste.title': 'シルトの見立て',
+    'story.reeds.title': '葦のあいだ',
+    'story.surge.title': '最後の板',
+    'story.spring.title': '泉の口',
     'name.silt': 'シルト',
-    'story.outlet.0': '出口の板がきしんで持ち上がる。池が出ていきはじめる。',
+    'story.outlet.0': '出口の板がきしんで持ち上がる。池の水が流れ出す。',
     'story.outlet.1': '泉は土管の先だ。冷たい水だ。おまえのひれより冷たい。',
-    'story.outlet.2': 'わしがかいたらかけ。休んだら休め。わしと競うな。',
+    'story.outlet.2':
+      'わしが水をかいたら、おまえもかけ。わしが休んだら、おまえも休め。競うんじゃない。',
     'story.outlet.3': 'ついていけるよ。見てて。',
     'story.outlet.4':
-      '泳ぎ方: 水をタップするとコッパーフィンがそこへ泳ぐ。押し続けると泳ぎ続ける。点線の輪に届くと区間を抜ける。区間は 5 つ。',
+      '水をタップするとコッパーフィンがそこへ泳ぐ。押し続けると泳ぎ続ける。点線の輪に届くと区間を抜ける。区間は 5 つ。',
     'story.outlet.opt0': 'シルトについていく',
     'story.culvert.0': '道の下で、流れがふたつに分かれる。',
-    'story.culvert.1': '土管は短い。水を絞り、その水がおまえを絞る。',
+    'story.culvert.1': '土管は近道だ。だが、狭いぶん水がきつい。体を締めつけてくる。',
     'story.culvert.2':
-      '溝は畑のほうを回る。流れはゆるくてひれに楽だが、途中に堰がある。縁が満ちるまで動かずにこらえることになり、こらえている間も池は減り続ける。',
+      '溝は畑のほうを回る。流れがゆるくて、ひれには楽だ。だが途中に堰がある。縁まで水が満ちるのを、じっと待つことになる。そのあいだも池は減っていく。',
     'story.culvert.3': '池が減っていくのに、じっとしてるの?',
     'story.culvert.opt0': '土管をすり抜ける(きつい水・速い)',
     'story.culvert.opt1': '溝を回る(楽な水・堰でこらえる)',
-    'story.eddy.0ditch': '堰は時間がかかった。待つ間に、池はまた少し自分を連れていった。',
+    'story.eddy.0ditch': '堰では時間がかかった。待っているあいだに、池の水はまた減った。',
     'story.eddy.0pipe': 'コッパーフィンのひれは、土管のせいでまだ震えている。',
-    'story.eddy.1': '石のうしろで、水が折り返している。その折り目の中では、何も引っぱらない。',
-    'story.eddy.2': 'ここだ。息をしろ。',
+    'story.eddy.1': '石のうしろで、水が折り返している。その内側には、引っぱる流れがない。',
+    'story.eddy.2': 'ここだ。ひと息つけ。',
     'story.eddy.3': '水がぼくたちのことを忘れたみたい。',
     'story.eddy.opt0': '休んでから進む',
     'story.warm.0': 'あったかい! 流れがない! 着いたよ、シルト!',
-    'story.warm.1': 'コッパーフィンは、できるというだけでくるりと一回りする。',
+    'story.warm.1': 'コッパーフィンは、わけもなくくるりとひと回りする。',
     'story.warm.opt0': 'シルトを呼ぶ',
     'story.taste.0': 'ぬるいな。',
     'story.taste.1': '泉がぬるいことはない。これは温室の排水だ。',
-    'story.taste.2': '薄い水だ。ここでは息が戻らない。',
-    'story.taste.3': 'じゃあ、なんで喜ばせておいたの?',
+    'story.taste.2': '空気の薄い水だ。ここで休んでも、息は戻らない。',
+    'story.taste.3': 'じゃあ、どうして喜ばせておいたの?',
     'story.taste.4': 'うれしそうだったからな。わしは年寄りだが、意地悪ではない。',
     'story.taste.opt0': 'ぬるい水を抜けて泳ぐ',
-    'story.reeds.0': '排水口を過ぎると、シルトは遅くなり、葦の茎のあいだで止まる。',
+    'story.reeds.0': '排水口を過ぎると、シルトの泳ぎが遅くなり、葦の茎のあいだで止まる。',
     'story.reeds.1': 'わしのひれは、ここまでだ。',
-    'story.reeds.2': 'もう分かっただろう。かいて、力を抜く。かきとかきのあいだは、水に運ばせろ。',
+    'story.reeds.2': 'もう分かっただろう。かいたら、力を抜け。次にかくまでは、水に運んでもらえ。',
     'story.reeds.3': '干上がっていく溝に、置いていったりしない。',
-    'story.reeds.4': '葦はいちばん長く水を抱える。雨まで濡れていられる。',
+    'story.reeds.4': '葦の根もとには、いちばん遅くまで水が残る。雨が降るまで、濡れていられる。',
     'story.reeds.opt0': 'シルトの息が落ち着くまでそばにいる(待つあいだに最後の板が抜ける)',
     'story.reeds.opt1': 'ふたつ目の板が抜ける前に、いま出る',
     'story.surge.0': 'うしろで、ふたつ目のきしむ音。最後の板が抜けた。',
-    'story.surge.1': '池があった所には、泥と空がある。',
+    'story.surge.1': '池があった所には、泥と空しかない。',
     'story.surge.2': 'あそこが家だったのに。あと一日、待ってくれてもよかったのに。',
-    'story.surge.3left': '葦を早めに出た。流れのいちばんひどい所は、まだ石のうしろだ。',
+    'story.surge.3left': '早めに葦を出た。流れのいちばん激しいところは、まだ石のうしろだ。',
     'story.surge.3stayed':
-      'えらがゆっくりと揃って動くまで、そばにいた。待つあいだに板が抜け、流れのすべてが前にある。',
+      'シルトのえらがゆっくり落ち着くまで、そばにいた。待つあいだに板が抜け、流れのすべてが前から押し寄せてくる。',
     'story.surge.opt0': '泳ぎ続ける',
     // B1 #72: the first-swim lesson
     'coach.left': '左に回る: A か ↶ 左 を押す。コッパーフィンは向きを変えるだけで、まだ進まない。',
@@ -485,16 +518,16 @@ export const DICT = {
     'wake.guide.buttons': '‖ 一時停止で計算が止まり、「最初から」で同じ Re のまま流れ直す。',
     'wake.guide.numbers': '「測定」の数は、この計算から測った値で、文献の幅と並べて示す。',
     // C4 #79: the ending
-    'story.spring.cold': '水が一度に冷たくなる。ひれよりも冷たい。',
+    'story.spring.cold': '水が急に冷たくなる。ひれよりも冷たい。',
     'story.spring.stay1': 'コッパーフィンは一度かいて力を抜き、最後のひと区切りは泉が運ぶ。',
-    'story.spring.stay2': '葦を出たとき、シルトのえらはゆっくりと揃って動いていた。',
+    'story.spring.stay2': '葦を出たとき、シルトのえらはゆっくり、落ち着いて動いていた。',
     'story.spring.stay3':
-      'いまは泉の口で待っている。水がかけばかき、水が休めば休みながら、次に土管をのぼってくる小さなもののために。',
+      'いまは泉の口で、次に土管をのぼってくる小さな誰かを待っている。水が押せば押し、水が休めば休みながら。',
     'story.spring.left1': 'コッパーフィンはかいて力を抜き、最後のひと区切りを泉にまかせる。',
     'story.spring.left2':
-      'シルトのえらがまだ動いているか、一度もふり返らなかった。光はもった。それが引きかえだった。',
+      'シルトのえらがまだ動いているか、一度もふり返らなかった。日は暮れずにもった。それと引きかえだった。',
     'story.spring.left3':
-      'ひとりで泉の口にとどまり、暗い水にもう一本の尾の音を聞こうとする。来ない。',
+      'ひとりで泉の口にとどまり、暗い水の中に、もうひとつの尾の音を探して耳を澄ます。聞こえてこない。',
     'story.spring.opt0': 'もう一度のぼる',
     // C5 #80: the wake page (wake.html, wake.js)
     'wake.tag': '柱のうしろ・カルマン渦の列',
@@ -656,3 +689,193 @@ export function setLang(next) {
 export function onLang(f) {
   listeners.add(f);
 }
+
+/**
+ * @typedef {object} RecordCopy
+ * @property {string} title
+ * @property {string} desc
+ * @property {string} hint
+ */
+/**
+ * @typedef {object} RecordsLocale
+ * @property {string} button
+ * @property {string} title
+ * @property {string} close
+ * @property {Record<'story' | 'pool', string>} shelves
+ * @property {Record<string, RecordCopy>} items
+ */
+/** @type {Record<Lang, RecordsLocale>} */
+export const RECORDS_I18N = {
+  en: {
+    button: 'Records',
+    title: 'Waterside Records',
+    close: 'Close',
+    shelves: {
+      story: 'Upstream',
+      pool: 'Fluid Pool & Wake',
+    },
+    items: {
+      'reach-1': {
+        title: 'Outlet Cleared',
+        desc: 'Swam out of the draining outlet pool alongside Silt.',
+        hint: 'Finish the first reach of the upstream story.',
+      },
+      'reach-2': {
+        title: 'Past the Culvert',
+        desc: 'Crossed below the road through either the pipe or the flooded ditch.',
+        hint: 'Finish the second reach below the road.',
+      },
+      'reach-3': {
+        title: 'Rested in the Eddy',
+        desc: 'Cleared the third reach after catching your breath behind the stone.',
+        hint: 'Finish the third reach past the resting stone.',
+      },
+      'reach-4': {
+        title: 'Through the Warm Drain',
+        desc: 'Pushed past the greenhouse runoff despite slow stamina recovery.',
+        hint: 'Finish the fourth reach through slow-recovering water.',
+      },
+      'reach-5': {
+        title: 'Cold Spring Reached',
+        desc: 'Made it through the surge of the fifth reach into fresh spring water.',
+        hint: 'Finish the fifth and final reach upstream.',
+      },
+      'choice-pipe': {
+        title: 'Narrow Pipe',
+        desc: 'Braved the stronger jet inside the culvert pipe below the road.',
+        hint: 'Choose the direct narrow path at the first branch.',
+      },
+      'choice-ditch': {
+        title: 'Flooded Ditch',
+        desc: 'Took the slack outer ditch and held steady at the weir.',
+        hint: 'Choose the slower side path at the first branch.',
+      },
+      'ending-stay': {
+        title: 'Beside Silt',
+        desc: 'Held in the reeds until Silt caught his breath before reaching the spring.',
+        hint: 'Reach the end after choosing to wait in the reeds.',
+      },
+      'ending-left': {
+        title: 'Alone to the Spring',
+        desc: 'Left the reeds early to beat the second sluice board to the spring.',
+        hint: 'Reach the end after leaving the reeds right away.',
+      },
+      'clean-upstream': {
+        title: 'Never Swept Back',
+        desc: 'Completed all five reaches without being swept back once.',
+        hint: 'Finish all five reaches with zero pushbacks.',
+      },
+      'swim-stroke': {
+        title: 'First Trace',
+        desc: 'Drove a visible vorticity wake in free-swim water.',
+        hint: 'Enter free water and beat the tail to spin up eddies.',
+      },
+      'swim-coast': {
+        title: 'Gliding in Wake',
+        desc: 'Released the tail and coasted forward through your own flow.',
+        hint: 'Stop stroking in free water while carrying forward speed.',
+      },
+      'swim-re': {
+        title: 'Swirling Reynolds',
+        desc: 'Built enough speed in the pool to reach Reynolds number 15 or higher.',
+        hint: 'Build strong speed in free water until Re climbs past 15.',
+      },
+      'demo-watch': {
+        title: 'Observed Swim',
+        desc: 'Watched the scripted demonstration carve alternating wakes in the pool.',
+        hint: 'Watch the preset swim demonstration run for a few seconds.',
+      },
+      'wake-karman': {
+        title: 'Vortex Street',
+        desc: 'Measured a full alternating shedding period behind the cylinder post.',
+        hint: 'Open the Karman street page and wait for one full lift cycle.',
+      },
+    },
+  },
+  ja: {
+    button: '記録',
+    title: '水辺の記録',
+    close: '閉じる',
+    shelves: {
+      story: '物語「上流へ」',
+      pool: '水池と後流',
+    },
+    items: {
+      'reach-1': {
+        title: '水門の池を抜けた',
+        desc: 'シルトと歩調を合わせ、最初の区間を泳ぎ切った。',
+        hint: '物語の第 1 区間を泳ぎ切る。',
+      },
+      'reach-2': {
+        title: '道の下を越えた',
+        desc: '土管か溝のいずれかを選び、第 2 区間を抜けた。',
+        hint: '道の下を通る第 2 区間を泳ぎ切る。',
+      },
+      'reach-3': {
+        title: 'よどみで息を整えた',
+        desc: '石のうしろのよどみで休み、第 3 区間を泳ぎ切った。',
+        hint: '石の裏を越えて第 3 区間を泳ぎ切る。',
+      },
+      'reach-4': {
+        title: 'ぬるい排水を越えた',
+        desc: '回復の遅いぬるい水をしのぎ、第 4 区間を抜けた。',
+        hint: '体力の戻りが鈍い第 4 区間を泳ぎ切る。',
+      },
+      'reach-5': {
+        title: '冷たい湧き水へ',
+        desc: '二枚目の板が抜けた激流を越え、五つ目の区間を終えた。',
+        hint: '最後の第 5 区間を泳ぎ切る。',
+      },
+      'choice-pipe': {
+        title: '狭い土管',
+        desc: '流れの速い土管を真っ直ぐ突っ切る道を選んだ。',
+        hint: '最初の分岐で流れの強い真っ直ぐな道を選ぶ。',
+      },
+      'choice-ditch': {
+        title: '水浸しの溝',
+        desc: '流れの緩い溝へ回り、堰の前でこらえ切った。',
+        hint: '最初の分岐で流れの緩い回り道を選ぶ。',
+      },
+      'ending-stay': {
+        title: 'シルトのそばで',
+        desc: '葦のあいだでシルトと寄り添ってから湧き水へたどり着いた。',
+        hint: '葦で待ってから結末を迎える。',
+      },
+      'ending-left': {
+        title: 'ひとりで湧き水へ',
+        desc: '葦を早く発ち、二枚目の板より先に湧き水へたどり着いた。',
+        hint: '葦をすぐ発って結末を迎える。',
+      },
+      'clean-upstream': {
+        title: '押し戻しなし',
+        desc: '五つの区間すべてを、一度も押し戻されずに泳ぎ切った。',
+        hint: '押し戻しゼロで全五区間を終える。',
+      },
+      'swim-stroke': {
+        title: '最初の渦の跡',
+        desc: '自由な池で尾を振り、確かな渦度を残した。',
+        hint: '自由な池に入り、尾を振って渦を起こす。',
+      },
+      'swim-coast': {
+        title: '後流を滑る',
+        desc: '尾を止めたまま、自分の起こした流れの中を前へ滑った。',
+        hint: '自由な池で速度を乗せたまま尾を止めて滑る。',
+      },
+      'swim-re': {
+        title: '高まるレイノルズ数',
+        desc: '池で勢いを乗せ、レイノルズ数 15 以上に達した。',
+        hint: '自由な池で速度を上げ、Re を 15 以上にする。',
+      },
+      'demo-watch': {
+        title: '泳ぎを眺めた',
+        desc: '見本の泳ぎが左右の渦を刻む様子を見届けた。',
+        hint: '見本の泳ぎを数秒あいだ眺める。',
+      },
+      'wake-karman': {
+        title: 'カルマン渦列',
+        desc: '杭のうしろで交互に渦が剥がれる一周期以上を測った。',
+        hint: '杭のうしろの頁を開き、揚力の振動が 1 周期進むまで待つ。',
+      },
+    },
+  },
+};

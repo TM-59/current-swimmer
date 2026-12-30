@@ -92,9 +92,101 @@ const boxOf = async (locator) => {
  * @param {import('playwright').Page} page
  * @param {string} name
  */
-const shot = (page, name) =>
-  page.screenshot({ path: `${images}/${name}.jpg`, type: 'jpeg', quality: 86, fullPage: true });
+const shot = async (page, name) => {
+  const open = await page.locator('#scene').isVisible();
+  if (open) {
+    // An open scene is captured with its picture in place, not halfway through the fade.
+    await page.locator('#scene-art.ready').waitFor({ state: 'attached' });
+    await page.evaluate(() => {
+      const box = document.getElementById('scene');
+      for (const motion of box?.getAnimations({ subtree: true }) ?? []) motion.finish();
+    });
+  }
+  // An open scene covers the screen, not the page.
+  const file = { path: `${images}/${name}.jpg`, type: /** @type {const} */ ('jpeg'), quality: 86 };
+  await page.screenshot({ ...file, fullPage: !open });
+};
+/**
+ * Goes to the last page of the open scene, where its answers are.
+ * @param {import('playwright').Page} page
+ * @param {boolean} [skip] in one press; otherwise page after page with Next
+ */
+const toAnswers = async (page, skip = true) => {
+  const button = page.locator(skip ? '#scene-options .skip' : '#scene-options .next');
+  while (await button.count()) await button.click();
+};
 try {
+  // Verify zero stage numbers or stage names in visible text, aria-label, or title across all 6
+  // views (EN/JA x desktop 1280x720, portrait 390x844, landscape 812x375) on both title and Records modal.
+  {
+    const STAGE_RE =
+      /(?:stage\s*\d|\u6bb5\u968e\s*\d|midnight\s+pond|cold\s+spring\s+ripples|dappled\s+morning|golden\s+caustics|sunlit\s+spring|\u771f\u591c\u4e2d\u306e\u6c60|\u51b7\u305f\u3044\u6e67\u6c34\u306e\u6ce2\u7d0b|\u6728\u6f0f\u308c\u65e5\u306e\u671d|\u91d1\u8272\u306e\u63fa\u3089\u3081\u304d|\u5149\u6e80\u3061\u308b\u6e67\u304d\u6c34)/i;
+    /** @type {readonly [string, number, number, boolean][]} */
+    const views = [
+      ['pc', 1280, 720, false],
+      ['portrait', 390, 844, true],
+      ['landscape', 812, 375, true],
+    ];
+    for (const [label, width, height, isMobile] of views) {
+      const ctx = await browser.newContext({
+        viewport: { width, height },
+        deviceScaleFactor: 1,
+        isMobile,
+        hasTouch: isMobile,
+      });
+      const pg = await ctx.newPage();
+      track(pg);
+      for (const lang of ['en', 'ja']) {
+        await pg.goto(`${url}?lang=${lang}`);
+        await pg.waitForFunction(() => window.swimmerView);
+        const inspectStage = async (/** @type {string} */ phase) => {
+          const res = await pg.evaluate(() => {
+            const attrs = [];
+            for (const el of document.querySelectorAll('[aria-label], [title]')) {
+              const al = el.getAttribute('aria-label');
+              const ti = el.getAttribute('title');
+              if (al) attrs.push(`aria-label=${al}`);
+              if (ti) attrs.push(`title=${ti}`);
+            }
+            const recBtn =
+              document.getElementById('records-welcome')?.textContent?.trim() ??
+              document.getElementById('records')?.textContent?.trim() ??
+              '';
+            return {
+              text: document.body.textContent ?? '',
+              attrs,
+              recBtn,
+              stageAttr: document.getElementById('welcome')?.dataset.stage ?? '',
+            };
+          });
+          const textMatch = res.text.match(STAGE_RE);
+          const attrMatch = res.attrs.find((a) => STAGE_RE.test(a)) ?? null;
+          assert.ok(
+            !textMatch && !attrMatch,
+            `${label} ${lang} (${phase}): no stage number/name in text/aria/title (text=${textMatch?.[0] ?? 'none'}, attr=${attrMatch ?? 'none'})`,
+          );
+          assert.match(
+            res.recBtn,
+            /\(\d+%\)/,
+            `${label} ${lang} (${phase}): Records button keeps percentage (${res.recBtn})`,
+          );
+          assert.equal(
+            res.stageAttr,
+            '0',
+            `${label} ${lang} (${phase}): welcome stage attribute remains active`,
+          );
+        };
+        await inspectStage('title');
+        await pg.locator('#records-welcome').click();
+        await pg.locator('#cs-records').waitFor({ state: 'visible' });
+        await inspectStage('records-modal');
+        await pg.locator('#cs-records .csrec-close').click();
+        await pg.locator('#cs-records').waitFor({ state: 'hidden' });
+      }
+      await ctx.close();
+    }
+    checks.push('all 6 views (EN/JA x PC/portrait/landscape) hide stage text on title and Records');
+  }
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   track(page);
   /** @type {string[]} */
@@ -166,7 +258,9 @@ try {
       html: document.documentElement.lang,
       gate: window.__tmGate?.lang(),
       button: document.getElementById('lang')?.textContent,
-      stored: localStorage.length + sessionStorage.length,
+      stored:
+        Object.keys(localStorage).filter((k) => k !== 'current-swimmer.records.v1').length +
+        sessionStorage.length,
     }));
   assert.deepEqual(await langOf(), { html: 'ja', gate: 'ja', button: 'EN', stored: 0 });
   await page.locator('#lang').click();
@@ -191,13 +285,22 @@ try {
   await page.locator('#upstream').click();
   await page.waitForFunction(() => window.swimmerView?.journey.scene === 'outlet');
   assert.match((await inspect(page)).journey.sceneText ?? '', /出口の板/);
+  // The log lists what has been read, and the switch keeps the line on screen (#130).
+  await page.locator('#scene-options .next').click();
+  await page.locator('#scene-log').click();
+  assert.equal(await page.locator('#scene-history .row').count(), 2);
+  await page.locator('#scene-log').click();
+  await page.locator('#lang').click();
+  assert.match((await page.locator('#scene-text').textContent()) ?? '', /up past the culvert/);
+  await page.locator('#lang').click();
+  await toAnswers(page);
   assert.equal(
-    await page.locator('#scene-options button').first().textContent(),
+    await page.locator('#scene-options .answer').first().textContent(),
     'シルトについていく',
   );
   await page.locator('#lang').click();
   assert.match((await inspect(page)).journey.sceneText ?? '', /The board at the outlet/);
-  assert.equal(await page.locator('#scene-options button').first().textContent(), 'Follow Silt');
+  assert.equal(await page.locator('#scene-options .answer').first().textContent(), 'Follow Silt');
   checks.push(
     'every scene key has Japanese words; a scene opens in Japanese and repaints in English',
   );
@@ -235,7 +338,14 @@ try {
   assert.equal(await page.locator('#coach').isHidden(), true);
   await page.locator('#reset').click();
   assert.equal(await page.locator('#coach').isHidden(), true, 'read for this page load');
-  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  assert.equal(
+    await page.evaluate(
+      () =>
+        Object.keys(localStorage).filter((k) => k !== 'current-swimmer.records.v1').length +
+        sessionStorage.length,
+    ),
+    0,
+  );
   checks.push(
     'the first swim teaches left, right, stroke and a tap with real input, once per page load',
   );
@@ -244,7 +354,8 @@ try {
   await page.goto(`${url}?lang=en`);
   await page.waitForFunction(() => window.swimmerView);
   await page.locator('#upstream').click();
-  await page.locator('#scene-options button').click();
+  await toAnswers(page);
+  await page.locator('#scene-options .answer').first().click();
   await page.locator('#coach-skip').click();
   const noteText = async () =>
     (await page.locator('#coach:not([hidden]) #coach-step').textContent()) ?? '';
@@ -296,7 +407,14 @@ try {
   await page.keyboard.up('w');
   await page.locator('#coach-skip').click();
   assert.equal(await page.locator('#coach').isHidden(), true);
-  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  assert.equal(
+    await page.evaluate(
+      () =>
+        Object.keys(localStorage).filter((k) => k !== 'current-swimmer.records.v1').length +
+        sessionStorage.length,
+    ),
+    0,
+  );
   checks.push(
     'Upstream notes the ring, winded and breath back once each, ended by the state or a stroke; nothing stored',
   );
@@ -341,7 +459,8 @@ try {
   assert.equal(await page.locator('#coach').isVisible(), true);
   assert.match((await page.locator('#coach-step').textContent()) ?? '', /左に回る/);
   await page.locator('#story').click();
-  await page.locator('#scene-options button').click();
+  await toAnswers(page);
+  await page.locator('#scene-options .answer').first().click();
   await page.locator('#howto-open').click();
   assert.equal(await page.locator('#howto-note').isVisible(), true);
   await shot(page, 'howto');
@@ -351,7 +470,14 @@ try {
   s = await inspect(page);
   assert.equal(s.journey.scene, 'outlet');
   assert.equal(s.journey.time, 0);
-  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  assert.equal(
+    await page.evaluate(
+      () =>
+        Object.keys(localStorage).filter((k) => k !== 'current-swimmer.records.v1').length +
+        sessionStorage.length,
+    ),
+    0,
+  );
   checks.push(
     'how-to page: re-read in a modal that pauses; practise restarts the lesson in free swimming, leaving a journey',
   );
@@ -405,7 +531,9 @@ try {
     };
   /** @param {number} option */
   const choose = async (option) => {
-    await page.locator(`#scene-options button[data-option="${option}"]`).click();
+    // The outlet is read with Next, one voice a page; the others jump to their answers (#130).
+    await toAnswers(page, (await inspect(page)).journey.scene !== 'outlet');
+    await page.locator('#scene-options .answer').nth(option).click();
     await page.waitForFunction(
       () => !window.swimmerView?.journey.scene || window.swimmerView?.journey.scene === 'taste',
     );
@@ -414,7 +542,6 @@ try {
   assert.equal(s.journey.scene, 'outlet');
   assert.match(s.journey.sceneText ?? '', /Colder than your fins\./);
   seen.push('outlet');
-  assert.equal(await page.locator('#scene-options button').count(), 1);
   await choose(0);
   await waitTime(page, 1);
   await shot(page, 'journey');
@@ -431,12 +558,13 @@ try {
   s = await scene();
   assert.equal(s.journey.scene, 'culvert');
   seen.push('culvert');
-  assert.deepEqual(await page.locator('#scene-options button').allTextContents(), [
+  await toAnswers(page);
+  assert.deepEqual(await page.locator('#scene-options .answer').allTextContents(), [
     'Squeeze through the pipe (hard water, quick)',
     'Go round by the ditch (easy water, hold at the weir)',
   ]);
   // #73 (B2): the first two-way choice says nothing is picked for the player; no option is pressed for them.
-  assert.match((await page.locator('#scene .scene-tip').textContent()) ?? '', /Nothing is picked/);
+  assert.match((await page.locator('#scene .scene-hint').textContent()) ?? '', /Nothing is picked/);
   assert.equal((await inspect(page)).journey.scene, 'culvert');
   await choose(0);
   s = await scene();
@@ -447,7 +575,8 @@ try {
   s = await scene();
   assert.equal(s.journey.scene, 'warm');
   seen.push('warm');
-  await page.locator('#scene-options button').click();
+  await toAnswers(page);
+  await page.locator('#scene-options .answer').first().click();
   await page.waitForFunction(() => window.swimmerView?.journey.scene === 'taste');
   s = await inspect(page);
   assert.match(s.journey.sceneText ?? '', /never warm/);
@@ -462,7 +591,8 @@ try {
   assert.equal(s.journey.bannerShown, false);
   assert.equal(s.journey.cleared, 0);
   await shot(page, 'reeds');
-  assert.equal(await page.locator('#scene .scene-tip').count(), 0, 'the choice note shows once');
+  await toAnswers(page);
+  assert.equal(await page.locator('#scene .scene-hint').count(), 0, 'the choice note shows once');
   const loud = s.journey.loud;
   await choose(1);
   s = await inspect(page);
@@ -484,6 +614,7 @@ try {
   assert(
     (await page.locator('#scene.ending').isVisible()) && (await page.locator('#banner').isHidden()),
   );
+  await toAnswers(page);
   await shot(page, 'spring');
   assert.equal(s.journey.cleared, 0);
   // #71: the ending's summary reads the journey: reaches, clock, sweeps, the pipe and leaving the reeds early.
@@ -502,10 +633,16 @@ try {
     '土管を抜けた',
     '先に葦を出た',
   ]);
-  assert.equal(await page.locator('#scene-options button').textContent(), 'もう一度のぼる');
+  assert.equal(
+    await page.locator('#scene-options .answer').first().textContent(),
+    'もう一度のぼる',
+  );
   await shot(page, 'spring-ja');
   await page.locator('#lang').click();
-  assert.equal(await page.locator('#scene-options button').textContent(), 'Swim upstream again');
+  assert.equal(
+    await page.locator('#scene-options .answer').first().textContent(),
+    'Swim upstream again',
+  );
   checks.push('the ending and its summary repaint in Japanese and back');
   const clearedMax = await page.evaluate(
     () => /** @type {Window & { __clearedMax?: number }} */ (window).__clearedMax ?? 0,
@@ -519,7 +656,8 @@ try {
   checks.push(
     `Upstream played through in ${s.journey.time.toFixed(1)} s on the clock with ${s.journey.sweeps} sweeps: ${seen.join(' > ')}; heavy scenes reeds/surge with no banner`,
   );
-  await page.locator('#scene-options button').click();
+  await toAnswers(page);
+  await page.locator('#scene-options .answer').first().click();
   s = await inspect(page);
   assert.equal(s.journey.scene, 'outlet');
   assert(s.journey.time === 0);
@@ -587,7 +725,8 @@ try {
       sizes390.filter(([, , tag]) => tag === 'BUTTON').every(([, h]) => h >= 44),
   );
   assert(await touch.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await touch.locator('#scene-options button').tap();
+  await toAnswers(touch);
+  await touch.locator('#scene-options .answer').tap();
   await touch.waitForFunction(() => !window.swimmerView?.journey.scene);
   checks.push('390 px Upstream: scene text >= 14 px, buttons >= 44 px, no horizontal overflow');
   await mobile.close();
@@ -683,7 +822,8 @@ try {
     };
     await tapHint();
     await p.waitForFunction(() => window.__tmGate?.scene() === 'scene:outlet');
-    await tapHint();
+    // The hint skips to the scene's last page and then takes its first answer (#130).
+    while ((await p.evaluate(() => window.__tmGate?.scene())) === 'scene:outlet') await tapHint();
     await p.waitForFunction(() => window.__tmGate?.scene() === 'play');
     m = await measure();
     assert.deepEqual(m.small, []);
@@ -704,7 +844,8 @@ try {
       m.canvasText.every((px) => px >= 14),
       JSON.stringify(m.canvasText),
     );
-    await p.locator('#scene-options button').first().tap();
+    await toAnswers(p);
+    await p.locator('#scene-options .answer').first().tap();
     await p.waitForFunction(() => window.__tmGate?.scene() === 'play');
     await p.locator('#reset').tap();
     assert.equal((await inspect(p)).journey.reach, 1); // a first tap only arms the restart
@@ -841,7 +982,14 @@ try {
     assert.match((await p.locator('#wk-re-help').textContent()) ?? '', /Moving the slider/);
     assert.match((await p.locator('.wk-guide').textContent()) ?? '', /A separate solver/);
     assert.equal(await p.locator('#wk-back').getAttribute('href'), 'index.html?lang=en');
-    assert.equal(await p.evaluate(() => localStorage.length + sessionStorage.length), 0);
+    assert.equal(
+      await p.evaluate(
+        () =>
+          Object.keys(localStorage).filter((k) => k !== 'current-swimmer.records.v1').length +
+          sessionStorage.length,
+      ),
+      0,
+    );
     checks.push(
       'wake.html: opens in the pool page language, switches with its own button, reads as a separate solver; nothing is stored',
     );
