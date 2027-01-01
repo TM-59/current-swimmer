@@ -12,7 +12,7 @@ dev = [
     "mypy==2.5.0",
     "shellcheck-py==0.12.0.1",
     "shfmt-py==4.3.0",
-    "numpy==2.5.5",
+    "numpy==2.6.0",
 ]
 
 [tool.uv]
