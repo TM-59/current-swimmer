@@ -196,7 +196,9 @@ class Meter:
         idx = np.arange(n)[None, :] + HOP * np.arange(k)[:, None]
         s = np.abs(np.fft.rfft(m[idx] * np.hanning(n), axis=1))[:, 1:400]
         bands = np.array_split(s, 32, axis=1)
-        return np.log1p(np.stack([b.mean(axis=1) for b in bands], axis=1) * 100)
+        return np.asarray(
+            np.log1p(np.stack([b.mean(axis=1) for b in bands], axis=1) * 100), dtype=np.float64
+        )
 
     def best_start(self, x: Wave, length: int, xf_s: float) -> int:
         """Find the loop start whose timbre best matches the timbre just after the loop end."""
